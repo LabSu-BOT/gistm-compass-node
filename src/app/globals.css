@@ -13,9 +13,9 @@
    1. Verde, âmbar, vermelho e cinza são só para a conformidade.
       Nunca aparecem como cor da marca nem no símbolo.
 
-   2. Todo par texto/fundo passa em WCAG AA (4.5:1). Os tons do manual
-      (status-*) são usados em preenchimentos, pontos e gráficos; para
-      texto usam-se as variantes escuras do mesmo matiz (state-*).
+   2. Verde e vermelho usam os tons exatos do manual. O âmbar do manual
+      (#E0A21B) só aparece em preenchimentos e gráficos; em texto usa-se
+      a variante escura do mesmo matiz (state-warn), que passa em AA.
    ═══════════════════════════════════════════════════════════════════ */
 
 @theme {
@@ -58,8 +58,8 @@
   --color-status-bad:  #d2453b;
   --color-status-none: #8c9aab;
 
-  /* ---- Status para texto e borda (mesmo matiz, AA) ---------------- */
-  --color-state-ok:        #237a46;
+  /* ---- Status para texto, borda e selos ---------------------------- */
+  --color-state-ok:        #2e9e5b;
   --color-state-ok-soft:   #eaf6ef;
   --color-state-ok-line:   #c4e5d1;
 
@@ -67,7 +67,7 @@
   --color-state-warn-soft: #fcf4e2;
   --color-state-warn-line: #f1dfb2;
 
-  --color-state-bad:       #b8372e;
+  --color-state-bad:       #d2453b;
   --color-state-bad-soft:  #fcedeb;
   --color-state-bad-line:  #f2cdc9;
 

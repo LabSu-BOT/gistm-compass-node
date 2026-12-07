@@ -187,8 +187,8 @@ export function BrandSignature({
   const textX = OUTER + 2 * M;
   const gistmSize = M / CAP;
   const compassSize = (2 * M) / CAP;
-  // "Compass" ≈ 3,9 em de largura.
-  const vbW = textX + compassSize * 3.95 + OUTER;
+  // "Compass" em Plex Sans 500 ≈ 4,3 em de largura.
+  const vbW = textX + compassSize * 4.3 + OUTER;
   const vbH = OUTER * 2;
   const width = (height * vbW) / vbH;
   return (
