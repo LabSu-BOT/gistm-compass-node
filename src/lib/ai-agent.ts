@@ -24,7 +24,8 @@ import { tokenize, overlapScore } from "@/lib/ai-simulator";
  * informação relevante é descartada por não ter aparecido no primeiro resultado.
  */
 
-const MODEL = "claude-sonnet-5";
+// Configurável para trocar de modelo sem nova versão do código.
+const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5";
 const MAX_TURNS = 16; // teto de segurança do laço agêntico
 const READ_PAGE_CHARS = 20000; // tamanho de cada página ao ler um documento
 const SEARCH_SNIPPET_CHARS = 500;

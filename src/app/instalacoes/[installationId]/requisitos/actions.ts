@@ -277,7 +277,7 @@ export async function validateAssessment(formData: FormData) {
     throw new Error("A justificativa técnica final é obrigatória para validar a avaliação.");
   }
 
-  await assertInstallationOwnership(installationId);
+  const owned = await assertInstallationOwnership(installationId);
   await assertAssessmentBelongsToInstallation(installationId, assessmentId);
 
   await prisma.assessment.update({
@@ -327,6 +327,7 @@ export async function validateAssessment(formData: FormData) {
   if (saveAsTemplate && themeId) {
     await prisma.justificationTemplate.create({
       data: {
+        organizationId: owned.organizationId,
         themeId,
         title: templateTitle || `Modelo — ${finalClassification}`,
         text: finalJustification,
