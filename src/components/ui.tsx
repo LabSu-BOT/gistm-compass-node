@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import clsx from "clsx";
 import type {
@@ -99,15 +100,21 @@ export function CardHeader({
   title,
   subtitle,
   action,
+  info,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  /** Explicação escondida atrás do ícone "i", ao lado do título. */
+  info?: ReactNode;
 }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-mineral-100 px-5 py-4">
       <div>
-        <h2 className="text-sm font-medium text-mineral-900">{title}</h2>
+        <h2 className="flex items-center gap-1.5 text-sm font-medium text-mineral-900">
+          {title}
+          {info}
+        </h2>
         {subtitle && <p className="text-xs text-mineral-500 mt-0.5">{subtitle}</p>}
       </div>
       {action}
@@ -243,6 +250,7 @@ export function StatTile({
   hint,
   tone = "default",
   info,
+  href,
 }: {
   label: string;
   value: string;
@@ -250,6 +258,8 @@ export function StatTile({
   tone?: "default" | "good" | "warning" | "critical";
   /** Explicação escondida atrás do ícone "i". */
   info?: ReactNode;
+  /** Torna o indicador clicável (leva à lista filtrada). */
+  href?: string;
 }) {
   const toneColor = {
     default: "text-mineral-900",
@@ -258,8 +268,8 @@ export function StatTile({
     critical: "text-state-bad",
   }[tone];
 
-  return (
-    <Card className="px-5 py-4">
+  const body = (
+    <>
       <p className="flex items-center gap-1 text-xs font-medium text-mineral-500">
         {label}
         {info}
@@ -271,8 +281,19 @@ export function StatTile({
         {value}
       </p>
       {hint && <p className="mt-2 truncate text-xs text-mineral-500">{hint}</p>}
-    </Card>
+    </>
   );
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className="block rounded-2xl border border-mineral-200/80 bg-white px-5 py-4 shadow-[var(--shadow-card)] transition-colors hover:border-brand-300"
+      >
+        {body}
+      </Link>
+    );
+  }
+  return <Card className="px-5 py-4">{body}</Card>;
 }
 
 /** Selo "IA" para classificações sugeridas e ainda não validadas por uma pessoa. */

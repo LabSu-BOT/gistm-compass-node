@@ -7,7 +7,7 @@ import { PageHeader, PageBody, Card, EmptyState } from "@/components/ui";
 import { ActionItem, ACTION_STATUS_META } from "@/components/ActionItem";
 import { CycleSwitcher } from "@/components/CycleSwitcher";
 import { CriticalityInfo, InfoTip } from "@/components/InfoTip";
-import { FilterGroup, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
+import { FilterGroup, FilterPanel, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
 import type { GapCriticality } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -116,56 +116,58 @@ export default async function PlanosDeAcaoPage({
         )}
 
         {actions.length > 0 && (
-          <div className="flex flex-wrap gap-x-6 gap-y-3 rounded-2xl border border-mineral-200/80 bg-white px-4 py-4 shadow-[var(--shadow-card)]">
+          <div className="flex flex-wrap items-center gap-2">
             <FilterGroup
-              label="Status"
-              paramKey="status"
-              params={sp}
-              options={COLUMNS.map((s) => ({
-                value: s,
-                label: ACTION_STATUS_META[s].label,
-                dot: ACTION_STATUS_META[s].dot,
-                count: count("status", (a) => a.status === s),
-              }))}
-            />
-            <FilterGroup
-              label="Criticidade"
-              paramKey="crit"
-              params={sp}
-              info={<CriticalityInfo />}
-              options={CRITICALITY_OPTIONS.map((o) => ({
-                ...o,
-                count: count("crit", (a) => criticalityOf(a) === o.value),
-              }))}
-            />
-            <FilterGroup
-              label="Prioridade"
-              paramKey="prio"
-              params={sp}
-              options={[
-                { value: "ALTA", label: "Alta", count: count("prio", (a) => a.priority === "ALTA") },
-                { value: "MEDIA", label: "Média", count: count("prio", (a) => a.priority === "MEDIA") },
-                { value: "BAIXA", label: "Baixa", count: count("prio", (a) => a.priority === "BAIXA") },
-              ]}
-            />
-            <FilterGroup
-              label="Prazo"
+              label=""
               paramKey="prazo"
               params={sp}
               options={[{ value: "vencidas", label: "Vencidas", dot: "bg-state-bad", count: count("prazo", isOverdue) }]}
             />
-            {responsibles.length > 1 && (
+            <FilterPanel params={sp} keys={["status", "crit", "prio", "resp"]}>
               <FilterGroup
-                label="Responsável"
-                paramKey="resp"
+                label="Status"
+                paramKey="status"
                 params={sp}
-                options={responsibles.map((r) => ({
-                  value: r,
-                  label: r,
-                  count: count("resp", (a) => a.responsible === r),
+                options={COLUMNS.map((s) => ({
+                  value: s,
+                  label: ACTION_STATUS_META[s].label,
+                  dot: ACTION_STATUS_META[s].dot,
+                  count: count("status", (a) => a.status === s),
                 }))}
               />
-            )}
+              <FilterGroup
+                label="Criticidade"
+                paramKey="crit"
+                params={sp}
+                info={<CriticalityInfo />}
+                options={CRITICALITY_OPTIONS.map((o) => ({
+                  ...o,
+                  count: count("crit", (a) => criticalityOf(a) === o.value),
+                }))}
+              />
+              <FilterGroup
+                label="Prioridade"
+                paramKey="prio"
+                params={sp}
+                options={[
+                  { value: "ALTA", label: "Alta", count: count("prio", (a) => a.priority === "ALTA") },
+                  { value: "MEDIA", label: "Média", count: count("prio", (a) => a.priority === "MEDIA") },
+                  { value: "BAIXA", label: "Baixa", count: count("prio", (a) => a.priority === "BAIXA") },
+                ]}
+              />
+              {responsibles.length > 1 && (
+                <FilterGroup
+                  label="Responsável"
+                  paramKey="resp"
+                  params={sp}
+                  options={responsibles.map((r) => ({
+                    value: r,
+                    label: r,
+                    count: count("resp", (a) => a.responsible === r),
+                  }))}
+                />
+              )}
+            </FilterPanel>
             <ClearFilters params={sp} keys={FILTER_KEYS} />
           </div>
         )}

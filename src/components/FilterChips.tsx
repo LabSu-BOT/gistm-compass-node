@@ -1,6 +1,6 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 
 /**
  * Filtros em "chips" que se acumulam (itens 14, 17, 24 e 27).
@@ -68,10 +68,12 @@ export function FilterGroup({
   const selected = paramValues(params, paramKey);
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 flex items-center gap-1 text-xs font-medium text-mineral-500">
-        {label}
-        {info}
-      </span>
+      {label && (
+        <span className="mr-1 flex items-center gap-1 text-xs font-medium text-mineral-500">
+          {label}
+          {info}
+        </span>
+      )}
       {options.map((o) => {
         const on = selected.includes(o.value);
         return (
@@ -84,7 +86,7 @@ export function FilterGroup({
             className={clsx(
               "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
               on
-                ? "border-brand-500 bg-brand-500 text-white"
+                ? "border-brand-800 bg-brand-800 text-white"
                 : "border-mineral-200 bg-white text-mineral-700 hover:border-brand-300 hover:bg-brand-50"
             )}
           >
@@ -118,5 +120,42 @@ export function ClearFilters({
       <X size={12} />
       Limpar filtros
     </Link>
+  );
+}
+
+/**
+ * Filtros secundários recolhidos num menu "Filtros", para a barra de busca
+ * ficar numa linha só. O botão mostra quantos filtros estão ativos. Sem
+ * JavaScript: é um <details> comum.
+ */
+export function FilterPanel({
+  params,
+  keys,
+  children,
+}: {
+  params: SearchParamsRecord;
+  /** Parâmetros controlados dentro do painel (para contar os ativos). */
+  keys: string[];
+  children: React.ReactNode;
+}) {
+  const active = keys.reduce((n, k) => n + paramValues(params, k).length, 0);
+  return (
+    <details className="relative">
+      <summary
+        className={clsx(
+          "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors [&::-webkit-details-marker]:hidden",
+          active > 0
+            ? "border-brand-800 bg-brand-800 text-white"
+            : "border-mineral-200 bg-white text-mineral-700 hover:border-brand-300"
+        )}
+      >
+        <SlidersHorizontal size={13} />
+        Filtros
+        {active > 0 && <span className="tabular-nums text-white/80">{active}</span>}
+      </summary>
+      <div className="absolute right-0 top-full z-30 mt-2 w-[min(40rem,calc(100vw-2rem))] space-y-4 rounded-2xl border border-mineral-200 bg-white p-4 shadow-[var(--shadow-float)]">
+        {children}
+      </div>
+    </details>
   );
 }

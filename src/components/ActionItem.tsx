@@ -133,7 +133,9 @@ export function ActionItem({
         )}
       </div>
 
-      <p className="mt-1.5 text-sm leading-snug text-mineral-900">{action.description}</p>
+      <p className="mt-1.5 line-clamp-3 text-sm leading-snug text-mineral-900" title={action.description}>
+        {action.description}
+      </p>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mineral-500">
         <span className="font-medium text-mineral-700">{action.responsible}</span>

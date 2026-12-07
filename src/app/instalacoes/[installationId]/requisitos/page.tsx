@@ -10,7 +10,7 @@ import { PageHeader, PageBody, Card, EmptyState } from "@/components/ui";
 import { CycleSwitcher } from "@/components/CycleSwitcher";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CriticalityInfo, ClassificationInfo, InfoTip } from "@/components/InfoTip";
-import { FilterGroup, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
+import { FilterGroup, FilterPanel, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
 import { runAiSimulationForAll, runAiForNewDocuments } from "./actions";
 import { latestIncrementalSummary } from "@/lib/incremental-analysis";
 import type { FinalClassification, GapCriticality } from "@prisma/client";
@@ -169,7 +169,10 @@ export default async function RequisitosPage({
     <div>
       <PageHeader
         title="Análise"
-        description={`${validatedCount}/${totalRequirements} validados`}
+        description={
+          `${validatedCount}/${totalRequirements} validados` +
+          (isLatestCycle && pendingValidation > 0 ? ` · ${pendingValidation} para validar` : "")
+        }
         info={
           <InfoTip label="Como funciona a Análise">
             A IA lê a Documentação e sugere uma classificação para cada um dos 77 requisitos do GISTM.
@@ -270,24 +273,11 @@ export default async function RequisitosPage({
           </Card>
         )}
 
-        {isLatestCycle && pendingValidation > 0 && (
-          <Link
-            href={`/instalacoes/${installation.id}/requisitos?st=pendente${cycleParam ? `&cycle=${cycleParam}` : ""}`}
-            className="flex items-center justify-between rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800 hover:bg-brand-100"
-          >
-            <span>
-              <strong>{pendingValidation}</strong> para validar
-            </span>
-            <span className="flex items-center gap-1 font-medium">
-              Ver pendentes <ArrowRight size={14} />
-            </span>
-          </Link>
-        )}
 
         {/* Resultado da última análise de documentos novos */}
         {lastIncremental && (
-          <details open={reviewCount > 0} className="group rounded-2xl border border-mineral-200/80 bg-white shadow-[var(--shadow-card)]">
-            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <details open={reviewCount > 0} className="group rounded-2xl border border-mineral-200/80 bg-white">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
               <span>
                 <span className="block text-sm font-semibold text-mineral-900">Última análise de documentos novos</span>
                 <span className="block text-xs text-mineral-500">
@@ -361,9 +351,9 @@ export default async function RequisitosPage({
           </Link>
         )}
 
-        {/* Filtros (item 14) */}
-        <div className="space-y-3 rounded-2xl border border-mineral-200/80 bg-white px-4 py-4 shadow-[var(--shadow-card)]">
-          <form method="get" className="flex items-center gap-2">
+        {/* Busca, situação e filtros numa linha só (item 14). */}
+        <div className="flex flex-wrap items-center gap-2">
+          <form method="get" className="min-w-[14rem] flex-1">
             {Object.entries(sp).flatMap(([k, v]) =>
               k === "q" || v === undefined
                 ? []
@@ -371,30 +361,35 @@ export default async function RequisitosPage({
                     <input key={`${k}-${i}`} type="hidden" name={k} value={item} />
                   ))
             )}
-            <div className="relative flex-1">
+            <div className="relative">
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mineral-400" />
-              <input
-                type="text"
-                name="q"
-                defaultValue={q}
-                placeholder="Buscar"
-                className="input rounded-full pl-9"
-              />
+              <input type="text" name="q" defaultValue={q} placeholder="Buscar requisito" className="input rounded-full pl-9" />
             </div>
           </form>
-
           <FilterGroup
-            label="Princípio"
-            paramKey="p"
+            label=""
+            paramKey="st"
             params={sp}
-            options={themes.map((t) => ({
-              value: String(t.number),
-              label: String(t.number),
-              title: shortPrinciple(t.number, pick(t.name, t.nameEn), lang),
-              count: countWhere("p", (_id, n) => n === t.number),
-            }))}
+            options={[
+              { value: "pendente", label: "Para validar", count: countWhere("st", (id) => !effective(id).validated) },
+              { value: "validado", label: "Validados", count: countWhere("st", (id) => effective(id).validated) },
+              ...(reviewCount > 0
+                ? [{ value: "rever", label: "Rever", dot: "bg-status-warn", count: countWhere("st", (id) => effective(id).review) }]
+                : []),
+            ]}
           />
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <FilterPanel params={sp} keys={["p", "cls", "crit"]}>
+            <FilterGroup
+              label="Princípio"
+              paramKey="p"
+              params={sp}
+              options={themes.map((t) => ({
+                value: String(t.number),
+                label: String(t.number),
+                title: shortPrinciple(t.number, pick(t.name, t.nameEn), lang),
+                count: countWhere("p", (_id, n) => n === t.number),
+              }))}
+            />
             <FilterGroup
               label="Classificação"
               paramKey="cls"
@@ -415,20 +410,8 @@ export default async function RequisitosPage({
                 count: countWhere("crit", (id) => effective(id).crit === o.value),
               }))}
             />
-            <FilterGroup
-              label="Situação"
-              paramKey="st"
-              params={sp}
-              options={[
-                { value: "validado", label: "Validados", count: countWhere("st", (id) => effective(id).validated) },
-                { value: "pendente", label: "Não validados", count: countWhere("st", (id) => !effective(id).validated) },
-                ...(reviewCount > 0
-                  ? [{ value: "rever", label: "Rever", dot: "bg-status-warn", count: countWhere("st", (id) => effective(id).review) }]
-                  : []),
-              ]}
-            />
-            <ClearFilters params={sp} keys={FILTER_KEYS} />
-          </div>
+          </FilterPanel>
+          <ClearFilters params={sp} keys={FILTER_KEYS} />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
