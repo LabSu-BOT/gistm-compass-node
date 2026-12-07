@@ -51,8 +51,10 @@ export default async function NormasPage({ params }: { params: Promise<{ install
   const rows = obligationsFor(installation).map((item) => {
     const check = byCode.get(item.obligation.code) ?? null;
     const status = (check?.finalStatus ?? null) as LegalStatus | null;
-    const due =
-      status === "NAO_APLICAVEL" || item.applies === false ? null : nextDue(item.recurrence, check?.lastDoneAt ?? null, today);
+    // Só cobra prazo quando a obrigação vale para a estrutura: pelo cadastro
+    // ou porque um revisor confirmou. Aplicabilidade em aberto não gera prazo.
+    const confirmed = item.applies === true || (status !== null && status !== "NAO_APLICAVEL");
+    const due = confirmed ? nextDue(item.recurrence, check?.lastDoneAt ?? null, today) : null;
     return { ...item, check, status, due };
   });
 
@@ -189,7 +191,9 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                                 Próximo prazo {fmt(r.due)}
                               </span>
                             )}
-                            {r.status ? (
+                            {r.status && r.due && r.due < today ? (
+                              <OverdueChip />
+                            ) : r.status ? (
                               <StatusChip status={r.status} />
                             ) : ai ? (
                               <StatusChip status={ai} suggested />
@@ -293,6 +297,18 @@ function Counter({ label, value, tone }: { label: string; value: number; tone: "
         {value}
       </p>
     </Card>
+  );
+}
+
+// Validado como "Em dia", mas o prazo seguinte já passou.
+function OverdueChip() {
+  return (
+    <span
+      className="rounded-full border border-state-bad-line bg-state-bad-soft px-2 py-0.5 font-medium text-state-bad"
+      title="O prazo seguinte à última entrega validada já passou"
+    >
+      Vencida
+    </span>
   );
 }
 
