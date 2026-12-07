@@ -36,7 +36,7 @@ export default async function OrganizationUsersPage() {
       </Link>
 
       <div className="mb-6">
-        <h1 className="text-xl font-semibold text-mineral-900">Usuários da organização</h1>
+        <h1 className="text-xl font-medium text-mineral-900">Usuários da organização</h1>
         <p className="text-sm text-mineral-500">
           {organization.name} · {users.length} usuário(s) com acesso às instalações desta
           organização.
@@ -99,7 +99,7 @@ export default async function OrganizationUsersPage() {
                           )}
                           {isLocked && (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-600"
+                              className="inline-flex items-center gap-1 rounded-full bg-state-bad-soft px-2 py-0.5 text-[10px] font-medium text-state-bad"
                               title={`Bloqueado até ${format(user.lockedUntil!, "dd/MM/yyyy HH:mm")} por tentativas de login incorretas`}
                             >
                               <Lock size={10} />
@@ -119,7 +119,7 @@ export default async function OrganizationUsersPage() {
                         <form action={removeOrgUser.bind(null, user.id)}>
                           <button
                             type="submit"
-                            className="rounded p-1.5 text-mineral-300 hover:bg-red-50 hover:text-red-600"
+                            className="rounded p-1.5 text-mineral-300 hover:bg-state-bad-soft hover:text-state-bad"
                             title="Remover usuário"
                           >
                             <Trash2 size={14} />

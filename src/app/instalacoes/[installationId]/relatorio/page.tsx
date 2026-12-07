@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { BrandSignature, NorthHemisphere } from "@/components/CompassMark";
 import { computeInstallationReport } from "@/lib/report";
 import { classificationLabel, robustnessLabel, criticalityLabel } from "@/lib/ai-simulator";
 import { readinessLabel } from "@/lib/readiness-score";
@@ -76,12 +77,14 @@ export default async function RelatorioPage({
       </div>
 
       {/* Capa */}
-      <header className="mt-6 bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
-        <div className="mx-auto max-w-4xl">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-brand-300">
-            GISTM Compass · Relatório consolidado de conformidade
+      <header className="relative mt-6 overflow-hidden bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
+        <NorthHemisphere />
+        <div className="relative mx-auto max-w-4xl">
+          <BrandSignature tone="dark" height={48} className="mb-6" />
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-300">
+            Relatório consolidado de conformidade
           </p>
-          <h1 className="mt-3 max-w-2xl font-display text-4xl font-semibold leading-tight text-balance">
+          <h1 className="mt-3 max-w-2xl font-display text-4xl font-medium leading-tight text-balance">
             {installation.name}
           </h1>
           <p className="mt-2 text-sm text-mineral-300">
@@ -310,7 +313,7 @@ function CoverStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-white/10 px-3 py-2.5 backdrop-blur-sm">
       <p className="text-[11px] uppercase tracking-wide text-mineral-300">{label}</p>
-      <p className="mt-0.5 font-display text-xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-0.5 font-display text-xl font-medium tabular-nums">{value}</p>
     </div>
   );
 }
@@ -330,7 +333,7 @@ function Section({
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-800 font-mono text-[10px] font-medium text-white print:bg-black">
           {index}
         </span>
-        <h2 className="font-display text-base font-semibold text-mineral-900 print:text-black">
+        <h2 className="font-display text-base font-medium text-mineral-900 print:text-black">
           {title}
         </h2>
       </div>

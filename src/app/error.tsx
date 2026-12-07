@@ -22,10 +22,10 @@ export default function GlobalError({
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-brand-300">
           Algo deu errado
         </p>
-        <h1 className="mt-3 font-display text-2xl font-semibold text-balance">
+        <h1 className="mt-3 font-display text-2xl font-medium text-balance">
           Não foi possível concluir essa ação
         </h1>
-        <p className="mt-2 max-w-md text-sm text-mineral-500">
+        <p className="mt-2 max-w-md text-sm text-brand-300">
           {error.message || "Tente novamente. Se o problema continuar, verifique se os dados informados estão corretos antes de tentar de novo."}
         </p>
       </div>

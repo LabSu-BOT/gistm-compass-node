@@ -52,7 +52,7 @@ export function InfoTip({
 
 const DOT: Record<string, string> = {
   bad: "bg-state-bad",
-  warn: "bg-[#c2870f]",
+  warn: "bg-status-warn",
   ok: "bg-state-ok",
   none: "bg-mineral-300",
 };

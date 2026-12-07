@@ -63,12 +63,12 @@ export function CompassWheel({
         role="img"
         aria-label="Bússola de conformidade GISTM por princípio"
       >
-        <circle cx={CENTER} cy={CENTER} r={R_OUTER + 1} fill="none" stroke="#e3e4e1" strokeWidth={1} />
+        <circle cx={CENTER} cy={CENTER} r={R_OUTER + 1} fill="none" stroke="#d6e0ea" strokeWidth={1} />
         {themes.map((theme, i) => {
           const start = i * step;
           const end = start + wedgeDeg;
           const hasData = theme.validatedCount > 0;
-          const color = hasData ? complianceColor(theme.value) : "#dcdde3";
+          const color = hasData ? complianceColor(theme.value) : "#d6e0ea";
           const label = `Princípio ${theme.number} · ${theme.name} — ${
             hasData ? `${Math.round(theme.value)}% atendimento` : "sem avaliação"
           } (${theme.validatedCount}/${theme.requirementCount} validado(s))`;

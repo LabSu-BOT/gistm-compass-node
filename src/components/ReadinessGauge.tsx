@@ -24,7 +24,7 @@ export function ReadinessGauge({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#e3e4e1"
+          stroke="#d6e0ea"
           strokeWidth={stroke}
         />
         <circle
@@ -47,7 +47,7 @@ export function ReadinessGauge({
           dominantBaseline="middle"
           fontSize={size * 0.26}
           fontWeight={700}
-          fill="#171d2b"
+          fill="currentColor"
           className="tabular-nums"
         >
           {score}

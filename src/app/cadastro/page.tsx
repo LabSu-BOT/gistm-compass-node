@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CompassMark } from "@/components/CompassMark";
+import { BrandSignature } from "@/components/CompassMark";
 import { signupAction } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { isPublicSignupAllowed } from "@/lib/signup-policy";
@@ -14,9 +14,9 @@ export default function CadastroPage() {
     <div className="flex min-h-screen w-full items-center justify-center bg-brand-800 px-6 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-white">
-          <CompassMark className="text-brand-400" size={36} />
-          <h1 className="font-display text-2xl font-semibold">Criar organização</h1>
-          <p className="text-center text-sm text-mineral-500">
+          <BrandSignature tone="dark" layout="vertical" height={140} />
+          <h1 className="font-display text-2xl font-medium">Criar organização</h1>
+          <p className="text-center text-sm text-brand-300">
             Cria a conta da sua empresa e o primeiro usuário administrador
           </p>
         </div>
@@ -47,9 +47,9 @@ export default function CadastroPage() {
           </SubmitButton>
         </form>
 
-        <p className="mt-4 text-center text-sm text-mineral-500">
+        <p className="mt-4 text-center text-sm text-brand-300">
           Já tem uma conta?{" "}
-          <Link href="/login" className="font-medium text-brand-300 hover:underline">
+          <Link href="/login" className="font-medium text-accent-300 hover:underline">
             Entrar
           </Link>
         </p>

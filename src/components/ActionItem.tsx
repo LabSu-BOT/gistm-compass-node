@@ -19,9 +19,9 @@ export const ACTION_STATUS_META: Record<string, { label: string; dot: string; ch
   },
   EM_ANDAMENTO: {
     label: "Em andamento",
-    dot: "bg-[#c2870f]",
+    dot: "bg-status-warn",
     chip: "bg-state-warn-soft text-state-warn",
-    border: "border-l-[#c2870f]",
+    border: "border-l-status-warn",
   },
   CONCLUIDA: {
     label: "Concluída",
@@ -38,7 +38,7 @@ const PRIORITY_LABELS: Record<string, string> = {
 };
 const PRIORITY_COLOR: Record<string, string> = {
   ALTA: "text-state-bad",
-  MEDIA: "text-[#c2870f]",
+  MEDIA: "text-state-warn",
   BAIXA: "text-mineral-400",
 };
 

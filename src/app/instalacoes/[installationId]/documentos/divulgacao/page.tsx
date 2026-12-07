@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { BrandSignature, NorthHemisphere } from "@/components/CompassMark";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -43,12 +44,14 @@ export default async function DisclosurePackagePage({
         <PrintButton />
       </div>
 
-      <header className="mt-6 bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
-        <div className="mx-auto max-w-4xl">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-brand-300">
-            GISTM Compass · Pacote de divulgação pública
+      <header className="relative mt-6 overflow-hidden bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
+        <NorthHemisphere />
+        <div className="relative mx-auto max-w-4xl">
+          <BrandSignature tone="dark" height={48} className="mb-6" />
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-300">
+            Pacote de divulgação pública
           </p>
-          <h1 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-tight text-balance">
+          <h1 className="mt-3 max-w-2xl font-display text-3xl font-medium leading-tight text-balance">
             {installation.name}
           </h1>
           <p className="mt-2 text-sm text-mineral-300">
@@ -75,7 +78,7 @@ export default async function DisclosurePackagePage({
         ) : (
           [...groups.entries()].map(([audience, docs]) => (
             <section key={audience} className="mb-9 break-inside-avoid">
-              <h2 className="mb-3 border-b border-mineral-200 pb-2 font-display text-lg font-semibold text-mineral-900 print:border-black">
+              <h2 className="mb-3 border-b border-mineral-200 pb-2 font-display text-lg font-medium text-mineral-900 print:border-black">
                 {audience}
               </h2>
               <table className="w-full text-sm">

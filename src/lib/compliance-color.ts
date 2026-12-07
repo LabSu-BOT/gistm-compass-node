@@ -3,10 +3,11 @@
 // precise expressar "nível de conformidade" como gradiente (0-100%) em vez
 // de categorias discretas — a Bússola GISTM e o mapa de calor de instalações.
 
-const CRITICAL = { r: 0xa5, g: 0x2a, b: 0x2a }; // #a52a2a — state-bad
-const WARNING = { r: 0xc2, g: 0x87, b: 0x0f }; // #c2870f — state-warn (gráfico)
-const GOOD = { r: 0x3f, g: 0x62, b: 0x12 }; // #3f6212 — state-ok
-const MUTED = "#b3bfc1"; // mineral-300
+// Cores de status do Manual de marca (p. 17).
+const CRITICAL = { r: 0xd2, g: 0x45, b: 0x3b }; // #d2453b — vermelho
+const WARNING = { r: 0xe0, g: 0xa2, b: 0x1b }; // #e0a21b — âmbar
+const GOOD = { r: 0x2e, g: 0x9e, b: 0x5b }; // #2e9e5b — verde
+const MUTED = "#8c9aab"; // cinza — sem avaliação
 
 function mix(a: typeof CRITICAL, b: typeof CRITICAL, t: number) {
   const r = Math.round(a.r + (b.r - a.r) * t);
@@ -21,4 +22,17 @@ export function complianceColor(pct: number | null | undefined): string {
   const clamped = Math.max(0, Math.min(100, pct));
   if (clamped <= 50) return mix(CRITICAL, WARNING, clamped / 50);
   return mix(WARNING, GOOD, (clamped - 50) / 50);
+}
+
+/** Cor de texto legível (AA) sobre complianceColor(pct). */
+export function complianceTextColor(pct: number | null | undefined): string {
+  if (pct === null || pct === undefined || Number.isNaN(pct)) return "#081e37";
+  const hex = complianceColor(pct).slice(1);
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Branco só quando o contraste com branco vence o contraste com marinho.
+  return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.0627 ? "#ffffff" : "#081e37";
 }

@@ -328,7 +328,7 @@ export default async function RequirementDetailPage({
                           <p className="text-xs text-mineral-600">{ev.excerpt}</p>
                           {isLatestCycle && (
                             <form action={removeEvidence.bind(null, installation.id, requirement.id, ev.id)}>
-                              <button type="submit" title="Remover evidência" className="rounded p-1 text-mineral-300 hover:bg-red-50 hover:text-red-600">
+                              <button type="submit" title="Remover evidência" className="rounded p-1 text-mineral-300 hover:bg-state-bad-soft hover:text-state-bad">
                                 <Trash2 size={14} />
                               </button>
                             </form>

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 const CLASSIFICATION_OPTIONS: { value: string; label: string; dot: string }[] = [
   { value: "ATENDE_TOTALMENTE", label: "Atende", dot: "bg-state-ok" },
-  { value: "ATENDE_PARCIALMENTE", label: "Parcial", dot: "bg-[#c2870f]" },
+  { value: "ATENDE_PARCIALMENTE", label: "Parcial", dot: "bg-status-warn" },
   { value: "NAO_ATENDE", label: "Não atende", dot: "bg-state-bad" },
   { value: "NAO_SE_APLICA", label: "Não se aplica", dot: "bg-mineral-300" },
   { value: "NAO_AVALIADO", label: "Sem análise", dot: "bg-mineral-200" },
@@ -27,7 +27,7 @@ const CLASSIFICATION_OPTIONS: { value: string; label: string; dot: string }[] = 
 
 const CRITICALITY_OPTIONS: { value: string; label: string; dot: string }[] = [
   { value: "ALTA", label: "Alta", dot: "bg-state-bad" },
-  { value: "MEDIA", label: "Média", dot: "bg-[#c2870f]" },
+  { value: "MEDIA", label: "Média", dot: "bg-status-warn" },
   { value: "BAIXA", label: "Baixa", dot: "bg-state-ok" },
   { value: "NAO_SE_APLICA", label: "Sem gap", dot: "bg-mineral-300" },
 ];
@@ -423,7 +423,7 @@ export default async function RequisitosPage({
                 { value: "validado", label: "Validados", count: countWhere("st", (id) => effective(id).validated) },
                 { value: "pendente", label: "Não validados", count: countWhere("st", (id) => !effective(id).validated) },
                 ...(reviewCount > 0
-                  ? [{ value: "rever", label: "Rever", dot: "bg-[#c2870f]", count: countWhere("st", (id) => effective(id).review) }]
+                  ? [{ value: "rever", label: "Rever", dot: "bg-status-warn", count: countWhere("st", (id) => effective(id).review) }]
                   : []),
               ]}
             />

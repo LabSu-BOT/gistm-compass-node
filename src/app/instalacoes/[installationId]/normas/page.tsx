@@ -28,10 +28,10 @@ const SPHERE_LABEL: Record<Sphere, string> = {
 };
 
 const STATUS_STYLE: Record<LegalStatus, string> = {
-  CONFORME: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  NAO_CONFORME: "bg-red-50 text-red-700 border-red-200",
+  CONFORME: "bg-state-ok-soft text-state-ok border-state-ok-line",
+  NAO_CONFORME: "bg-state-bad-soft text-state-bad border-state-bad-line",
   NAO_APLICAVEL: "bg-mineral-50 text-mineral-500 border-mineral-200",
-  SEM_EVIDENCIA: "bg-amber-50 text-amber-700 border-amber-200",
+  SEM_EVIDENCIA: "bg-state-warn-soft text-state-warn border-state-warn-line",
 };
 
 const fmt = (d: Date) => format(d, "dd/MM/yyyy");
@@ -123,7 +123,7 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                     <a href={`#${r.obligation.code}`} className="text-mineral-800 hover:underline">
                       {r.obligation.title}
                     </a>
-                    <span className={clsx("shrink-0 tabular-nums", r.due! < today ? "text-red-700" : "text-amber-700")}>
+                    <span className={clsx("shrink-0 tabular-nums", r.due! < today ? "text-state-bad" : "text-state-warn")}>
                       {r.due! < today ? "Venceu em " : ""}
                       {fmt(r.due!)}
                     </span>
@@ -185,7 +185,7 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                           </div>
                           <div className="flex shrink-0 items-center gap-2 text-xs">
                             {r.due && (
-                              <span className={clsx("tabular-nums", r.due < today ? "text-red-700" : "text-mineral-600")}>
+                              <span className={clsx("tabular-nums", r.due < today ? "text-state-bad" : "text-mineral-600")}>
                                 Próximo prazo {fmt(r.due)}
                               </span>
                             )}
@@ -287,7 +287,7 @@ function Counter({ label, value, tone }: { label: string; value: number; tone: "
       <p
         className={clsx(
           "text-2xl font-semibold tabular-nums",
-          tone === "red" ? "text-red-700" : tone === "amber" ? "text-amber-700" : "text-mineral-900"
+          tone === "red" ? "text-state-bad" : tone === "amber" ? "text-state-warn" : "text-mineral-900"
         )}
       >
         {value}

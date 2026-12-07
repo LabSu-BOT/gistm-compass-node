@@ -153,10 +153,10 @@ function ChatBubble({ msg }: { msg: ChatMessage }) {
   if (msg.role === "error") {
     return (
       <div className="flex gap-2">
-        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-500">
+        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-state-bad-soft text-state-bad">
           <AlertTriangle size={14} />
         </div>
-        <div className="max-w-[75%] rounded-2xl rounded-tl-sm bg-red-50 px-4 py-2.5 text-sm text-red-700">
+        <div className="max-w-[75%] rounded-2xl rounded-tl-sm bg-state-bad-soft px-4 py-2.5 text-sm text-state-bad">
           {msg.content}
         </div>
       </div>

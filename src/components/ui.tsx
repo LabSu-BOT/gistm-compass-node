@@ -107,7 +107,7 @@ export function CardHeader({
   return (
     <div className="flex items-center justify-between gap-3 border-b border-mineral-100 px-5 py-4">
       <div>
-        <h2 className="text-sm font-semibold text-mineral-900">{title}</h2>
+        <h2 className="text-sm font-medium text-mineral-900">{title}</h2>
         {subtitle && <p className="text-xs text-mineral-500 mt-0.5">{subtitle}</p>}
       </div>
       {action}
@@ -265,7 +265,7 @@ export function StatTile({
         {info}
       </p>
       <p
-        className={clsx("mt-1 font-display font-semibold tabular-nums leading-none", toneColor)}
+        className={clsx("mt-1 font-display font-medium tabular-nums leading-none", toneColor)}
         style={{ fontSize: "2.25rem" }}
       >
         {value}

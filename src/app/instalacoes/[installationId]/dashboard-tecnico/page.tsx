@@ -17,10 +17,10 @@ const ROBUSTNESS_LABELS: Record<string, string> = {
 };
 
 const ROBUSTNESS_COLOR: Record<string, string> = {
-  ROBUSTA: "#3f6212",
-  PARCIAL: "#c2870f",
-  FRACA: "#a52a2a",
-  AUSENTE: "#c3c2b7",
+  ROBUSTA: "#2e9e5b",
+  PARCIAL: "#e0a21b",
+  FRACA: "#d2453b",
+  AUSENTE: "#8c9aab",
 };
 
 const ACTION_LABELS: Record<string, string> = {

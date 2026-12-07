@@ -37,7 +37,7 @@ export default async function ContaPage({
       </Link>
 
       <div className="mb-6">
-        <h1 className="text-xl font-semibold text-mineral-900">Minha conta</h1>
+        <h1 className="text-xl font-medium text-mineral-900">Minha conta</h1>
         <p className="text-sm text-mineral-500">Dados de acesso e segurança da sua conta.</p>
       </div>
 

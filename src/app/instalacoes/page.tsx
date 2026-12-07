@@ -4,7 +4,7 @@ import { computeInstallationStats } from "@/lib/installation-stats";
 import { createInstallation, deleteInstallation } from "./actions";
 import { Card, EmptyState } from "@/components/ui";
 import { ReadinessGauge } from "@/components/ReadinessGauge";
-import { CompassMark } from "@/components/CompassMark";
+import { BrandSignature } from "@/components/CompassMark";
 import { InstallationFormFields } from "@/components/InstallationFormFields";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Plus, Trash2, BarChart3, LogOut, Users, ArrowRight, Search } from "lucide-react";
@@ -49,8 +49,7 @@ export default async function InstalacoesPage({
       <header className="bg-brand-800 text-mineral-100 print:hidden">
         <div className="content-shell flex h-14 items-center gap-4">
           <div className="flex items-center gap-2">
-            <CompassMark className="text-brand-300" size={24} />
-            <span className="font-display text-[1rem] font-semibold tracking-tight">GISTM Compass</span>
+            <BrandSignature tone="dark" height={48} />
           </div>
           <div className="ml-auto flex items-center gap-1">
             {rows.length >= 2 && (
@@ -192,7 +191,7 @@ export default async function InstalacoesPage({
 function Metric({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
   return (
     <div className="rounded-xl bg-mineral-50 px-2 py-2.5">
-      <dd className={`font-display text-xl font-semibold tabular-nums ${alert ? "text-state-bad" : "text-mineral-900"}`}>
+      <dd className={`font-display text-xl font-medium tabular-nums ${alert ? "text-state-bad" : "text-mineral-900"}`}>
         {value}
       </dd>
       <dt className="mt-0.5 text-[11px] text-mineral-500">{label}</dt>

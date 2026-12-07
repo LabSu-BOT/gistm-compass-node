@@ -20,14 +20,14 @@ export const CLASSIFICATION_LABEL: Record<FinalClassification | "NAO_AVALIADO", 
 
 const FILLED: Record<FinalClassification, string> = {
   ATENDE_TOTALMENTE: "bg-state-ok text-white",
-  ATENDE_PARCIALMENTE: "bg-[#c2870f] text-white",
+  ATENDE_PARCIALMENTE: "bg-status-warn text-mineral-900",
   NAO_ATENDE: "bg-state-bad text-white",
   NAO_SE_APLICA: "bg-mineral-300 text-white",
 };
 
 const OUTLINE: Record<FinalClassification, string> = {
   ATENDE_TOTALMENTE: "border-2 border-dashed border-state-ok text-state-ok",
-  ATENDE_PARCIALMENTE: "border-2 border-dashed border-[#c2870f] text-[#c2870f]",
+  ATENDE_PARCIALMENTE: "border-2 border-dashed border-status-warn text-state-warn",
   NAO_ATENDE: "border-2 border-dashed border-state-bad text-state-bad",
   NAO_SE_APLICA: "border-2 border-dashed border-mineral-300 text-mineral-400",
 };
@@ -82,7 +82,7 @@ export function ClassificationIcon({
 const CRIT_LEVEL: Record<GapCriticality, number> = { ALTA: 3, MEDIA: 2, BAIXA: 1, NAO_SE_APLICA: 0 };
 const CRIT_COLOR: Record<GapCriticality, string> = {
   ALTA: "bg-state-bad",
-  MEDIA: "bg-[#c2870f]",
+  MEDIA: "bg-status-warn",
   BAIXA: "bg-state-ok",
   NAO_SE_APLICA: "bg-mineral-200",
 };

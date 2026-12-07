@@ -16,7 +16,7 @@ const COLUMNS: ("ABERTA" | "EM_ANDAMENTO" | "CONCLUIDA")[] = ["ABERTA", "EM_ANDA
 
 const CRITICALITY_OPTIONS = [
   { value: "ALTA", label: "Alta", dot: "bg-state-bad" },
-  { value: "MEDIA", label: "Média", dot: "bg-[#c2870f]" },
+  { value: "MEDIA", label: "Média", dot: "bg-status-warn" },
   { value: "BAIXA", label: "Baixa", dot: "bg-state-ok" },
 ];
 
@@ -187,7 +187,7 @@ export default async function PlanosDeAcaoPage({
               return (
                 <section key={status} className="flex flex-col rounded-2xl bg-mineral-100/60 p-3">
                   <div className="mb-3 flex items-center justify-between px-1">
-                    <h2 className="flex items-center gap-2 font-sans text-sm font-semibold text-mineral-900">
+                    <h2 className="flex items-center gap-2 font-sans text-sm font-medium text-mineral-900">
                       <span className={clsx("h-2.5 w-2.5 rounded-full", meta.dot)} />
                       {meta.label}
                     </h2>

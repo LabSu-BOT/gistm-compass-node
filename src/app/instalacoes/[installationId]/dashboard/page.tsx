@@ -149,7 +149,7 @@ export default async function DashboardPage({
           : aiSuggestionsCount > 0
             ? `${aiSuggestionsCount} requisitos com sugestão`
             : "A IA lê a documentação",
-      tint: "bg-[#efeafb] text-[#5b3fb0]",
+      tint: "bg-accent-50 text-accent-700",
     },
     {
       href: `${base}/requisitos?st=pendente`,
@@ -231,7 +231,7 @@ export default async function DashboardPage({
                   0 a 100, só com o que foi validado. Pronta ≥ 70 · Atenção ≥ 40 · Crítica &lt; 40.
                 </InfoTip>
               </div>
-              <p className="font-display text-xl font-semibold text-mineral-900">{readinessLabel(report.readinessScore)}</p>
+              <p className="font-display text-xl font-medium text-mineral-900">{readinessLabel(report.readinessScore)}</p>
             </div>
           </Card>
           <StatTile
@@ -265,10 +265,10 @@ export default async function DashboardPage({
               title="Bússola GISTM"
               action={
                 <div className="hidden flex-wrap gap-3 text-xs text-mineral-500 sm:flex">
-                  <Legend color="#3f6212" label="Boa" />
-                  <Legend color="#c2870f" label="Atenção" />
-                  <Legend color="#a52a2a" label="Crítico" />
-                  <Legend color="#b3bfc1" label="Sem análise" />
+                  <Legend color="#2e9e5b" label="Boa" />
+                  <Legend color="#e0a21b" label="Atenção" />
+                  <Legend color="#d2453b" label="Crítico" />
+                  <Legend color="#8c9aab" label="Sem análise" />
                 </div>
               }
             />
