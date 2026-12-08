@@ -39,7 +39,7 @@ async function applyAiSuggestion(
   installationId: string,
   cycleId: string,
   useRealAi: boolean
-) {
+): Promise<{ usedRealAi: boolean }> {
   const assessment = await getOrCreateAssessment(requirement.id, installationId, cycleId);
   const suggestion = simulateAiReading(requirement, documents);
 
@@ -113,9 +113,12 @@ async function applyAiSuggestion(
       assessmentId: assessment.id,
       actor: usedRealAi ? "IA (Claude)" : "IA (simulada)",
       action: "SUGESTAO_IA_GERADA",
-      note: `Classificação sugerida: ${classification}.`,
+      note:
+        `Classificação sugerida: ${classification}.` +
+        (useRealAi && !usedRealAi ? " IA indisponível: sugestão feita pela leitura por palavras-chave." : ""),
     },
   });
+  return { usedRealAi };
 }
 
 export async function runAiSimulation(installationId: string, requirementId: string) {
@@ -128,10 +131,18 @@ export async function runAiSimulation(installationId: string, requirementId: str
     where: { installationId: installation.id },
   });
 
-  await applyAiSuggestion(requirement, documents, installation.id, cycle.id, true);
+  const { usedRealAi } = await applyAiSuggestion(requirement, documents, installation.id, cycle.id, true);
 
   revalidateRequirement(installation.id, requirementId);
-  await flash("Sugestão da IA atualizada.");
+  if (usedRealAi) {
+    await flash("Sugestão da IA atualizada.");
+  } else {
+    // Sem isso a pessoa acha que a IA leu os documentos quando não leu.
+    await flash(
+      "A IA está indisponível agora. A sugestão foi feita pela leitura por palavras-chave; tente de novo mais tarde.",
+      "warn"
+    );
+  }
 }
 
 // Análise em lote com a IA real (Claude) em vez da leitura por palavras-chave.
@@ -165,12 +176,14 @@ export async function runAiSimulationForAll(installationId: string) {
   // série). Em lotes paralelos o tempo total cai bastante (item 3), sem
   // abrir conexões demais com o banco.
   const BATCH = 8;
+  let fellBack = 0;
   for (let i = 0; i < toAnalyze.length; i += BATCH) {
-    await Promise.all(
+    const results = await Promise.all(
       toAnalyze
         .slice(i, i + BATCH)
         .map((requirement) => applyAiSuggestion(requirement, documents, installation.id, cycle.id, BATCH_REAL_AI))
     );
+    if (BATCH_REAL_AI) fellBack += results.filter((x) => !x.usedRealAi).length;
   }
 
   // Todos os documentos entraram nesta leitura: nenhum fica como "novo".
@@ -183,7 +196,15 @@ export async function runAiSimulationForAll(installationId: string) {
   revalidatePath(`/instalacoes/${installation.id}/dashboard`);
   revalidatePath(`/instalacoes/${installation.id}/documentos`);
   revalidatePath("/instalacoes");
-  await flash(`Análise concluída: ${toAnalyze.length} sugestões para validar.`);
+  if (fellBack > 0) {
+    await flash(
+      `Análise concluída: ${toAnalyze.length} sugestões para validar. A IA ficou indisponível em ${fellBack} delas, ` +
+        "que usaram a leitura por palavras-chave.",
+      "warn"
+    );
+  } else {
+    await flash(`Análise concluída: ${toAnalyze.length} sugestões para validar.`);
+  }
 }
 
 /**
@@ -256,7 +277,7 @@ export async function validateAssessment(formData: FormData) {
     throw new Error("A justificativa técnica final é obrigatória para validar a avaliação.");
   }
 
-  await assertInstallationOwnership(installationId);
+  const owned = await assertInstallationOwnership(installationId);
   await assertAssessmentBelongsToInstallation(installationId, assessmentId);
 
   await prisma.assessment.update({
@@ -306,6 +327,7 @@ export async function validateAssessment(formData: FormData) {
   if (saveAsTemplate && themeId) {
     await prisma.justificationTemplate.create({
       data: {
+        organizationId: owned.organizationId,
         themeId,
         title: templateTitle || `Modelo — ${finalClassification}`,
         text: finalJustification,

@@ -3,26 +3,35 @@
 import { assertInstallationOwnership } from "@/lib/context";
 import { answerQuestionAboutInstallation, ChatNotConfiguredError, type ChatAnswer } from "@/lib/ai-chat";
 
-export async function askQuestion(installationId: string, question: string): Promise<ChatAnswer> {
+export type AskResult = { ok: true; answer: ChatAnswer } | { ok: false; error: string };
+
+// Devolve o erro como dado em vez de lançar: em produção o Next esconde a
+// mensagem de exceções de Server Actions e o usuário via um texto técnico em
+// inglês.
+export async function askQuestion(installationId: string, question: string): Promise<AskResult> {
   await assertInstallationOwnership(installationId);
 
   const trimmed = question.trim();
-  if (!trimmed) {
-    throw new Error("Digite uma pergunta.");
-  }
+  if (!trimmed) return { ok: false, error: "Digite uma pergunta." };
   if (trimmed.length > 1000) {
-    throw new Error("Pergunta muito longa (máximo 1000 caracteres).");
+    return { ok: false, error: "Pergunta muito longa (máximo 1000 caracteres)." };
   }
 
   try {
-    return await answerQuestionAboutInstallation(installationId, trimmed);
+    return { ok: true, answer: await answerQuestionAboutInstallation(installationId, trimmed) };
   } catch (error) {
     if (error instanceof ChatNotConfiguredError) {
-      throw new Error(
-        "O assistente ainda não está configurado nesta instância (falta a chave de API). " +
-          "Peça para o administrador da plataforma configurar ANTHROPIC_API_KEY."
-      );
+      return {
+        ok: false,
+        error:
+          "O assistente não está configurado nesta instalação da plataforma (falta a chave da IA). " +
+          "Avise o administrador.",
+      };
     }
-    throw error;
+    console.error("[assistente] falha ao responder:", error);
+    return {
+      ok: false,
+      error: "O assistente está indisponível no momento. Tente de novo em alguns minutos; se continuar, avise o administrador.",
+    };
   }
 }

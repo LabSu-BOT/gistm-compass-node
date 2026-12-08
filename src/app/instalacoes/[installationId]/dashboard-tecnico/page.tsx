@@ -225,9 +225,10 @@ export default async function TechnicalDashboardPage({
                   >
                     <span className="font-mono text-xs text-mineral-500">{hint.code}</span> {shortTitle(hint.code, hint.title)}
                   </Link>
-                  <p className="mt-0.5 text-xs text-mineral-500">
-                    Esperado: {hint.expectedEvidence}
-                  </p>
+                  {/* O texto genérico do seed é igual para todos os requisitos e não ajuda. */}
+                  {hint.expectedEvidence && !hint.expectedEvidence.startsWith("Documentação típica esperada") && (
+                    <p className="mt-0.5 text-xs text-mineral-500">Esperado: {hint.expectedEvidence}</p>
+                  )}
                 </li>
               ))}
             </ul>

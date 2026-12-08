@@ -44,7 +44,14 @@ export function ChatPanel({
         const result = await askQuestion(installationId, trimmed);
         setMessages((prev) => [
           ...prev,
-          { id: crypto.randomUUID(), role: "assistant", content: result.answer, sources: result.sources },
+          result.ok
+            ? {
+                id: crypto.randomUUID(),
+                role: "assistant",
+                content: result.answer.answer,
+                sources: result.answer.sources,
+              }
+            : { id: crypto.randomUUID(), role: "error", content: result.error },
         ]);
       } catch (error) {
         setMessages((prev) => [
@@ -52,7 +59,7 @@ export function ChatPanel({
           {
             id: crypto.randomUUID(),
             role: "error",
-            content: error instanceof Error ? error.message : "Não foi possível responder a pergunta.",
+            content: "Não foi possível falar com o servidor. Verifique a conexão e tente de novo.",
           },
         ]);
       } finally {

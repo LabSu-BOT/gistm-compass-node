@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect, notFound } from "next/navigation";
+import { getStorage } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { withOrgContext } from "@/lib/tenant-db";
@@ -107,11 +108,14 @@ export async function deleteInstallation(installationId: string) {
     throw new Error("Apenas administradores da organização podem remover instalações.");
   }
 
-  await withOrgContext(session.user.organizationId, async (tx) => {
+  const filePaths = await withOrgContext(session.user.organizationId, async (tx) => {
     const installation = await tx.installation.findUnique({ where: { id: installationId } });
     if (!installation || installation.organizationId !== session.user.organizationId) {
       notFound();
     }
+    const files = (
+      await tx.documentFile.findMany({ where: { installationId }, select: { filePath: true } })
+    ).map((d) => d.filePath);
 
     const assessmentIds = (
       await tx.assessment.findMany({
@@ -141,7 +145,19 @@ export async function deleteInstallation(installationId: string) {
     await tx.documentFile.deleteMany({ where: { installationId } });
     await tx.cycle.deleteMany({ where: { installationId } });
     await tx.installation.delete({ where: { id: installationId } });
+    return files;
   });
+
+  // Os arquivos só saem do armazenamento depois que o banco confirmou a
+  // exclusão. Falha num arquivo não desfaz nada: fica registrada no log.
+  const storage = getStorage();
+  for (const key of filePaths) {
+    try {
+      await storage.delete(key);
+    } catch (err) {
+      console.error("[instalacoes] falha ao apagar arquivo da estrutura removida:", key, err);
+    }
+  }
 
   revalidatePath("/instalacoes");
 }

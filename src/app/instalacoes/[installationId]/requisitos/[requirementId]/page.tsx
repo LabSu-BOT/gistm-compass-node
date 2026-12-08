@@ -110,7 +110,7 @@ export default async function RequirementDetailPage({
   });
 
   const templates = await prisma.justificationTemplate.findMany({
-    where: { themeId: requirement.themeId },
+    where: { themeId: requirement.themeId, organizationId: installation.organizationId },
     orderBy: { createdAt: "desc" },
   });
   const selectedTemplate = templateParam

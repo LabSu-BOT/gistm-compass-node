@@ -29,7 +29,7 @@ export async function generateActionSuggestion(
   try {
     const client = new Anthropic({ apiKey });
     const message = await client.messages.create({
-      model: "claude-sonnet-5",
+      model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5",
       max_tokens: 512,
       system:
         `Você é um especialista em gestão de barragens de rejeitos apoiando um operador a fechar ` +
