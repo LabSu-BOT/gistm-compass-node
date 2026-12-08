@@ -93,8 +93,8 @@ export default async function CompararInstalacoesPage() {
                         <span
                           className="inline-flex h-8 w-12 items-center justify-center rounded text-xs font-medium"
                           style={{
-                            backgroundColor: p.pct !== null ? complianceColor(p.pct) : "#d6e0ea",
-                            color: p.pct !== null ? complianceTextColor(p.pct) : "#5a6b82",
+                            backgroundColor: p.pct !== null ? complianceColor(p.pct) : "rgb(159 179 200 / 0.35)",
+                            color: p.pct !== null ? complianceTextColor(p.pct) : "#405873",
                           }}
                           title={`${p.name}: ${p.pct !== null ? `${p.pct}%` : "sem avaliação"} (${p.validatedCount} validado(s))`}
                         >

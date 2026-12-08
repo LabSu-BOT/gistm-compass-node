@@ -31,7 +31,7 @@ const STATUS_STYLE: Record<LegalStatus, string> = {
   CONFORME: "bg-state-ok-soft text-state-ok border-state-ok-line",
   NAO_CONFORME: "bg-state-bad-soft text-state-bad border-state-bad-line",
   NAO_APLICAVEL: "bg-mineral-50 text-mineral-500 border-mineral-200",
-  SEM_EVIDENCIA: "bg-state-warn-soft text-state-warn border-state-warn-line",
+  SEM_EVIDENCIA: "bg-state-warn-soft text-mineral-900 border-state-warn-line",
 };
 
 const fmt = (d: Date) => format(d, "dd/MM/yyyy");
@@ -125,7 +125,7 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                     <a href={`#${r.obligation.code}`} className="text-mineral-800 hover:underline">
                       {r.obligation.title}
                     </a>
-                    <span className={clsx("shrink-0 tabular-nums", r.due! < today ? "text-state-bad" : "text-state-warn")}>
+                    <span className={clsx("shrink-0 tabular-nums", r.due! < today ? "text-state-bad" : "text-mineral-900")}>
                       {r.due! < today ? "Venceu em " : ""}
                       {fmt(r.due!)}
                     </span>
@@ -291,7 +291,7 @@ function Counter({ label, value, tone }: { label: string; value: number; tone: "
       <p
         className={clsx(
           "text-2xl font-semibold tabular-nums",
-          tone === "red" ? "text-state-bad" : tone === "amber" ? "text-state-warn" : "text-mineral-900"
+          tone === "red" ? "text-state-bad" : tone === "amber" ? "text-mineral-900" : "text-mineral-900"
         )}
       >
         {value}

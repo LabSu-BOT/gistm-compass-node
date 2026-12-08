@@ -235,7 +235,7 @@ export default async function RequisitosPage({
 
       <PageBody className="space-y-4">
         {!isLatestCycle && (
-          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-state-warn">
+          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-mineral-900">
             Ciclo encerrado ({cycle.name}) — somente leitura.
           </div>
         )}
@@ -290,7 +290,7 @@ export default async function RequisitosPage({
                   +{lastIncremental.totals.evidenceAdded} evidência(s)
                 </span>
                 {lastIncremental.totals.flaggedForReview > 0 && (
-                  <span className="rounded-full bg-state-warn-soft px-2.5 py-1 font-medium text-state-warn">
+                  <span className="rounded-full bg-state-warn-soft px-2.5 py-1 font-medium text-mineral-900">
                     {lastIncremental.totals.flaggedForReview} para rever
                   </span>
                 )}
@@ -316,7 +316,7 @@ export default async function RequisitosPage({
                       </p>
                       {d.flaggedForReview.length > 0 && (
                         <p>
-                          <span className="font-medium text-state-warn">Validados para rever:</span> {d.flaggedForReview.join(", ")}
+                          <span className="font-medium text-mineral-900">Validados para rever:</span> {d.flaggedForReview.join(", ")}
                         </p>
                       )}
                       {d.suggestionChanged.length > 0 && (
@@ -337,7 +337,7 @@ export default async function RequisitosPage({
         {reviewCount > 0 && (
           <Link
             href={`/instalacoes/${installation.id}/requisitos?st=rever`}
-            className="flex items-center justify-between rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-3 text-sm text-state-warn hover:brightness-95"
+            className="flex items-center justify-between rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-3 text-sm text-mineral-900 hover:brightness-95"
           >
             <span className="flex items-center gap-2">
               <AlertTriangle size={15} />
@@ -454,7 +454,7 @@ export default async function RequisitosPage({
                           </span>
                           {e.review && (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-state-warn-soft px-2 py-0.5 text-[11px] font-semibold text-state-warn ring-1 ring-inset ring-state-warn-line"
+                              className="inline-flex items-center gap-1 rounded-full bg-state-warn-soft px-2 py-0.5 text-[11px] font-semibold text-mineral-900 ring-1 ring-inset ring-state-warn-line"
                               title={e.a?.reviewFlag ?? undefined}
                             >
                               <AlertTriangle size={11} />

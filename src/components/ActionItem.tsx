@@ -21,7 +21,7 @@ export const ACTION_STATUS_META: Record<string, { label: string; dot: string; ch
   EM_ANDAMENTO: {
     label: "Em andamento",
     dot: "bg-status-warn",
-    chip: "bg-state-warn-soft text-state-warn",
+    chip: "bg-state-warn-soft text-mineral-900",
     border: "border-l-status-warn",
   },
   CONCLUIDA: {

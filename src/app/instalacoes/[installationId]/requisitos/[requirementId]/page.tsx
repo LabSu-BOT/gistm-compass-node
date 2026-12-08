@@ -256,7 +256,7 @@ export default async function RequirementDetailPage({
             </details>
           )}
           {!isLatestCycle && (
-            <p className="mt-3 rounded-lg border border-state-warn-line bg-state-warn-soft px-3 py-2 text-xs text-state-warn">
+            <p className="mt-3 rounded-lg border border-state-warn-line bg-state-warn-soft px-3 py-2 text-xs text-mineral-900">
               Ciclo encerrado ({cycle.name}) — somente leitura.
             </p>
           )}
@@ -383,7 +383,7 @@ export default async function RequirementDetailPage({
           {/* Revisão técnica humana */}
           <Card>
             {assessment.reviewFlag && isLatestCycle && (
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-state-warn-line bg-state-warn-soft px-5 py-3.5 text-sm text-state-warn">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-state-warn-line bg-state-warn-soft px-5 py-3.5 text-sm text-mineral-900">
                 <div className="min-w-0">
                   <p className="font-semibold">Rever: documento novo</p>
                   <p className="mt-0.5 text-mineral-700">{assessment.reviewFlag}</p>

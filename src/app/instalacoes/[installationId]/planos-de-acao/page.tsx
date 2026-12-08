@@ -110,7 +110,7 @@ export default async function PlanosDeAcaoPage({
 
       <PageBody className="space-y-4">
         {!isLatestCycle && (
-          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-state-warn">
+          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-mineral-900">
             Ciclo encerrado ({cycle.name}) — somente leitura.
           </div>
         )}

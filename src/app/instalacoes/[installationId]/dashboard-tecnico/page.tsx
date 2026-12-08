@@ -54,7 +54,7 @@ export default async function TechnicalDashboardPage({
 
       <PageBody className="space-y-6">
         {!data.isLatestCycle && (
-          <div className="rounded-lg border border-state-warn-line bg-state-warn-soft px-4 py-3 text-sm text-state-warn">
+          <div className="rounded-lg border border-state-warn-line bg-state-warn-soft px-4 py-3 text-sm text-mineral-900">
             Você está visualizando um ciclo encerrado ({cycle.name}), somente leitura.
           </div>
         )}

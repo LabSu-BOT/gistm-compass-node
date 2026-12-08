@@ -140,7 +140,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 
 const CLASSIFICATION_STYLES: Record<FinalClassification, string> = {
   ATENDE_TOTALMENTE: "bg-state-ok-soft text-state-ok ring-1 ring-inset ring-state-ok-line",
-  ATENDE_PARCIALMENTE: "bg-state-warn-soft text-state-warn ring-1 ring-inset ring-state-warn-line",
+  ATENDE_PARCIALMENTE: "bg-state-warn-soft text-mineral-900 ring-1 ring-inset ring-state-warn-line",
   NAO_ATENDE: "bg-state-bad-soft text-state-bad ring-1 ring-inset ring-state-bad-line",
   NAO_SE_APLICA: "bg-mineral-100 text-mineral-500 ring-1 ring-inset ring-mineral-200",
 };
@@ -198,7 +198,7 @@ export function RobustnessBadge({
 
 const CRITICALITY_STYLES: Record<GapCriticality, string> = {
   ALTA: "bg-state-bad-soft text-state-bad ring-1 ring-inset ring-state-bad-line",
-  MEDIA: "bg-state-warn-soft text-state-warn ring-1 ring-inset ring-state-warn-line",
+  MEDIA: "bg-state-warn-soft text-mineral-900 ring-1 ring-inset ring-state-warn-line",
   BAIXA: "bg-state-ok-soft text-state-ok ring-1 ring-inset ring-state-ok-line",
   NAO_SE_APLICA: "bg-mineral-100 text-mineral-500 ring-1 ring-inset ring-mineral-200",
 };
@@ -241,7 +241,7 @@ export function InfoSufficiencyBadge({
   if (!value) return <span className="text-xs text-mineral-500">—</span>;
   const style =
     value === "INSUFICIENTE"
-      ? "bg-state-warn-soft text-state-warn ring-1 ring-inset ring-state-warn-line"
+      ? "bg-state-warn-soft text-mineral-900 ring-1 ring-inset ring-state-warn-line"
       : "bg-mineral-100 text-mineral-600 ring-1 ring-inset ring-mineral-200";
   return (
     <span className={clsx("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium", style)}>
@@ -270,7 +270,7 @@ export function StatTile({
   const toneColor = {
     default: "text-mineral-900",
     good: "text-state-ok",
-    warning: "text-state-warn",
+    warning: "text-mineral-900",
     critical: "text-state-bad",
   }[tone];
 

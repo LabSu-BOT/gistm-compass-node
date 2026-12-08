@@ -1,103 +1,103 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════════
-   GISTM COMPASS — sistema visual do Manual de marca v1.0 (dez/2026)
+   GISTM COMPASS — cores só da paleta do Manual de marca v1.0 (p. 16–17)
 
-   Marinho e damasco: a noite e a luz do norte.
-   - Marinho (#081E37) é a base: texto, fundos escuros e o anel.
-   - Damasco é a luz do norte: acento pontual, nunca cor de status.
-   - Névoa (#F4F8FC) é o fundo claro.
+   Marca:   Marinho #081E37 · Marinho médio #405873 · Névoa #F4F8FC
+            Névoa escura #9FB3C8 · Damasco #EE9466 · Damasco profundo #B65E32
+            Damasco médio #E28A5C · Damasco claro #FFC4A1
+   Status:  Verde #2E9E5B · Âmbar #E0A21B · Vermelho #D2453B · Cinza #8C9AAB
 
-   Duas regras que governam todo o resto:
+   Nenhuma outra cor entra. Os tons claros (bordas, fundos de selo) são
+   essas mesmas cores com transparência, como a retícula do manual
+   (faces em 50% e 75%), e não cores novas.
 
-   1. Verde, âmbar, vermelho e cinza são só para a conformidade.
-      Nunca aparecem como cor da marca nem no símbolo.
-
-   2. Verde e vermelho usam os tons exatos do manual. O âmbar do manual
-      (#E0A21B) só aparece em preenchimentos e gráficos; em texto usa-se
-      a variante escura do mesmo matiz (state-warn), que passa em AA.
+   Status só para conformidade; o âmbar é ilegível como texto em fundo
+   claro, então texto sobre fundo âmbar usa marinho.
    ═══════════════════════════════════════════════════════════════════ */
 
 @theme {
-  /* ---- Marca: marinho ------------------------------------------- */
-  --color-brand-50:  #f4f8fc;   /* névoa */
-  --color-brand-100: #e4ecf5;
-  --color-brand-200: #c9d6e4;
-  --color-brand-300: #9fb3c8;   /* névoa escura — texto secundário sobre marinho */
-  --color-brand-400: #6f86a1;
-  --color-brand-500: #405873;   /* marinho médio — 7.34:1 em branco */
-  --color-brand-600: #2a4260;
-  --color-brand-700: #17304d;
-  --color-brand-800: #081e37;   /* marinho — base da marca */
-  --color-brand-900: #051427;
+  /* Branco do Tailwind = Névoa (fundo claro e texto sobre marinho). */
+  --color-white: #f4f8fc;
 
-  /* ---- Acento: damasco (luz do norte) ---------------------------- */
-  --color-accent-50:  #fdf3ed;
-  --color-accent-100: #fbe2d3;
-  --color-accent-200: #ffc4a1;  /* damasco claro */
-  --color-accent-300: #ee9466;  /* damasco — sobre fundo escuro */
-  --color-accent-400: #e28a5c;  /* damasco médio */
-  --color-accent-600: #b65e32;  /* damasco profundo — sobre fundo claro, 4.53:1 */
-  --color-accent-700: #9a4a22;
+  /* ---- Marca: escala montada só com as cores do manual ------------ */
+  --color-brand-50:  #f4f8fc;
+  --color-brand-100: color-mix(in srgb, #9fb3c8 30%, transparent);
+  --color-brand-200: color-mix(in srgb, #9fb3c8 60%, transparent);
+  --color-brand-300: #9fb3c8;
+  --color-brand-400: #405873;
+  --color-brand-500: #405873;
+  --color-brand-600: #405873;
+  --color-brand-700: #405873;
+  --color-brand-800: #081e37;
+  --color-brand-900: #081e37;
 
-  /* ---- Neutros: névoa → marinho ---------------------------------- */
-  --color-mineral-50:  #f4f8fc;   /* névoa — fundo claro */
-  --color-mineral-100: #eaf0f6;
-  --color-mineral-200: #d6e0ea;
-  --color-mineral-300: #b4c3d3;
-  --color-mineral-400: #8c9aab;   /* 2.87:1 — só bordas/ícones decorativos */
-  --color-mineral-500: #5a6b82;   /* 5.44:1 — menor tamanho para texto */
-  --color-mineral-600: #4a5d76;
-  --color-mineral-700: #405873;   /* marinho médio — texto secundário */
-  --color-mineral-800: #1f3550;
-  --color-mineral-900: #081e37;   /* marinho — texto principal, 16.8:1 */
+  /* ---- Damasco ----------------------------------------------------- */
+  --color-accent-50:  color-mix(in srgb, #ffc4a1 35%, transparent);
+  --color-accent-100: color-mix(in srgb, #ffc4a1 60%, transparent);
+  --color-accent-200: #ffc4a1;
+  --color-accent-300: #ee9466;
+  --color-accent-400: #e28a5c;
+  --color-accent-600: #b65e32;
+  --color-accent-700: #b65e32;
 
-  /* ---- Status (manual, p. 17): preenchimentos e gráficos ---------- */
+  /* ---- Neutros: névoa, névoa escura, marinho médio, marinho -------- */
+  --color-mineral-50:  #f4f8fc;
+  --color-mineral-100: color-mix(in srgb, #9fb3c8 25%, transparent);
+  --color-mineral-200: color-mix(in srgb, #9fb3c8 45%, transparent);
+  --color-mineral-300: #9fb3c8;
+  --color-mineral-400: #9fb3c8;   /* só bordas, ícones e placeholders */
+  --color-mineral-500: #405873;   /* 7.3:1 — texto secundário */
+  --color-mineral-600: #405873;
+  --color-mineral-700: #405873;
+  --color-mineral-800: #081e37;
+  --color-mineral-900: #081e37;   /* texto principal */
+
+  /* ---- Status (manual, p. 17) --------------------------------------- */
   --color-status-ok:   #2e9e5b;
   --color-status-warn: #e0a21b;
   --color-status-bad:  #d2453b;
   --color-status-none: #8c9aab;
 
-  /* ---- Status para texto, borda e selos ---------------------------- */
   --color-state-ok:        #2e9e5b;
-  --color-state-ok-soft:   #eaf6ef;
-  --color-state-ok-line:   #c4e5d1;
+  --color-state-ok-soft:   color-mix(in srgb, #2e9e5b 12%, transparent);
+  --color-state-ok-line:   color-mix(in srgb, #2e9e5b 35%, transparent);
 
-  --color-state-warn:      #8a5f0a;
-  --color-state-warn-soft: #fcf4e2;
-  --color-state-warn-line: #f1dfb2;
+  --color-state-warn:      #e0a21b;
+  --color-state-warn-soft: color-mix(in srgb, #e0a21b 16%, transparent);
+  --color-state-warn-line: color-mix(in srgb, #e0a21b 45%, transparent);
 
   --color-state-bad:       #d2453b;
-  --color-state-bad-soft:  #fcedeb;
-  --color-state-bad-line:  #f2cdc9;
+  --color-state-bad-soft:  color-mix(in srgb, #d2453b 10%, transparent);
+  --color-state-bad-line:  color-mix(in srgb, #d2453b 35%, transparent);
 
-  --color-state-none:      #5f6e80;
-  --color-state-none-soft: #eef2f6;
-  --color-state-none-line: #d6e0ea;
+  --color-state-none:      #405873;
+  --color-state-none-soft: color-mix(in srgb, #8c9aab 15%, transparent);
+  --color-state-none-line: color-mix(in srgb, #8c9aab 40%, transparent);
 
   /* ---- Tipografia ------------------------------------------------
      IBM Plex Sans (Medium 500 em títulos, Regular 400 no resto) e
      IBM Plex Mono para códigos de requisito. */
-  --text-micro:   0.6875rem;  /* rótulos em caixa alta, códigos    */
-  --text-small:   0.8125rem;  /* metadados, legendas               */
-  --text-body:    0.9375rem;  /* corpo, células de tabela          */
-  --text-lead:    1.0625rem;  /* texto de destaque                 */
-  --text-title:   1.25rem;    /* título de cartão                  */
-  --text-page:    1.5rem;     /* título de página                  */
-  --text-figure:  2rem;       /* números grandes de indicador      */
+  --text-micro:   0.6875rem;
+  --text-small:   0.8125rem;
+  --text-body:    0.9375rem;
+  --text-lead:    1.0625rem;
+  --text-title:   1.25rem;
+  --text-page:    1.5rem;
+  --text-figure:  2rem;
 
   --font-display: var(--font-body-src), system-ui, sans-serif;
   --font-sans:    var(--font-body-src), system-ui, sans-serif;
   --font-mono:    var(--font-data-src), ui-monospace, monospace;
 
-  /* ---- Elevação: formas planas, sombra mínima -------------------- */
+  /* ---- Elevação: marinho com transparência -------------------------- */
   --shadow-card:  0 1px 2px 0 rgb(8 30 55 / 0.05);
   --shadow-float: 0 4px 16px -2px rgb(8 30 55 / 0.12), 0 2px 4px -2px rgb(8 30 55 / 0.06);
 }
 
 @theme inline {
   --color-background: var(--color-mineral-50);
-  --color-surface:    #ffffff;
+  --color-surface:    #f4f8fc;
 }
 
 /* A plataforma é desenhada em tema claro: todo cartão é branco com
@@ -110,7 +110,9 @@
 }
 
 body {
-  background: var(--color-mineral-50);
+  /* Névoa escura em retícula sobre névoa: os cartões (névoa) se destacam do fundo. */
+  background: linear-gradient(color-mix(in srgb, #9fb3c8 22%, transparent), color-mix(in srgb, #9fb3c8 22%, transparent)) #f4f8fc;
+  background-attachment: fixed;
   color: var(--color-mineral-900);
   font-family: var(--font-sans);
   font-size: var(--text-body);
@@ -170,5 +172,5 @@ table, .tabular { font-variant-numeric: tabular-nums; }
 
 @media print {
   .content-shell { max-width: none; padding: 0; }
-  body { background: #fff; }
+  body { background: #f4f8fc; }
 }

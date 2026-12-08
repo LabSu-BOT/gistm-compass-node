@@ -25,7 +25,7 @@ import type { FinalClassification } from "@prisma/client";
 import { StatusDistributionBar, RankedBarList, CriticalityBars } from "@/components/charts";
 import { CycleSwitcher } from "@/components/CycleSwitcher";
 import { CompassWheel } from "@/components/CompassWheel";
-import { ReadinessGauge } from "@/components/ReadinessGauge";
+import { ReadinessLine } from "@/components/ReadinessGauge";
 import { PainelTabs } from "@/components/PainelTabs";
 import { InfoTip, CriticalityInfo } from "@/components/InfoTip";
 import { startNewCycle } from "../actions";
@@ -162,7 +162,7 @@ export default async function DashboardPage({
 
       <PageBody className="space-y-6">
         {!report.isLatestCycle && (
-          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-state-warn">
+          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-mineral-900">
             Ciclo encerrado ({cycle.name}) — somente leitura.
           </div>
         )}
@@ -235,7 +235,8 @@ export default async function DashboardPage({
               <CompassWheel
                 themes={report.wheelThemes}
                 installationId={installation.id}
-                center={<ReadinessGauge score={report.readinessScore} size={150} />}
+                center={<ReadinessLine score={report.readinessScore} />}
+                gap={report.validatedCount > 0 ? 100 - report.readinessScore : undefined}
                 size={340}
                 lang={lang}
               />

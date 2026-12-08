@@ -78,12 +78,12 @@ export default async function DisclosurePackagePage({
         ) : (
           [...groups.entries()].map(([audience, docs]) => (
             <section key={audience} className="mb-9 break-inside-avoid">
-              <h2 className="mb-3 border-b border-mineral-200 pb-2 font-display text-lg font-medium text-mineral-900 print:border-black">
+              <h2 className="mb-3 border-b border-mineral-200 pb-2 font-display text-lg font-medium text-mineral-900 print:border-mineral-900">
                 {audience}
               </h2>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-black print:text-black">
+                  <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
                     <th className="py-1.5 pr-3 font-medium">Documento</th>
                     <th className="py-1.5 pr-3 font-medium">Tipo</th>
                     <th className="py-1.5 pr-3 font-medium">Versão</th>
@@ -93,15 +93,15 @@ export default async function DisclosurePackagePage({
                 <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
                   {docs.map((doc) => (
                     <tr key={doc.id}>
-                      <td className="py-2 pr-3 text-mineral-800 print:text-black">
+                      <td className="py-2 pr-3 text-mineral-800 print:text-mineral-900">
                         <span className="flex items-center gap-1.5">
                           <ShieldCheck size={13} className="shrink-0 text-state-ok print:hidden" />
                           {doc.title}
                         </span>
                       </td>
-                      <td className="py-2 pr-3 text-mineral-600 print:text-black">{doc.type}</td>
-                      <td className="py-2 pr-3 text-mineral-600 print:text-black">{doc.version ?? "—"}</td>
-                      <td className="py-2 text-xs text-mineral-500 print:text-black">
+                      <td className="py-2 pr-3 text-mineral-600 print:text-mineral-900">{doc.type}</td>
+                      <td className="py-2 pr-3 text-mineral-600 print:text-mineral-900">{doc.version ?? "—"}</td>
+                      <td className="py-2 text-xs text-mineral-500 print:text-mineral-900">
                         {doc.disclosureApprovedBy}
                         {doc.disclosureApprovedAt && ` · ${format(doc.disclosureApprovedAt, "dd/MM/yyyy")}`}
                       </td>
@@ -113,7 +113,7 @@ export default async function DisclosurePackagePage({
           ))
         )}
 
-        <footer className="mt-12 border-t border-mineral-200 pt-4 text-xs text-mineral-500 print:text-black">
+        <footer className="mt-12 border-t border-mineral-200 pt-4 text-xs text-mineral-500 print:text-mineral-900">
           GISTM Compass — pacote de divulgação gerado automaticamente a partir dos documentos
           aprovados para divulgação pública em {installation.name}.
         </footer>
