@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Send, Bot, User, FileText, AlertTriangle } from "lucide-react";
+import { ArrowUp, ArrowRight, FileText, AlertTriangle } from "lucide-react";
+import { CompassMark } from "@/components/CompassMark";
 import { askQuestion } from "@/app/instalacoes/[installationId]/assistente/actions";
 import type { ChatSource } from "@/lib/ai-chat";
 
@@ -75,39 +76,36 @@ export function ChatPanel({
         "flex h-[calc(100vh-220px)] min-h-[420px] flex-col rounded-xl border border-mineral-200 bg-white shadow-sm"
       }
     >
-      <div className="flex-1 overflow-y-auto px-5 py-5">
+      <div className="flex-1 overflow-y-auto px-5 py-6">
         {messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-            <Bot className="text-brand-500" size={32} strokeWidth={1.5} />
-            <div>
-              <p className="text-sm font-medium text-mineral-700">
-                Pergunte qualquer coisa sobre esta instalação
-              </p>
-              <p className="mt-1 max-w-sm text-xs text-mineral-500">
-                Respostas com base na Documentação desta estrutura.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2">
+          <div className="flex h-full flex-col justify-center">
+            <CompassMark size={44} />
+            <p className="mt-4 text-lg font-medium text-mineral-900">Pergunte sobre esta estrutura</p>
+            <p className="mt-1 text-sm text-mineral-500">
+              As respostas vêm da Documentação importada e citam o documento de origem.
+            </p>
+            <div className="mt-6 space-y-2">
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}
                   onClick={() => send(s)}
-                  className="rounded-full border border-mineral-200 px-3 py-1.5 text-xs text-mineral-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                  className="group flex w-full items-center gap-3 rounded-xl border border-mineral-200 bg-white px-4 py-3 text-left text-sm text-mineral-800 transition-colors hover:border-brand-800"
                 >
-                  {s}
+                  <span className="flex-1">{s}</span>
+                  <ArrowRight size={15} className="shrink-0 text-mineral-400 transition-colors group-hover:text-accent-600" />
                 </button>
               ))}
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {messages.map((msg) => (
               <ChatBubble key={msg.id} msg={msg} />
             ))}
             {isPending && (
-              <div className="flex items-center gap-2 text-xs text-mineral-500">
-                <Bot size={16} className="text-brand-400" />
-                Consultando os documentos...
+              <div className="flex items-center gap-2.5 text-xs text-mineral-500">
+                <CompassMark size={22} className="animate-pulse" />
+                Consultando os documentos…
               </div>
             )}
             <div ref={bottomRef} />
@@ -120,24 +118,28 @@ export function ChatPanel({
           e.preventDefault();
           send(input);
         }}
-        className="flex items-center gap-2 border-t border-mineral-100 px-4 py-3"
+        className="border-t border-mineral-200 bg-white px-4 py-3"
       >
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Pergunte sobre a estrutura, evidências ou requisitos..."
-          className="input flex-1"
-          disabled={isPending}
-          maxLength={1000}
-        />
-        <button
-          type="submit"
-          disabled={isPending || !input.trim()}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Send size={14} />
-          Enviar
-        </button>
+        <div className="flex items-center gap-2 rounded-full border border-mineral-300 bg-mineral-50 py-1.5 pl-4 pr-1.5 focus-within:border-brand-800">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Pergunte sobre a estrutura, evidências ou requisitos"
+            className="min-w-0 flex-1 bg-transparent text-sm text-mineral-900 placeholder:text-mineral-400 focus:outline-none"
+            disabled={isPending}
+            maxLength={1000}
+            aria-label="Pergunta"
+          />
+          <button
+            type="submit"
+            disabled={isPending || !input.trim()}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-800 text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Enviar"
+            title="Enviar"
+          >
+            <ArrowUp size={16} />
+          </button>
+        </div>
       </form>
     </div>
   );
@@ -146,12 +148,9 @@ export function ChatPanel({
 function ChatBubble({ msg }: { msg: ChatMessage }) {
   if (msg.role === "user") {
     return (
-      <div className="flex justify-end gap-2">
-        <div className="max-w-[75%] rounded-2xl rounded-tr-sm bg-brand-600 px-4 py-2.5 text-sm text-white">
+      <div className="flex justify-end">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-800 px-4 py-2.5 text-sm text-white">
           {msg.content}
-        </div>
-        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mineral-100 text-mineral-500">
-          <User size={14} />
         </div>
       </div>
     );
@@ -159,24 +158,18 @@ function ChatBubble({ msg }: { msg: ChatMessage }) {
 
   if (msg.role === "error") {
     return (
-      <div className="flex gap-2">
-        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-state-bad-soft text-state-bad">
-          <AlertTriangle size={14} />
-        </div>
-        <div className="max-w-[75%] rounded-2xl rounded-tl-sm bg-state-bad-soft px-4 py-2.5 text-sm text-state-bad">
-          {msg.content}
-        </div>
+      <div className="flex items-start gap-2.5 rounded-xl border border-state-bad-line bg-state-bad-soft px-4 py-3 text-sm text-mineral-900">
+        <AlertTriangle size={16} className="mt-0.5 shrink-0 text-state-bad" />
+        <span>{msg.content}</span>
       </div>
     );
   }
 
   return (
-    <div className="flex gap-2">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-        <Bot size={14} />
-      </div>
-      <div className="max-w-[75%] space-y-2">
-        <div className="space-y-1 rounded-2xl rounded-tl-sm bg-mineral-100 px-4 py-2.5 text-sm text-mineral-800">
+    <div className="flex gap-2.5">
+      <CompassMark size={26} className="mt-0.5 shrink-0" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="space-y-1.5 rounded-2xl rounded-tl-md border border-mineral-200 bg-white px-4 py-3 text-sm leading-relaxed text-mineral-800">
           <LiteMarkdown text={msg.content} />
         </div>
         {msg.sources && msg.sources.length > 0 && (
@@ -184,11 +177,11 @@ function ChatBubble({ msg }: { msg: ChatMessage }) {
             {msg.sources.map((s) => (
               <span
                 key={s.documentId}
-                className="inline-flex items-center gap-1 rounded-full border border-mineral-200 bg-white px-2.5 py-1 text-[11px] text-mineral-500"
-                title={s.type}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-mineral-200 bg-white px-2.5 py-1 text-[11px] text-mineral-600"
+                title={`${s.title} (${s.type})`}
               >
-                <FileText size={10} />
-                {s.title}
+                <FileText size={11} className="shrink-0 text-accent-600" />
+                <span className="truncate">{s.title}</span>
               </span>
             ))}
           </div>

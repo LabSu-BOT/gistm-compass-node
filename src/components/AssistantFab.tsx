@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { Bot, X } from "lucide-react";
+import { X } from "lucide-react";
 import { ChatPanel } from "@/components/ChatPanel";
+import { CompassMark } from "@/components/CompassMark";
 
 /**
  * Assistente como botão flutuante no canto inferior direito, presente em
@@ -11,7 +12,13 @@ import { ChatPanel } from "@/components/ChatPanel";
  * tela atual. A conversa é mantida enquanto o usuário navega entre as abas,
  * porque este componente fica no layout da estrutura.
  */
-export function AssistantFab({ installationId }: { installationId: string }) {
+export function AssistantFab({
+  installationId,
+  installationName,
+}: {
+  installationId: string;
+  installationName?: string;
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -26,7 +33,7 @@ export function AssistantFab({ installationId }: { installationId: string }) {
       {/* Painel: fica montado (só escondido) para não perder a conversa. */}
       <div
         className={clsx(
-          "fixed inset-0 z-50 bg-mineral-900/20 transition-opacity",
+          "fixed inset-0 z-50 bg-mineral-900/25 transition-opacity",
           open ? "opacity-100" : "pointer-events-none opacity-0"
         )}
         onClick={() => setOpen(false)}
@@ -34,23 +41,25 @@ export function AssistantFab({ installationId }: { installationId: string }) {
       />
       <aside
         className={clsx(
-          "fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-md flex-col bg-white shadow-[var(--shadow-float)] transition-transform duration-200",
+          "fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-md flex-col bg-mineral-50 shadow-[var(--shadow-float)] transition-transform duration-200",
           open ? "translate-x-0" : "translate-x-full"
         )}
         aria-label="Assistente"
         aria-hidden={!open}
       >
-        <div className="flex items-center justify-between border-b border-mineral-100 px-5 py-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-              <Bot size={16} />
-            </span>
-            <p className="font-semibold text-mineral-900">Assistente</p>
+        {/* Cabeçalho marinho com o símbolo, como o topo da plataforma. */}
+        <div className="flex items-center gap-3 bg-brand-800 px-5 py-4 text-white">
+          <CompassMark tone="dark" size={34} />
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-accent-300">Assistente</p>
+            <p className="truncate text-sm font-medium" title={installationName}>
+              {installationName ?? "GISTM Compass"}
+            </p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-full p-1.5 text-mineral-500 hover:bg-mineral-100 hover:text-mineral-900"
+            className="rounded-full p-1.5 text-brand-300 hover:bg-white/10 hover:text-white"
             aria-label="Fechar assistente"
           >
             <X size={18} />
@@ -63,11 +72,14 @@ export function AssistantFab({ installationId }: { installationId: string }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-white shadow-[var(--shadow-float)] transition-transform hover:scale-105 hover:bg-brand-700"
+          className="group fixed bottom-6 right-6 z-40 flex items-center gap-2.5 rounded-full bg-brand-800 py-2 pl-2 pr-5 text-sm font-medium text-white shadow-[var(--shadow-float)] transition-colors hover:bg-brand-600"
           aria-label="Abrir assistente"
-          title="Assistente"
+          title="Pergunte sobre a documentação desta estrutura"
         >
-          <Bot size={24} />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10">
+            <CompassMark tone="dark" size={28} />
+          </span>
+          Assistente
         </button>
       )}
     </div>
