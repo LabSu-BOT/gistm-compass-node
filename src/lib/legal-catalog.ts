@@ -551,7 +551,8 @@ export function nextDue(r: Recurrence, lastDoneAt: Date | null, today = new Date
       return next?.end ?? null;
     }
     case "deadline":
-      return new Date(`${r.date}T23:59:00`);
+      // Prazo único: depois de cumprido, não há próximo.
+      return lastDoneAt ? null : new Date(`${r.date}T23:59:00`);
     case "continuous":
       return null;
   }

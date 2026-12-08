@@ -28,10 +28,10 @@ const SPHERE_LABEL: Record<Sphere, string> = {
 };
 
 const STATUS_STYLE: Record<LegalStatus, string> = {
-  CONFORME: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  NAO_CONFORME: "bg-red-50 text-red-700 border-red-200",
+  CONFORME: "bg-state-ok-soft text-state-ok border-state-ok-line",
+  NAO_CONFORME: "bg-state-bad-soft text-state-bad border-state-bad-line",
   NAO_APLICAVEL: "bg-mineral-50 text-mineral-500 border-mineral-200",
-  SEM_EVIDENCIA: "bg-amber-50 text-amber-700 border-amber-200",
+  SEM_EVIDENCIA: "bg-state-warn-soft text-mineral-900 border-state-warn-line",
 };
 
 const fmt = (d: Date) => format(d, "dd/MM/yyyy");
@@ -51,8 +51,10 @@ export default async function NormasPage({ params }: { params: Promise<{ install
   const rows = obligationsFor(installation).map((item) => {
     const check = byCode.get(item.obligation.code) ?? null;
     const status = (check?.finalStatus ?? null) as LegalStatus | null;
-    const due =
-      status === "NAO_APLICAVEL" || item.applies === false ? null : nextDue(item.recurrence, check?.lastDoneAt ?? null, today);
+    // Só cobra prazo quando a obrigação vale para a estrutura: pelo cadastro
+    // ou porque um revisor confirmou. Aplicabilidade em aberto não gera prazo.
+    const confirmed = item.applies === true || (status !== null && status !== "NAO_APLICAVEL");
+    const due = confirmed ? nextDue(item.recurrence, check?.lastDoneAt ?? null, today) : null;
     return { ...item, check, status, due };
   });
 
@@ -123,7 +125,7 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                     <a href={`#${r.obligation.code}`} className="text-mineral-800 hover:underline">
                       {r.obligation.title}
                     </a>
-                    <span className={clsx("shrink-0 tabular-nums", r.due! < today ? "text-red-700" : "text-amber-700")}>
+                    <span className={clsx("shrink-0 tabular-nums", r.due! < today ? "text-state-bad" : "text-mineral-900")}>
                       {r.due! < today ? "Venceu em " : ""}
                       {fmt(r.due!)}
                     </span>
@@ -185,11 +187,13 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                           </div>
                           <div className="flex shrink-0 items-center gap-2 text-xs">
                             {r.due && (
-                              <span className={clsx("tabular-nums", r.due < today ? "text-red-700" : "text-mineral-600")}>
+                              <span className={clsx("tabular-nums", r.due < today ? "text-state-bad" : "text-mineral-600")}>
                                 Próximo prazo {fmt(r.due)}
                               </span>
                             )}
-                            {r.status ? (
+                            {r.status && r.due && r.due < today ? (
+                              <OverdueChip />
+                            ) : r.status ? (
                               <StatusChip status={r.status} />
                             ) : ai ? (
                               <StatusChip status={ai} suggested />
@@ -287,12 +291,24 @@ function Counter({ label, value, tone }: { label: string; value: number; tone: "
       <p
         className={clsx(
           "text-2xl font-semibold tabular-nums",
-          tone === "red" ? "text-red-700" : tone === "amber" ? "text-amber-700" : "text-mineral-900"
+          tone === "red" ? "text-state-bad" : tone === "amber" ? "text-mineral-900" : "text-mineral-900"
         )}
       >
         {value}
       </p>
     </Card>
+  );
+}
+
+// Validado como "Em dia", mas o prazo seguinte já passou.
+function OverdueChip() {
+  return (
+    <span
+      className="rounded-full border border-state-bad-line bg-state-bad-soft px-2 py-0.5 font-medium text-state-bad"
+      title="O prazo seguinte à última entrega validada já passou"
+    >
+      Vencida
+    </span>
   );
 }
 

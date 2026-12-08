@@ -1,24 +1,28 @@
-// Interpolação de cor contínua entre os três tons de status já usados no
-// resto da plataforma (crítico → atenção → bom), para qualquer visual que
-// precise expressar "nível de conformidade" como gradiente (0-100%) em vez
-// de categorias discretas — a Bússola GISTM e o mapa de calor de instalações.
+// Cor de status para um nível de conformidade (0-100%), usada na Bússola GISTM,
+// no índice de prontidão e no mapa de calor entre estruturas.
+//
+// O Manual de marca só admite quatro cores de status (p. 17). Por isso a cor
+// muda em faixas, e não em degradê: uma mistura entre vermelho e âmbar criaria
+// um laranja que não está na paleta. As faixas seguem as do índice de
+// prontidão: Crítica < 40 · Atenção < 70 · Pronta ≥ 70.
 
-const CRITICAL = { r: 0xa5, g: 0x2a, b: 0x2a }; // #a52a2a — state-bad
-const WARNING = { r: 0xc2, g: 0x87, b: 0x0f }; // #c2870f — state-warn (gráfico)
-const GOOD = { r: 0x3f, g: 0x62, b: 0x12 }; // #3f6212 — state-ok
-const MUTED = "#b3bfc1"; // mineral-300
+const VERDE = "#2e9e5b";
+const AMBAR = "#e0a21b";
+const VERMELHO = "#d2453b";
+const CINZA = "#8c9aab"; // sem avaliação
 
-function mix(a: typeof CRITICAL, b: typeof CRITICAL, t: number) {
-  const r = Math.round(a.r + (b.r - a.r) * t);
-  const g = Math.round(a.g + (b.g - a.g) * t);
-  const bl = Math.round(a.b + (b.b - a.b) * t);
-  return `#${[r, g, bl].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+const MARINHO = "#081e37";
+const NEVOA = "#f4f8fc";
+
+/** pct em [0,100]. null/undefined = sem dado. */
+export function complianceColor(pct: number | null | undefined): string {
+  if (pct === null || pct === undefined || Number.isNaN(pct)) return CINZA;
+  if (pct >= 70) return VERDE;
+  if (pct >= 40) return AMBAR;
+  return VERMELHO;
 }
 
-/** pct em [0,100]. null/undefined = sem dado (cinza neutro). */
-export function complianceColor(pct: number | null | undefined): string {
-  if (pct === null || pct === undefined || Number.isNaN(pct)) return MUTED;
-  const clamped = Math.max(0, Math.min(100, pct));
-  if (clamped <= 50) return mix(CRITICAL, WARNING, clamped / 50);
-  return mix(WARNING, GOOD, (clamped - 50) / 50);
+/** Cor de texto legível sobre complianceColor(pct): névoa no vermelho, marinho nos demais. */
+export function complianceTextColor(pct: number | null | undefined): string {
+  return complianceColor(pct) === VERMELHO ? NEVOA : MARINHO;
 }

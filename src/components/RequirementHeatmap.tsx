@@ -23,14 +23,14 @@ export type HeatmapRow = {
 };
 
 const SOLID: Record<FinalClassification, string> = {
-  ATENDE_TOTALMENTE: "bg-state-ok text-white border-state-ok",
-  ATENDE_PARCIALMENTE: "bg-[#c2870f] text-white border-[#c2870f]",
+  ATENDE_TOTALMENTE: "bg-state-ok text-mineral-900 border-state-ok",
+  ATENDE_PARCIALMENTE: "bg-status-warn text-mineral-900 border-status-warn",
   NAO_ATENDE: "bg-state-bad text-white border-state-bad",
-  NAO_SE_APLICA: "bg-mineral-300 text-white border-mineral-300",
+  NAO_SE_APLICA: "bg-mineral-300 text-mineral-900 border-mineral-300",
 };
 const OUTLINE: Record<FinalClassification, string> = {
   ATENDE_TOTALMENTE: "bg-state-ok-soft text-state-ok border-state-ok border-dashed",
-  ATENDE_PARCIALMENTE: "bg-state-warn-soft text-[#9a6a06] border-[#c2870f] border-dashed",
+  ATENDE_PARCIALMENTE: "bg-state-warn-soft text-mineral-900 border-status-warn border-dashed",
   NAO_ATENDE: "bg-state-bad-soft text-state-bad border-state-bad border-dashed",
   NAO_SE_APLICA: "bg-mineral-50 text-mineral-400 border-mineral-300 border-dashed",
 };

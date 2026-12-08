@@ -1,94 +1,103 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════════
-   GISTM COMPASS — sistema visual "Petróleo"
+   GISTM COMPASS — cores só da paleta do Manual de marca v1.0 (p. 16–17)
 
-   Direção: azul-petróleo profundo sobre neutros minerais frios.
-   O registro é geotécnico (rocha, sedimento, testemunho de sondagem),
-   não software corporativo genérico.
+   Marca:   Marinho #081E37 · Marinho médio #405873 · Névoa #F4F8FC
+            Névoa escura #9FB3C8 · Damasco #EE9466 · Damasco profundo #B65E32
+            Damasco médio #E28A5C · Damasco claro #FFC4A1
+   Status:  Verde #2E9E5B · Âmbar #E0A21B · Vermelho #D2453B · Cinza #8C9AAB
 
-   Duas regras que governam todo o resto:
+   Nenhuma outra cor entra. Os tons claros (bordas, fundos de selo) são
+   essas mesmas cores com transparência, como a retícula do manual
+   (faces em 50% e 75%), e não cores novas.
 
-   1. A cor mais saturada da tela é sempre um STATUS, nunca a marca.
-      Num painel de conformidade, o que deve puxar o olho é o gap
-      crítico — não o botão primário, que aparece em toda tela.
-
-   2. Todo par texto/fundo passa em WCAG AA (4.5:1). A paleta anterior
-      reprovava justamente no badge mais importante da plataforma:
-      o verde "atende totalmente" tinha 3.35:1 sobre branco.
+   Status só para conformidade; o âmbar é ilegível como texto em fundo
+   claro, então texto sobre fundo âmbar usa marinho.
    ═══════════════════════════════════════════════════════════════════ */
 
 @theme {
-  /* ---- Marca: petróleo ------------------------------------------ */
-  --color-brand-50:  #eef6f7;
-  --color-brand-100: #d5e8ec;
-  --color-brand-200: #abd0d8;
-  --color-brand-300: #74b0bd;
-  --color-brand-400: #3d8a9c;
-  --color-brand-500: #0a5566;   /* base — 8.39:1 em branco */
-  --color-brand-600: #084657;
-  --color-brand-700: #083f4d;
-  --color-brand-800: #0a3540;   /* shell (menu lateral) */
-  --color-brand-900: #072730;
+  /* Branco do Tailwind = Névoa (fundo claro e texto sobre marinho). */
+  --color-white: #f4f8fc;
 
-  /* ---- Neutros minerais -----------------------------------------
-     Cinza com viés levemente frio/esverdeado, derivado da marca.
-     Um cinza puro leria como "não escolhido". */
-  --color-mineral-50:  #f3f6f6;
-  --color-mineral-100: #e7ecec;
-  --color-mineral-200: #d3dbdc;
-  --color-mineral-300: #b3bfc1;
-  --color-mineral-400: #8a9497;   /* 3.10:1 — só bordas/ícones decorativos */
-  --color-mineral-500: #677275;   /* 4.95:1 — menor tamanho para texto */
-  --color-mineral-600: #525c5e;
-  --color-mineral-700: #3d4749;   /* 9.56:1 — texto secundário */
-  --color-mineral-800: #282f31;
-  --color-mineral-900: #161c1d;   /* 17.24:1 — texto principal */
+  /* ---- Marca: escala montada só com as cores do manual ------------ */
+  --color-brand-50:  #f4f8fc;
+  --color-brand-100: color-mix(in srgb, #9fb3c8 30%, transparent);
+  --color-brand-200: color-mix(in srgb, #9fb3c8 60%, transparent);
+  --color-brand-300: #9fb3c8;
+  --color-brand-400: #405873;
+  --color-brand-500: #405873;
+  --color-brand-600: #405873;
+  --color-brand-700: #405873;
+  --color-brand-800: #081e37;
+  --color-brand-900: #081e37;
 
-  /* ---- Status ----------------------------------------------------
-     Separados da marca por 105° de matiz: impossível confundir um
-     botão com um sinal de conformidade. */
-  --color-state-ok:        #3f6212;
-  --color-state-ok-soft:   #eef3e6;
-  --color-state-ok-line:   #d5e2c2;
+  /* ---- Damasco ----------------------------------------------------- */
+  --color-accent-50:  color-mix(in srgb, #ffc4a1 35%, transparent);
+  --color-accent-100: color-mix(in srgb, #ffc4a1 60%, transparent);
+  --color-accent-200: #ffc4a1;
+  --color-accent-300: #ee9466;
+  --color-accent-400: #e28a5c;
+  --color-accent-600: #b65e32;
+  --color-accent-700: #b65e32;
 
-  --color-state-warn:      #8f4e0b;
-  --color-state-warn-soft: #fbf1e3;
-  --color-state-warn-line: #ecdcbe;
+  /* ---- Neutros: névoa, névoa escura, marinho médio, marinho -------- */
+  --color-mineral-50:  #f4f8fc;
+  --color-mineral-100: color-mix(in srgb, #9fb3c8 25%, transparent);
+  --color-mineral-200: color-mix(in srgb, #9fb3c8 45%, transparent);
+  --color-mineral-300: #9fb3c8;
+  --color-mineral-400: #9fb3c8;   /* só bordas, ícones e placeholders */
+  --color-mineral-500: #405873;   /* 7.3:1 — texto secundário */
+  --color-mineral-600: #405873;
+  --color-mineral-700: #405873;
+  --color-mineral-800: #081e37;
+  --color-mineral-900: #081e37;   /* texto principal */
 
-  --color-state-bad:       #a52a2a;
-  --color-state-bad-soft:  #fbeceb;
-  --color-state-bad-line:  #eecfcd;
+  /* ---- Status (manual, p. 17) --------------------------------------- */
+  --color-status-ok:   #2e9e5b;
+  --color-status-warn: #e0a21b;
+  --color-status-bad:  #d2453b;
+  --color-status-none: #8c9aab;
 
-  --color-state-none:      #677275;
-  --color-state-none-soft: #f0f3f3;
-  --color-state-none-line: #d3dbdc;
+  --color-state-ok:        #2e9e5b;
+  --color-state-ok-soft:   color-mix(in srgb, #2e9e5b 12%, transparent);
+  --color-state-ok-line:   color-mix(in srgb, #2e9e5b 35%, transparent);
+
+  --color-state-warn:      #e0a21b;
+  --color-state-warn-soft: color-mix(in srgb, #e0a21b 16%, transparent);
+  --color-state-warn-line: color-mix(in srgb, #e0a21b 45%, transparent);
+
+  --color-state-bad:       #d2453b;
+  --color-state-bad-soft:  color-mix(in srgb, #d2453b 10%, transparent);
+  --color-state-bad-line:  color-mix(in srgb, #d2453b 35%, transparent);
+
+  --color-state-none:      #405873;
+  --color-state-none-soft: color-mix(in srgb, #8c9aab 15%, transparent);
+  --color-state-none-line: color-mix(in srgb, #8c9aab 40%, transparent);
 
   /* ---- Tipografia ------------------------------------------------
-     Escala fixa. Antes havia seis tamanhos ad-hoc sem relação entre
-     si; aqui cada degrau tem uma função declarada. */
-  --text-micro:   0.6875rem;  /* rótulos em caixa alta, códigos    */
-  --text-small:   0.8125rem;  /* metadados, legendas               */
-  --text-body:    0.9375rem;  /* corpo, células de tabela          */
-  --text-lead:    1.0625rem;  /* texto de destaque                 */
-  --text-title:   1.25rem;    /* título de cartão                  */
-  --text-page:    1.5rem;     /* título de página                  */
-  --text-figure:  2rem;       /* números grandes de indicador      */
+     IBM Plex Sans (Medium 500 em títulos, Regular 400 no resto) e
+     IBM Plex Mono para códigos de requisito. */
+  --text-micro:   0.6875rem;
+  --text-small:   0.8125rem;
+  --text-body:    0.9375rem;
+  --text-lead:    1.0625rem;
+  --text-title:   1.25rem;
+  --text-page:    1.5rem;
+  --text-figure:  2rem;
 
-  --font-display: var(--font-display-src), Georgia, serif;
+  --font-display: var(--font-body-src), system-ui, sans-serif;
   --font-sans:    var(--font-body-src), system-ui, sans-serif;
   --font-mono:    var(--font-data-src), ui-monospace, monospace;
 
-  /* ---- Elevação ---------------------------------------------------
-     Sombras muito contidas: a separação entre superfícies vem da
-     borda e do fundo mineral, não de sombra pesada. */
-  --shadow-card:  0 1px 2px 0 rgb(10 53 64 / 0.05);
-  --shadow-float: 0 4px 16px -2px rgb(10 53 64 / 0.12), 0 2px 4px -2px rgb(10 53 64 / 0.06);
+  /* ---- Elevação: marinho com transparência -------------------------- */
+  --shadow-card:  0 1px 2px 0 rgb(8 30 55 / 0.05);
+  --shadow-float: 0 4px 16px -2px rgb(8 30 55 / 0.12), 0 2px 4px -2px rgb(8 30 55 / 0.06);
 }
 
 @theme inline {
   --color-background: var(--color-mineral-50);
-  --color-surface:    #ffffff;
+  --color-surface:    #f4f8fc;
 }
 
 /* A plataforma é desenhada em tema claro: todo cartão é branco com
@@ -101,22 +110,21 @@
 }
 
 body {
-  background: var(--color-mineral-50);
+  /* Névoa escura em retícula sobre névoa: os cartões (névoa) se destacam do fundo. */
+  background: linear-gradient(color-mix(in srgb, #9fb3c8 22%, transparent), color-mix(in srgb, #9fb3c8 22%, transparent)) #f4f8fc;
+  background-attachment: fixed;
   color: var(--color-mineral-900);
   font-family: var(--font-sans);
   font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Só h1/h2 usam a serifada. h3 costuma ser rótulo de seção, e uma
-   serifada em caixa alta num rótulo longo vira um bloco ilegível que
-   grita mais alto que o conteúdo que ele agrupa. */
-h1, h2 {
+/* Títulos em IBM Plex Sans Medium 500, como pede o manual. */
+h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.011em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
 }
-h3 { font-weight: 600; }
 
 /* Dígitos alinhados em qualquer lugar que eles empilhem em coluna. */
 table, .tabular { font-variant-numeric: tabular-nums; }
@@ -147,9 +155,9 @@ table, .tabular { font-variant-numeric: tabular-nums; }
     @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 font-medium transition-colors;
     font-size: var(--text-small);
   }
-  .btn-primary   { @apply bg-brand-500 text-white hover:bg-brand-700; }
+  .btn-primary   { @apply bg-brand-800 text-white hover:bg-brand-600; }
   .btn-secondary { @apply border border-mineral-300 bg-white text-mineral-700 hover:bg-mineral-50 hover:text-mineral-900; }
-  .btn-quiet     { @apply text-brand-500 hover:bg-brand-50; }
+  .btn-quiet     { @apply text-brand-500 hover:bg-brand-100; }
 
   /* Rótulo em caixa alta — usado para eyebrows e cabeçalhos de tabela.
      Caixa alta sem entreletra fecha demais e vira bloco ilegível. */
@@ -164,5 +172,5 @@ table, .tabular { font-variant-numeric: tabular-nums; }
 
 @media print {
   .content-shell { max-width: none; padding: 0; }
-  body { background: #fff; }
+  body { background: #f4f8fc; }
 }

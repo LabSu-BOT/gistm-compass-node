@@ -49,7 +49,7 @@ export function Toaster({ flash }: { flash: FlashMessage | null }) {
           className={clsx(
             "flex h-6 w-6 items-center justify-center rounded-full",
             visible.tone === "ok" && "bg-state-ok-soft text-state-ok",
-            visible.tone === "warn" && "bg-state-warn-soft text-state-warn",
+            visible.tone === "warn" && "bg-state-warn-soft text-mineral-900",
             visible.tone === "info" && "bg-brand-50 text-brand-600"
           )}
         >

@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { BrandSignature, BrandTagline, NorthHemisphere } from "@/components/CompassMark";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -43,12 +44,17 @@ export default async function DisclosurePackagePage({
         <PrintButton />
       </div>
 
-      <header className="mt-6 bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
-        <div className="mx-auto max-w-4xl">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-brand-300">
-            GISTM Compass · Pacote de divulgação pública
+      <header className="relative mt-6 overflow-hidden bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
+        <NorthHemisphere />
+        <div className="relative mx-auto max-w-4xl">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <BrandSignature tone="dark" height={48} />
+            <BrandTagline tone="dark" />
+          </div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-300">
+            Pacote de divulgação pública
           </p>
-          <h1 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-tight text-balance">
+          <h1 className="mt-3 max-w-2xl font-display text-3xl font-medium leading-tight text-balance">
             {installation.name}
           </h1>
           <p className="mt-2 text-sm text-mineral-300">
@@ -75,12 +81,12 @@ export default async function DisclosurePackagePage({
         ) : (
           [...groups.entries()].map(([audience, docs]) => (
             <section key={audience} className="mb-9 break-inside-avoid">
-              <h2 className="mb-3 border-b border-mineral-200 pb-2 font-display text-lg font-semibold text-mineral-900 print:border-black">
+              <h2 className="mb-3 border-b border-mineral-200 pb-2 font-display text-lg font-medium text-mineral-900 print:border-mineral-900">
                 {audience}
               </h2>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-black print:text-black">
+                  <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
                     <th className="py-1.5 pr-3 font-medium">Documento</th>
                     <th className="py-1.5 pr-3 font-medium">Tipo</th>
                     <th className="py-1.5 pr-3 font-medium">Versão</th>
@@ -90,15 +96,15 @@ export default async function DisclosurePackagePage({
                 <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
                   {docs.map((doc) => (
                     <tr key={doc.id}>
-                      <td className="py-2 pr-3 text-mineral-800 print:text-black">
+                      <td className="py-2 pr-3 text-mineral-800 print:text-mineral-900">
                         <span className="flex items-center gap-1.5">
                           <ShieldCheck size={13} className="shrink-0 text-state-ok print:hidden" />
                           {doc.title}
                         </span>
                       </td>
-                      <td className="py-2 pr-3 text-mineral-600 print:text-black">{doc.type}</td>
-                      <td className="py-2 pr-3 text-mineral-600 print:text-black">{doc.version ?? "—"}</td>
-                      <td className="py-2 text-xs text-mineral-500 print:text-black">
+                      <td className="py-2 pr-3 text-mineral-600 print:text-mineral-900">{doc.type}</td>
+                      <td className="py-2 pr-3 text-mineral-600 print:text-mineral-900">{doc.version ?? "—"}</td>
+                      <td className="py-2 text-xs text-mineral-500 print:text-mineral-900">
                         {doc.disclosureApprovedBy}
                         {doc.disclosureApprovedAt && ` · ${format(doc.disclosureApprovedAt, "dd/MM/yyyy")}`}
                       </td>
@@ -110,7 +116,7 @@ export default async function DisclosurePackagePage({
           ))
         )}
 
-        <footer className="mt-12 border-t border-mineral-200 pt-4 text-xs text-mineral-500 print:text-black">
+        <footer className="mt-12 border-t border-mineral-200 pt-4 text-xs text-mineral-500 print:text-mineral-900">
           GISTM Compass — pacote de divulgação gerado automaticamente a partir dos documentos
           aprovados para divulgação pública em {installation.name}.
         </footer>

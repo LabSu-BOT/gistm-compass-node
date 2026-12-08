@@ -24,7 +24,8 @@ export function ReadinessGauge({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#e3e4e1"
+          stroke="#9fb3c8"
+          strokeOpacity={0.45}
           strokeWidth={stroke}
         />
         <circle
@@ -47,7 +48,7 @@ export function ReadinessGauge({
           dominantBaseline="middle"
           fontSize={size * 0.26}
           fontWeight={700}
-          fill="#171d2b"
+          fill="currentColor"
           className="tabular-nums"
         >
           {score}
@@ -67,5 +68,18 @@ export function ReadinessGauge({
         )}
       </svg>
     </div>
+  );
+}
+
+/** Linha compacta do índice de prontidão, usada sob a Bússola. */
+export function ReadinessLine({ score }: { score: number }) {
+  return (
+    <p className="flex items-baseline gap-2 text-sm text-mineral-600">
+      Prontidão
+      <span className="text-2xl font-medium tabular-nums text-mineral-900">{score}</span>
+      <span className="font-medium" style={{ color: complianceColor(score) }}>
+        {readinessLabel(score)}
+      </span>
+    </p>
   );
 }

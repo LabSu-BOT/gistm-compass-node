@@ -24,7 +24,7 @@ export function PainelTabs({
   ];
 
   return (
-    <nav className="flex gap-1" aria-label="Visões do painel">
+    <nav className="inline-flex rounded-full border border-mineral-200 bg-white p-0.5" aria-label="Visões do painel">
       {abas.map((a) => {
         const on = pathname === a.href;
         return (
@@ -33,10 +33,8 @@ export function PainelTabs({
             href={`${a.href}${qs}`}
             aria-current={on ? "page" : undefined}
             className={clsx(
-              "rounded-md px-3 py-1.5 font-medium transition-colors",
-              on
-                ? "bg-brand-50 text-brand-700"
-                : "text-mineral-600 hover:bg-mineral-100 hover:text-mineral-900"
+              "rounded-full px-3.5 py-1 font-medium transition-colors",
+              on ? "bg-brand-800 text-white" : "text-mineral-600 hover:text-mineral-900"
             )}
             style={{ fontSize: "var(--text-small)" }}
           >

@@ -20,14 +20,14 @@ export const CLASSIFICATION_LABEL: Record<FinalClassification | "NAO_AVALIADO", 
 
 const FILLED: Record<FinalClassification, string> = {
   ATENDE_TOTALMENTE: "bg-state-ok text-white",
-  ATENDE_PARCIALMENTE: "bg-[#c2870f] text-white",
+  ATENDE_PARCIALMENTE: "bg-status-warn text-mineral-900",
   NAO_ATENDE: "bg-state-bad text-white",
   NAO_SE_APLICA: "bg-mineral-300 text-white",
 };
 
 const OUTLINE: Record<FinalClassification, string> = {
   ATENDE_TOTALMENTE: "border-2 border-dashed border-state-ok text-state-ok",
-  ATENDE_PARCIALMENTE: "border-2 border-dashed border-[#c2870f] text-[#c2870f]",
+  ATENDE_PARCIALMENTE: "border-2 border-dashed border-status-warn text-state-warn",
   NAO_ATENDE: "border-2 border-dashed border-state-bad text-state-bad",
   NAO_SE_APLICA: "border-2 border-dashed border-mineral-300 text-mineral-400",
 };
@@ -82,7 +82,7 @@ export function ClassificationIcon({
 const CRIT_LEVEL: Record<GapCriticality, number> = { ALTA: 3, MEDIA: 2, BAIXA: 1, NAO_SE_APLICA: 0 };
 const CRIT_COLOR: Record<GapCriticality, string> = {
   ALTA: "bg-state-bad",
-  MEDIA: "bg-[#c2870f]",
+  MEDIA: "bg-status-warn",
   BAIXA: "bg-state-ok",
   NAO_SE_APLICA: "bg-mineral-200",
 };
@@ -94,7 +94,14 @@ export const CRITICALITY_LABEL: Record<GapCriticality, string> = {
 };
 
 /** Criticidade como barrinhas de sinal: 3 = alta, 2 = média, 1 = baixa. */
-export function CriticalityBars({ value }: { value: GapCriticality | null | undefined }) {
+export function CriticalityBars({
+  value,
+  muted = false,
+}: {
+  value: GapCriticality | null | undefined;
+  /** Barras em marinho: o nível vem da quantidade de barras, sem somar mais cor à lista. */
+  muted?: boolean;
+}) {
   if (!value || value === "NAO_SE_APLICA") return <span className="inline-block w-[18px]" aria-hidden />;
   const level = CRIT_LEVEL[value];
   return (
@@ -107,7 +114,7 @@ export function CriticalityBars({ value }: { value: GapCriticality | null | unde
       {[1, 2, 3].map((i) => (
         <span
           key={i}
-          className={clsx("w-1 rounded-sm", i <= level ? CRIT_COLOR[value] : "bg-mineral-200")}
+          className={clsx("w-1 rounded-sm", i <= level ? (muted ? "bg-mineral-600" : CRIT_COLOR[value]) : "bg-mineral-200")}
           style={{ height: `${33 * i}%` }}
         />
       ))}
@@ -127,7 +134,7 @@ export function StatusLegend() {
       <span className="h-3 w-px bg-mineral-200" />
       <span className={item}><ClassificationIcon value="ATENDE_TOTALMENTE" validated={false} size={16} /> Sugestão da IA (não validada)</span>
       <span className="h-3 w-px bg-mineral-200" />
-      <span className={item}><CriticalityBars value="ALTA" /> Criticidade</span>
+      <span className={item}><CriticalityBars value="ALTA" muted /> Criticidade</span>
     </div>
   );
 }

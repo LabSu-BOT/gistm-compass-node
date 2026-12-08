@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { computeInstallationStats } from "@/lib/installation-stats";
-import { complianceColor } from "@/lib/compliance-color";
+import { complianceColor, complianceTextColor } from "@/lib/compliance-color";
 import { ReadinessGauge } from "@/components/ReadinessGauge";
 import { Card, CardHeader } from "@/components/ui";
 import { auth } from "@/auth";
@@ -41,7 +41,7 @@ export default async function CompararInstalacoesPage() {
         <ArrowLeft size={14} />
         Todas as estruturas
       </Link>
-      <h1 className="text-xl font-semibold text-mineral-900">Comparação entre estruturas</h1>
+      <h1 className="text-xl font-medium text-mineral-900">Comparação entre estruturas</h1>
       <p className="mt-1 max-w-2xl text-sm text-mineral-500">
         Todas as estruturas lado a lado, ordenadas da mais crítica para a mais pronta. Cada célula
         colorida é o % de atendimento daquele tópico do GISTM (T1 a T6), contando só o que já foi
@@ -91,10 +91,10 @@ export default async function CompararInstalacoesPage() {
                     {stats.principleBreakdown.map((p) => (
                       <td key={p.number} className="px-1 py-3 text-center">
                         <span
-                          className="inline-flex h-8 w-12 items-center justify-center rounded text-xs font-medium text-white"
+                          className="inline-flex h-8 w-12 items-center justify-center rounded text-xs font-medium"
                           style={{
-                            backgroundColor: p.pct !== null ? complianceColor(p.pct) : "#e3e4e1",
-                            color: p.pct !== null ? "#fff" : "#8b91a1",
+                            backgroundColor: p.pct !== null ? complianceColor(p.pct) : "rgb(159 179 200 / 0.35)",
+                            color: p.pct !== null ? complianceTextColor(p.pct) : "#405873",
                           }}
                           title={`${p.name}: ${p.pct !== null ? `${p.pct}%` : "sem avaliação"} (${p.validatedCount} validado(s))`}
                         >

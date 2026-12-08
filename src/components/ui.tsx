@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import clsx from "clsx";
 import type {
@@ -18,6 +19,7 @@ export function PageHeader({
   action,
   toolbar,
   info,
+  aside,
 }: {
   title: string;
   description?: string;
@@ -26,15 +28,20 @@ export function PageHeader({
   toolbar?: ReactNode;
   /** Explicação longa escondida atrás de um ícone "i" ao lado do título. */
   info?: ReactNode;
+  /** Controle pequeno ao lado do título (ex.: alternar Executivo/Técnico). */
+  aside?: ReactNode;
 }) {
   return (
     <div className="print:bg-white">
       <div className="content-shell flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-7 pb-4">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-mineral-900" style={{ fontSize: "1.75rem" }}>
-            {title}
-            {info}
-          </h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 className="flex items-center gap-2 text-mineral-900" style={{ fontSize: "1.75rem" }}>
+              {title}
+              {info}
+            </h1>
+            {aside}
+          </div>
           {description && (
             <p className="mt-1 max-w-2xl truncate text-mineral-500" style={{ fontSize: "var(--text-small)" }}>
               {description}
@@ -99,15 +106,21 @@ export function CardHeader({
   title,
   subtitle,
   action,
+  info,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  /** Explicação escondida atrás do ícone "i", ao lado do título. */
+  info?: ReactNode;
 }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-mineral-100 px-5 py-4">
       <div>
-        <h2 className="text-sm font-semibold text-mineral-900">{title}</h2>
+        <h2 className="flex items-center gap-1.5 text-sm font-medium text-mineral-900">
+          {title}
+          {info}
+        </h2>
         {subtitle && <p className="text-xs text-mineral-500 mt-0.5">{subtitle}</p>}
       </div>
       {action}
@@ -127,7 +140,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 
 const CLASSIFICATION_STYLES: Record<FinalClassification, string> = {
   ATENDE_TOTALMENTE: "bg-state-ok-soft text-state-ok ring-1 ring-inset ring-state-ok-line",
-  ATENDE_PARCIALMENTE: "bg-state-warn-soft text-state-warn ring-1 ring-inset ring-state-warn-line",
+  ATENDE_PARCIALMENTE: "bg-state-warn-soft text-mineral-900 ring-1 ring-inset ring-state-warn-line",
   NAO_ATENDE: "bg-state-bad-soft text-state-bad ring-1 ring-inset ring-state-bad-line",
   NAO_SE_APLICA: "bg-mineral-100 text-mineral-500 ring-1 ring-inset ring-mineral-200",
 };
@@ -185,7 +198,7 @@ export function RobustnessBadge({
 
 const CRITICALITY_STYLES: Record<GapCriticality, string> = {
   ALTA: "bg-state-bad-soft text-state-bad ring-1 ring-inset ring-state-bad-line",
-  MEDIA: "bg-state-warn-soft text-state-warn ring-1 ring-inset ring-state-warn-line",
+  MEDIA: "bg-state-warn-soft text-mineral-900 ring-1 ring-inset ring-state-warn-line",
   BAIXA: "bg-state-ok-soft text-state-ok ring-1 ring-inset ring-state-ok-line",
   NAO_SE_APLICA: "bg-mineral-100 text-mineral-500 ring-1 ring-inset ring-mineral-200",
 };
@@ -228,7 +241,7 @@ export function InfoSufficiencyBadge({
   if (!value) return <span className="text-xs text-mineral-500">—</span>;
   const style =
     value === "INSUFICIENTE"
-      ? "bg-state-warn-soft text-state-warn ring-1 ring-inset ring-state-warn-line"
+      ? "bg-state-warn-soft text-mineral-900 ring-1 ring-inset ring-state-warn-line"
       : "bg-mineral-100 text-mineral-600 ring-1 ring-inset ring-mineral-200";
   return (
     <span className={clsx("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium", style)}>
@@ -243,6 +256,7 @@ export function StatTile({
   hint,
   tone = "default",
   info,
+  href,
 }: {
   label: string;
   value: string;
@@ -250,29 +264,42 @@ export function StatTile({
   tone?: "default" | "good" | "warning" | "critical";
   /** Explicação escondida atrás do ícone "i". */
   info?: ReactNode;
+  /** Torna o indicador clicável (leva à lista filtrada). */
+  href?: string;
 }) {
   const toneColor = {
     default: "text-mineral-900",
     good: "text-state-ok",
-    warning: "text-state-warn",
+    warning: "text-mineral-900",
     critical: "text-state-bad",
   }[tone];
 
-  return (
-    <Card className="px-5 py-4">
+  const body = (
+    <>
       <p className="flex items-center gap-1 text-xs font-medium text-mineral-500">
         {label}
         {info}
       </p>
       <p
-        className={clsx("mt-1 font-display font-semibold tabular-nums leading-none", toneColor)}
+        className={clsx("mt-1 font-display font-medium tabular-nums leading-none", toneColor)}
         style={{ fontSize: "2.25rem" }}
       >
         {value}
       </p>
       {hint && <p className="mt-2 truncate text-xs text-mineral-500">{hint}</p>}
-    </Card>
+    </>
   );
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className="block rounded-2xl border border-mineral-200/80 bg-white px-5 py-4 shadow-[var(--shadow-card)] transition-colors hover:border-brand-300"
+      >
+        {body}
+      </Link>
+    );
+  }
+  return <Card className="px-5 py-4">{body}</Card>;
 }
 
 /** Selo "IA" para classificações sugeridas e ainda não validadas por uma pessoa. */

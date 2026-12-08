@@ -1,4 +1,5 @@
 import Link from "next/link";
+import clsx from "clsx";
 import { notFound } from "next/navigation";
 import { format, addDays } from "date-fns";
 import { Sparkles, Trash2, FileText } from "lucide-react";
@@ -109,7 +110,7 @@ export default async function RequirementDetailPage({
   });
 
   const templates = await prisma.justificationTemplate.findMany({
-    where: { themeId: requirement.themeId },
+    where: { themeId: requirement.themeId, organizationId: installation.organizationId },
     orderBy: { createdAt: "desc" },
   });
   const selectedTemplate = templateParam
@@ -255,7 +256,7 @@ export default async function RequirementDetailPage({
             </details>
           )}
           {!isLatestCycle && (
-            <p className="mt-3 rounded-lg border border-state-warn-line bg-state-warn-soft px-3 py-2 text-xs text-state-warn">
+            <p className="mt-3 rounded-lg border border-state-warn-line bg-state-warn-soft px-3 py-2 text-xs text-mineral-900">
               Ciclo encerrado ({cycle.name}) — somente leitura.
             </p>
           )}
@@ -328,7 +329,7 @@ export default async function RequirementDetailPage({
                           <p className="text-xs text-mineral-600">{ev.excerpt}</p>
                           {isLatestCycle && (
                             <form action={removeEvidence.bind(null, installation.id, requirement.id, ev.id)}>
-                              <button type="submit" title="Remover evidência" className="rounded p-1 text-mineral-300 hover:bg-red-50 hover:text-red-600">
+                              <button type="submit" title="Remover evidência" className="rounded p-1 text-mineral-300 hover:bg-state-bad-soft hover:text-state-bad">
                                 <Trash2 size={14} />
                               </button>
                             </form>
@@ -382,7 +383,7 @@ export default async function RequirementDetailPage({
           {/* Revisão técnica humana */}
           <Card>
             {assessment.reviewFlag && isLatestCycle && (
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-state-warn-line bg-state-warn-soft px-5 py-3.5 text-sm text-state-warn">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-state-warn-line bg-state-warn-soft px-5 py-3.5 text-sm text-mineral-900">
                 <div className="min-w-0">
                   <p className="font-semibold">Rever: documento novo</p>
                   <p className="mt-0.5 text-mineral-700">{assessment.reviewFlag}</p>
@@ -418,6 +419,33 @@ export default async function RequirementDetailPage({
                 </p>
               </div>
             ) : (
+            <>
+            {/* Já validado: mostra a decisão e esconde o formulário atrás de "Editar". */}
+            {assessment.status === "VALIDADO" && !assessment.reviewFlag && (
+              <div className="space-y-3 px-5 pt-5 text-sm">
+                <div className="flex flex-wrap gap-2">
+                  <ClassificationBadge value={assessment.finalClassification} />
+                  <RobustnessBadge value={assessment.finalRobustness} />
+                  <CriticalityBadge value={assessment.finalCriticality} />
+                  <InfoSufficiencyBadge value={assessment.finalInfoSufficiency} />
+                </div>
+                {assessment.finalJustification && (
+                  <p className="leading-relaxed text-mineral-700">{assessment.finalJustification}</p>
+                )}
+              </div>
+            )}
+            <details
+              open={assessment.status !== "VALIDADO" || !!assessment.reviewFlag || !!templateParam}
+              className="group/val"
+            >
+              <summary
+                className={clsx(
+                  "cursor-pointer list-none px-5 pb-5 pt-3 text-xs font-medium text-brand-600 hover:underline group-open/val:hidden [&::-webkit-details-marker]:hidden",
+                  (assessment.status !== "VALIDADO" || assessment.reviewFlag) && "hidden"
+                )}
+              >
+                Editar validação
+              </summary>
             <form
               action={validateAssessment}
               key={`${assessment.updatedAt.toISOString()}-${templateParam ?? ""}`}
@@ -569,13 +597,12 @@ export default async function RequirementDetailPage({
                 </div>
               </details>
 
-              <button
-                type="submit"
-                className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
-              >
+              <button type="submit" className="btn-primary">
                 {assessment.status === "VALIDADO" ? "Revalidar avaliação" : "Validar avaliação"}
               </button>
             </form>
+            </details>
+            </>
             )}
           </Card>
         </div>
@@ -688,9 +715,7 @@ export default async function RequirementDetailPage({
           <Card>
             <CardHeader title={`Comentários (${assessment.comments.length})`} />
             <div className="px-5 py-4">
-              {assessment.comments.length === 0 ? (
-                <p className="text-sm text-mineral-500">Nenhum ainda.</p>
-              ) : (
+              {assessment.comments.length === 0 ? null : (
                 <ul className="space-y-3">
                   {assessment.comments.map((c) => (
                     <li key={c.id} className="rounded-lg bg-mineral-50 px-3 py-2.5 text-xs">
@@ -703,7 +728,7 @@ export default async function RequirementDetailPage({
                 </ul>
               )}
               {isLatestCycle && (
-                <details className="mt-4 border-t border-mineral-100 pt-3">
+                <details className={clsx(assessment.comments.length > 0 && "mt-4 border-t border-mineral-100 pt-3")}>
                   <summary className="cursor-pointer list-none text-xs font-medium text-brand-600 hover:underline [&::-webkit-details-marker]:hidden">
                     + Comentar
                   </summary>
@@ -731,14 +756,15 @@ export default async function RequirementDetailPage({
             </div>
           </Card>
 
-          {/* Histórico estruturado de decisões */}
-          {assessment.revisions.length > 0 && (
-            <Card>
-              <CardHeader
-                title="Histórico de decisões"
-                subtitle={`${assessment.revisions.length} revisão(ões) registrada(s)`}
-              />
-              <div className="px-5 py-4">
+          {/* Histórico: decisões e trilha de auditoria, recolhidos num cartão só. */}
+          <Card className="divide-y divide-mineral-100">
+            {assessment.revisions.length > 0 && (
+              <details>
+                <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 [&::-webkit-details-marker]:hidden">
+                  <span className="text-sm font-medium text-mineral-900">Histórico de decisões</span>
+                  <span className="text-xs text-mineral-500">{assessment.revisions.length} versão(ões)</span>
+                </summary>
+                <div className="px-5 pb-4">
                 <ul className="space-y-3">
                   {assessment.revisions.map((rev) => (
                     <li key={rev.id} className="rounded-lg border border-mineral-100 p-3 text-xs">
@@ -758,18 +784,15 @@ export default async function RequirementDetailPage({
                     </li>
                   ))}
                 </ul>
-              </div>
-            </Card>
-          )}
-
-          {/* Trilha de auditoria */}
-          <Card>
+                </div>
+              </details>
+            )}
             <details>
-            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 [&::-webkit-details-marker]:hidden">
-              <span className="text-sm font-semibold text-mineral-900">Trilha de auditoria</span>
-              <span className="text-xs text-mineral-500">{assessment.auditLogs.length} evento(s) · ver</span>
-            </summary>
-            <div className="border-t border-mineral-100 px-5 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="text-sm font-medium text-mineral-900">Trilha de auditoria</span>
+                <span className="text-xs text-mineral-500">{assessment.auditLogs.length} evento(s)</span>
+              </summary>
+              <div className="px-5 pb-4">
               {assessment.auditLogs.length === 0 ? (
                 <p className="text-sm text-mineral-500">Sem eventos registrados.</p>
               ) : (
@@ -787,7 +810,7 @@ export default async function RequirementDetailPage({
                   ))}
                 </ul>
               )}
-            </div>
+              </div>
             </details>
           </Card>
         </div>

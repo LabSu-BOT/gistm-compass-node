@@ -1,11 +1,12 @@
 import { format } from "date-fns";
+import { BrandSignature, BrandTagline, NorthHemisphere } from "@/components/CompassMark";
 import { computeInstallationReport } from "@/lib/report";
 import { classificationLabel, robustnessLabel, criticalityLabel } from "@/lib/ai-simulator";
 import { readinessLabel } from "@/lib/readiness-score";
 import { CycleSwitcher } from "@/components/CycleSwitcher";
 import { PrintButton } from "@/components/PrintButton";
 import { CompassWheel } from "@/components/CompassWheel";
-import { ReadinessGauge } from "@/components/ReadinessGauge";
+import { ReadinessGauge, ReadinessLine } from "@/components/ReadinessGauge";
 import { resolveLang } from "@/lib/lang";
 import { shortTitle } from "@/lib/short-titles";
 import { InfoTip } from "@/components/InfoTip";
@@ -76,12 +77,17 @@ export default async function RelatorioPage({
       </div>
 
       {/* Capa */}
-      <header className="mt-6 bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
-        <div className="mx-auto max-w-4xl">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-brand-300">
-            GISTM Compass · Relatório consolidado de conformidade
+      <header className="relative mt-6 overflow-hidden bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
+        <NorthHemisphere />
+        <div className="relative mx-auto max-w-4xl">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <BrandSignature tone="dark" height={48} />
+            <BrandTagline tone="dark" />
+          </div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-300">
+            Relatório consolidado de conformidade
           </p>
-          <h1 className="mt-3 max-w-2xl font-display text-4xl font-semibold leading-tight text-balance">
+          <h1 className="mt-3 max-w-2xl font-display text-4xl font-medium leading-tight text-balance">
             {installation.name}
           </h1>
           <p className="mt-2 text-sm text-mineral-300">
@@ -107,7 +113,7 @@ export default async function RelatorioPage({
 
       <div className="mx-auto max-w-4xl px-8 py-10 print:px-0 print:py-8">
         <Section index={next()} title="Síntese executiva">
-          <p className="text-sm leading-relaxed text-mineral-700 print:text-black">
+          <p className="text-sm leading-relaxed text-mineral-700 print:text-mineral-900">
             {report.executiveSummary}
           </p>
         </Section>
@@ -117,8 +123,9 @@ export default async function RelatorioPage({
             <CompassWheel
               themes={report.wheelThemes}
               installationId={installation.id}
-              size={320}
-              center={<ReadinessGauge score={report.readinessScore} size={90} />}
+                center={<ReadinessLine score={report.readinessScore} />}
+                gap={report.validatedCount > 0 ? 100 - report.readinessScore : undefined}
+                size={320}
               lang={lang}
             />
           </div>
@@ -155,7 +162,7 @@ export default async function RelatorioPage({
 
         {report.previousCycleComparison && (
           <Section index={next()} title="Comparação com o ciclo anterior">
-            <p className="text-sm text-mineral-700 print:text-black">
+            <p className="text-sm text-mineral-700 print:text-mineral-900">
               {report.previousCycleComparison.previousCycleName}:{" "}
               {report.previousCycleComparison.previousCompliance !== null
                 ? `${report.previousCycleComparison.previousCompliance}%`
@@ -196,7 +203,7 @@ export default async function RelatorioPage({
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-black print:text-black">
+                <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
                   <th className="py-1.5 pr-3 font-medium">Código</th>
                   <th className="py-1.5 pr-3 font-medium">Requisito</th>
                   <th className="py-1.5 pr-3 font-medium">Classificação</th>
@@ -206,12 +213,12 @@ export default async function RelatorioPage({
               <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
                 {report.topGaps.map((g) => (
                   <tr key={g.id}>
-                    <td className="py-1.5 pr-3 font-mono text-xs text-mineral-500 print:text-black">{g.code}</td>
-                    <td className="py-1.5 pr-3 text-mineral-700 print:text-black">{shortTitle(g.code, g.title, lang)}</td>
-                    <td className="py-1.5 pr-3 text-mineral-700 print:text-black">
+                    <td className="py-1.5 pr-3 font-mono text-xs text-mineral-500 print:text-mineral-900">{g.code}</td>
+                    <td className="py-1.5 pr-3 text-mineral-700 print:text-mineral-900">{shortTitle(g.code, g.title, lang)}</td>
+                    <td className="py-1.5 pr-3 text-mineral-700 print:text-mineral-900">
                       {classificationLabel(g.classification)}
                     </td>
-                    <td className="py-1.5 text-mineral-700 print:text-black">
+                    <td className="py-1.5 text-mineral-700 print:text-mineral-900">
                       {criticalityLabel(g.criticality)}
                     </td>
                   </tr>
@@ -228,7 +235,7 @@ export default async function RelatorioPage({
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-black print:text-black">
+                <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
                   <th className="py-1.5 pr-3 font-medium">Código</th>
                   <th className="py-1.5 pr-3 font-medium">Requisito</th>
                   <th className="py-1.5 pr-3 font-medium">Classificação</th>
@@ -239,15 +246,15 @@ export default async function RelatorioPage({
               <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
                 {report.gapsList.map((g) => (
                   <tr key={g.id}>
-                    <td className="py-1.5 pr-3 font-mono text-xs text-mineral-500 print:text-black">{g.code}</td>
-                    <td className="py-1.5 pr-3 text-mineral-700 print:text-black">{shortTitle(g.code, g.title, lang)}</td>
-                    <td className="py-1.5 pr-3 text-mineral-700 print:text-black">
+                    <td className="py-1.5 pr-3 font-mono text-xs text-mineral-500 print:text-mineral-900">{g.code}</td>
+                    <td className="py-1.5 pr-3 text-mineral-700 print:text-mineral-900">{shortTitle(g.code, g.title, lang)}</td>
+                    <td className="py-1.5 pr-3 text-mineral-700 print:text-mineral-900">
                       {classificationLabel(g.classification)}
                     </td>
-                    <td className="py-1.5 pr-3 text-mineral-700 print:text-black">
+                    <td className="py-1.5 pr-3 text-mineral-700 print:text-mineral-900">
                       {robustnessLabel(g.robustness)}
                     </td>
-                    <td className="py-1.5 text-mineral-700 print:text-black">
+                    <td className="py-1.5 text-mineral-700 print:text-mineral-900">
                       {criticalityLabel(g.criticality)}
                     </td>
                   </tr>
@@ -265,7 +272,7 @@ export default async function RelatorioPage({
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-black print:text-black">
+                <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
                   <th className="py-1.5 pr-3 font-medium">Descrição</th>
                   <th className="py-1.5 pr-3 font-medium">Responsável</th>
                   <th className="py-1.5 pr-3 font-medium">Prazo</th>
@@ -275,12 +282,12 @@ export default async function RelatorioPage({
               <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
                 {report.openActions.map((a) => (
                   <tr key={a.id}>
-                    <td className="py-1.5 pr-3 text-mineral-700 print:text-black">{a.description}</td>
-                    <td className="py-1.5 pr-3 text-mineral-700 print:text-black">{a.responsible}</td>
-                    <td className="py-1.5 pr-3 text-mineral-700 print:text-black">
+                    <td className="py-1.5 pr-3 text-mineral-700 print:text-mineral-900">{a.description}</td>
+                    <td className="py-1.5 pr-3 text-mineral-700 print:text-mineral-900">{a.responsible}</td>
+                    <td className="py-1.5 pr-3 text-mineral-700 print:text-mineral-900">
                       {a.dueDate ? format(a.dueDate, "dd/MM/yyyy") : "—"}
                     </td>
-                    <td className="py-1.5 text-mineral-700 print:text-black">{a.priority}</td>
+                    <td className="py-1.5 text-mineral-700 print:text-mineral-900">{a.priority}</td>
                   </tr>
                 ))}
               </tbody>
@@ -290,13 +297,13 @@ export default async function RelatorioPage({
         )}
 
         <Section index={next()} title="Base documental">
-          <p className="text-sm text-mineral-700 print:text-black">
+          <p className="text-sm text-mineral-700 print:text-mineral-900">
             {report.documentsCount} documento(s) associado(s) a esta instalação, usados como base
             de evidências para as conclusões deste relatório.
           </p>
         </Section>
 
-        <footer className="mt-12 border-t border-mineral-200 pt-4 text-xs text-mineral-500 print:text-black">
+        <footer className="mt-12 border-t border-mineral-200 pt-4 text-xs text-mineral-500 print:text-mineral-900">
           GISTM Compass — relatório gerado automaticamente a partir dos dados registrados na
           plataforma. Classificações sugeridas por IA (simulada) sempre passam por validação
           técnica humana antes de constar como decisão final.
@@ -310,7 +317,7 @@ function CoverStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-white/10 px-3 py-2.5 backdrop-blur-sm">
       <p className="text-[11px] uppercase tracking-wide text-mineral-300">{label}</p>
-      <p className="mt-0.5 font-display text-xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-0.5 font-display text-xl font-medium tabular-nums">{value}</p>
     </div>
   );
 }
@@ -326,11 +333,11 @@ function Section({
 }) {
   return (
     <section className="mb-9 break-inside-avoid">
-      <div className="mb-3 flex items-center gap-2.5 border-b border-mineral-200 pb-2 print:border-black">
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-800 font-mono text-[10px] font-medium text-white print:bg-black">
+      <div className="mb-3 flex items-center gap-2.5 border-b border-mineral-200 pb-2 print:border-mineral-900">
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-800 font-mono text-[10px] font-medium text-white print:bg-mineral-900">
           {index}
         </span>
-        <h2 className="font-display text-base font-semibold text-mineral-900 print:text-black">
+        <h2 className="font-display text-base font-medium text-mineral-900 print:text-mineral-900">
           {title}
         </h2>
       </div>
@@ -342,8 +349,8 @@ function Section({
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <tr>
-      <td className="py-1.5 pr-3 text-mineral-600 print:text-black">{label}</td>
-      <td className="py-1.5 text-right font-medium tabular-nums text-mineral-900 print:text-black">
+      <td className="py-1.5 pr-3 text-mineral-600 print:text-mineral-900">{label}</td>
+      <td className="py-1.5 text-right font-medium tabular-nums text-mineral-900 print:text-mineral-900">
         {value}
       </td>
     </tr>
@@ -351,7 +358,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function Empty() {
-  return <p className="text-sm text-mineral-500 print:text-black">Nada a relatar nesta seção.</p>;
+  return <p className="text-sm text-mineral-500 print:text-mineral-900">Nada a relatar nesta seção.</p>;
 }
 
 function pct(value: number, total: number): number {

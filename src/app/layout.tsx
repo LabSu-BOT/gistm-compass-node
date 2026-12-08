@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/Toaster";
 import { readFlash } from "@/lib/flash";
-
-const display = Fraunces({
-  variable: "--font-display-src",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-});
 
 const body = IBM_Plex_Sans({
   variable: "--font-body-src",
@@ -38,7 +31,7 @@ export default async function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${display.variable} ${body.variable} ${dataFont.variable} h-full antialiased`}
+      className={`${body.variable} ${dataFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex bg-mineral-50 text-mineral-900">
         {children}

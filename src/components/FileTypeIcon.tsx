@@ -1,22 +1,25 @@
 import clsx from "clsx";
 
-/** Ícone do tipo de arquivo (item 23): folha com a extensão e cor por família. */
+/**
+ * Ícone do tipo de arquivo (item 23): folha com a sigla da extensão.
+ * Todas em marinho médio: o manual não tem cor por tipo de arquivo, a sigla já diferencia.
+ */
 const FAMILY: Record<string, { label: string; color: string }> = {
-  pdf: { label: "PDF", color: "bg-[#b42318]" },
-  doc: { label: "DOC", color: "bg-[#1d5bbf]" },
-  docx: { label: "DOC", color: "bg-[#1d5bbf]" },
-  xls: { label: "XLS", color: "bg-[#1f7a3f]" },
-  xlsx: { label: "XLS", color: "bg-[#1f7a3f]" },
-  csv: { label: "CSV", color: "bg-[#1f7a3f]" },
-  ppt: { label: "PPT", color: "bg-[#c2510f]" },
-  pptx: { label: "PPT", color: "bg-[#c2510f]" },
+  pdf: { label: "PDF", color: "bg-mineral-500" },
+  doc: { label: "DOC", color: "bg-mineral-500" },
+  docx: { label: "DOC", color: "bg-mineral-500" },
+  xls: { label: "XLS", color: "bg-mineral-500" },
+  xlsx: { label: "XLS", color: "bg-mineral-500" },
+  csv: { label: "CSV", color: "bg-mineral-500" },
+  ppt: { label: "PPT", color: "bg-mineral-500" },
+  pptx: { label: "PPT", color: "bg-mineral-500" },
   txt: { label: "TXT", color: "bg-mineral-500" },
   md: { label: "MD", color: "bg-mineral-500" },
-  png: { label: "IMG", color: "bg-[#7a3fb0]" },
-  jpg: { label: "IMG", color: "bg-[#7a3fb0]" },
-  jpeg: { label: "IMG", color: "bg-[#7a3fb0]" },
-  gif: { label: "IMG", color: "bg-[#7a3fb0]" },
-  webp: { label: "IMG", color: "bg-[#7a3fb0]" },
+  png: { label: "IMG", color: "bg-mineral-500" },
+  jpg: { label: "IMG", color: "bg-mineral-500" },
+  jpeg: { label: "IMG", color: "bg-mineral-500" },
+  gif: { label: "IMG", color: "bg-mineral-500" },
+  webp: { label: "IMG", color: "bg-mineral-500" },
 };
 
 export function fileExtension(fileName: string): string {

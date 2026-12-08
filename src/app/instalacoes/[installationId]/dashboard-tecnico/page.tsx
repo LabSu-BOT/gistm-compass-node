@@ -17,10 +17,10 @@ const ROBUSTNESS_LABELS: Record<string, string> = {
 };
 
 const ROBUSTNESS_COLOR: Record<string, string> = {
-  ROBUSTA: "#3f6212",
-  PARCIAL: "#c2870f",
-  FRACA: "#a52a2a",
-  AUSENTE: "#c3c2b7",
+  ROBUSTA: "#2e9e5b",
+  PARCIAL: "#e0a21b",
+  FRACA: "#d2453b",
+  AUSENTE: "#8c9aab",
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -46,15 +46,15 @@ export default async function TechnicalDashboardPage({
   return (
     <div>
       <PageHeader
-        toolbar={<PainelTabs installationId={installation.id} />}
-        title="Sumário técnico"
-        description={`${installation.name} · ${cycle.name} — indicadores para quem está revisando as avaliações, não para a diretoria.`}
+        aside={<PainelTabs installationId={installation.id} />}
+        title="Sumário"
+        description={`${installation.name} · ${cycle.name} · indicadores para quem revisa as avaliações`}
         action={<CycleSwitcher cycles={data.allCycles} currentCycleId={cycle.id} />}
       />
 
       <PageBody className="space-y-6">
         {!data.isLatestCycle && (
-          <div className="rounded-lg border border-state-warn-line bg-state-warn-soft px-4 py-3 text-sm text-state-warn">
+          <div className="rounded-lg border border-state-warn-line bg-state-warn-soft px-4 py-3 text-sm text-mineral-900">
             Você está visualizando um ciclo encerrado ({cycle.name}), somente leitura.
           </div>
         )}
@@ -225,9 +225,10 @@ export default async function TechnicalDashboardPage({
                   >
                     <span className="font-mono text-xs text-mineral-500">{hint.code}</span> {shortTitle(hint.code, hint.title)}
                   </Link>
-                  <p className="mt-0.5 text-xs text-mineral-500">
-                    Esperado: {hint.expectedEvidence}
-                  </p>
+                  {/* O texto genérico do seed é igual para todos os requisitos e não ajuda. */}
+                  {hint.expectedEvidence && !hint.expectedEvidence.startsWith("Documentação típica esperada") && (
+                    <p className="mt-0.5 text-xs text-mineral-500">Esperado: {hint.expectedEvidence}</p>
+                  )}
                 </li>
               ))}
             </ul>

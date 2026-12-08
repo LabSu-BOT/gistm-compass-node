@@ -10,7 +10,7 @@ import { PageHeader, PageBody, Card, EmptyState } from "@/components/ui";
 import { CycleSwitcher } from "@/components/CycleSwitcher";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CriticalityInfo, ClassificationInfo, InfoTip } from "@/components/InfoTip";
-import { FilterGroup, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
+import { FilterGroup, FilterPanel, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
 import { runAiSimulationForAll, runAiForNewDocuments } from "./actions";
 import { latestIncrementalSummary } from "@/lib/incremental-analysis";
 import type { FinalClassification, GapCriticality } from "@prisma/client";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 const CLASSIFICATION_OPTIONS: { value: string; label: string; dot: string }[] = [
   { value: "ATENDE_TOTALMENTE", label: "Atende", dot: "bg-state-ok" },
-  { value: "ATENDE_PARCIALMENTE", label: "Parcial", dot: "bg-[#c2870f]" },
+  { value: "ATENDE_PARCIALMENTE", label: "Parcial", dot: "bg-status-warn" },
   { value: "NAO_ATENDE", label: "Não atende", dot: "bg-state-bad" },
   { value: "NAO_SE_APLICA", label: "Não se aplica", dot: "bg-mineral-300" },
   { value: "NAO_AVALIADO", label: "Sem análise", dot: "bg-mineral-200" },
@@ -27,7 +27,7 @@ const CLASSIFICATION_OPTIONS: { value: string; label: string; dot: string }[] = 
 
 const CRITICALITY_OPTIONS: { value: string; label: string; dot: string }[] = [
   { value: "ALTA", label: "Alta", dot: "bg-state-bad" },
-  { value: "MEDIA", label: "Média", dot: "bg-[#c2870f]" },
+  { value: "MEDIA", label: "Média", dot: "bg-status-warn" },
   { value: "BAIXA", label: "Baixa", dot: "bg-state-ok" },
   { value: "NAO_SE_APLICA", label: "Sem gap", dot: "bg-mineral-300" },
 ];
@@ -169,7 +169,10 @@ export default async function RequisitosPage({
     <div>
       <PageHeader
         title="Análise"
-        description={`${validatedCount}/${totalRequirements} validados`}
+        description={
+          `${validatedCount}/${totalRequirements} validados` +
+          (isLatestCycle && pendingValidation > 0 ? ` · ${pendingValidation} para validar` : "")
+        }
         info={
           <InfoTip label="Como funciona a Análise">
             A IA lê a Documentação e sugere uma classificação para cada um dos 77 requisitos do GISTM.
@@ -232,7 +235,7 @@ export default async function RequisitosPage({
 
       <PageBody className="space-y-4">
         {!isLatestCycle && (
-          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-state-warn">
+          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-mineral-900">
             Ciclo encerrado ({cycle.name}) — somente leitura.
           </div>
         )}
@@ -270,24 +273,11 @@ export default async function RequisitosPage({
           </Card>
         )}
 
-        {isLatestCycle && pendingValidation > 0 && (
-          <Link
-            href={`/instalacoes/${installation.id}/requisitos?st=pendente${cycleParam ? `&cycle=${cycleParam}` : ""}`}
-            className="flex items-center justify-between rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800 hover:bg-brand-100"
-          >
-            <span>
-              <strong>{pendingValidation}</strong> para validar
-            </span>
-            <span className="flex items-center gap-1 font-medium">
-              Ver pendentes <ArrowRight size={14} />
-            </span>
-          </Link>
-        )}
 
         {/* Resultado da última análise de documentos novos */}
         {lastIncremental && (
-          <details open={reviewCount > 0} className="group rounded-2xl border border-mineral-200/80 bg-white shadow-[var(--shadow-card)]">
-            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <details open={reviewCount > 0} className="group rounded-2xl border border-mineral-200/80 bg-white">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
               <span>
                 <span className="block text-sm font-semibold text-mineral-900">Última análise de documentos novos</span>
                 <span className="block text-xs text-mineral-500">
@@ -300,7 +290,7 @@ export default async function RequisitosPage({
                   +{lastIncremental.totals.evidenceAdded} evidência(s)
                 </span>
                 {lastIncremental.totals.flaggedForReview > 0 && (
-                  <span className="rounded-full bg-state-warn-soft px-2.5 py-1 font-medium text-state-warn">
+                  <span className="rounded-full bg-state-warn-soft px-2.5 py-1 font-medium text-mineral-900">
                     {lastIncremental.totals.flaggedForReview} para rever
                   </span>
                 )}
@@ -326,7 +316,7 @@ export default async function RequisitosPage({
                       </p>
                       {d.flaggedForReview.length > 0 && (
                         <p>
-                          <span className="font-medium text-state-warn">Validados para rever:</span> {d.flaggedForReview.join(", ")}
+                          <span className="font-medium text-mineral-900">Validados para rever:</span> {d.flaggedForReview.join(", ")}
                         </p>
                       )}
                       {d.suggestionChanged.length > 0 && (
@@ -347,7 +337,7 @@ export default async function RequisitosPage({
         {reviewCount > 0 && (
           <Link
             href={`/instalacoes/${installation.id}/requisitos?st=rever`}
-            className="flex items-center justify-between rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-3 text-sm text-state-warn hover:brightness-95"
+            className="flex items-center justify-between rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-3 text-sm text-mineral-900 hover:brightness-95"
           >
             <span className="flex items-center gap-2">
               <AlertTriangle size={15} />
@@ -361,9 +351,9 @@ export default async function RequisitosPage({
           </Link>
         )}
 
-        {/* Filtros (item 14) */}
-        <div className="space-y-3 rounded-2xl border border-mineral-200/80 bg-white px-4 py-4 shadow-[var(--shadow-card)]">
-          <form method="get" className="flex items-center gap-2">
+        {/* Busca, situação e filtros numa linha só (item 14). */}
+        <div className="flex flex-wrap items-center gap-2">
+          <form method="get" className="min-w-[14rem] flex-1">
             {Object.entries(sp).flatMap(([k, v]) =>
               k === "q" || v === undefined
                 ? []
@@ -371,30 +361,35 @@ export default async function RequisitosPage({
                     <input key={`${k}-${i}`} type="hidden" name={k} value={item} />
                   ))
             )}
-            <div className="relative flex-1">
+            <div className="relative">
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mineral-400" />
-              <input
-                type="text"
-                name="q"
-                defaultValue={q}
-                placeholder="Buscar"
-                className="input rounded-full pl-9"
-              />
+              <input type="text" name="q" defaultValue={q} placeholder="Buscar requisito" className="input rounded-full pl-9" />
             </div>
           </form>
-
           <FilterGroup
-            label="Princípio"
-            paramKey="p"
+            label=""
+            paramKey="st"
             params={sp}
-            options={themes.map((t) => ({
-              value: String(t.number),
-              label: String(t.number),
-              title: shortPrinciple(t.number, pick(t.name, t.nameEn), lang),
-              count: countWhere("p", (_id, n) => n === t.number),
-            }))}
+            options={[
+              { value: "pendente", label: "Para validar", count: countWhere("st", (id) => !effective(id).validated) },
+              { value: "validado", label: "Validados", count: countWhere("st", (id) => effective(id).validated) },
+              ...(reviewCount > 0
+                ? [{ value: "rever", label: "Rever", dot: "bg-status-warn", count: countWhere("st", (id) => effective(id).review) }]
+                : []),
+            ]}
           />
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <FilterPanel params={sp} keys={["p", "cls", "crit"]}>
+            <FilterGroup
+              label="Princípio"
+              paramKey="p"
+              params={sp}
+              options={themes.map((t) => ({
+                value: String(t.number),
+                label: String(t.number),
+                title: shortPrinciple(t.number, pick(t.name, t.nameEn), lang),
+                count: countWhere("p", (_id, n) => n === t.number),
+              }))}
+            />
             <FilterGroup
               label="Classificação"
               paramKey="cls"
@@ -415,20 +410,8 @@ export default async function RequisitosPage({
                 count: countWhere("crit", (id) => effective(id).crit === o.value),
               }))}
             />
-            <FilterGroup
-              label="Situação"
-              paramKey="st"
-              params={sp}
-              options={[
-                { value: "validado", label: "Validados", count: countWhere("st", (id) => effective(id).validated) },
-                { value: "pendente", label: "Não validados", count: countWhere("st", (id) => !effective(id).validated) },
-                ...(reviewCount > 0
-                  ? [{ value: "rever", label: "Rever", dot: "bg-[#c2870f]", count: countWhere("st", (id) => effective(id).review) }]
-                  : []),
-              ]}
-            />
-            <ClearFilters params={sp} keys={FILTER_KEYS} />
-          </div>
+          </FilterPanel>
+          <ClearFilters params={sp} keys={FILTER_KEYS} />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
@@ -471,14 +454,14 @@ export default async function RequisitosPage({
                           </span>
                           {e.review && (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full bg-state-warn-soft px-2 py-0.5 text-[11px] font-semibold text-state-warn ring-1 ring-inset ring-state-warn-line"
+                              className="inline-flex items-center gap-1 rounded-full bg-state-warn-soft px-2 py-0.5 text-[11px] font-semibold text-mineral-900 ring-1 ring-inset ring-state-warn-line"
                               title={e.a?.reviewFlag ?? undefined}
                             >
                               <AlertTriangle size={11} />
                               Rever
                             </span>
                           )}
-                          <CriticalityBars value={e.crit} />
+                          <CriticalityBars value={e.crit} muted />
                         </Link>
                       </li>
                     );

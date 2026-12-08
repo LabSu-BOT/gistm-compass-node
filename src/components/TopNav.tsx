@@ -15,7 +15,7 @@ import {
   Building2,
   Scale,
 } from "lucide-react";
-import { CompassMark } from "@/components/CompassMark";
+import { BrandSignature, CompassMark } from "@/components/CompassMark";
 import { InstallationSwitcher } from "@/components/InstallationSwitcher";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { logoutAction } from "@/lib/auth-actions";
@@ -44,7 +44,7 @@ export function TopNav({
   const base = `/instalacoes/${installationId}`;
 
   const TABS: { href: string; label: string; icon: typeof ListChecks }[] = [
-    { href: `${base}/dashboard`, label: "Sumário executivo", icon: LayoutDashboard },
+    { href: `${base}/dashboard`, label: "Sumário", icon: LayoutDashboard },
     { href: `${base}/requisitos`, label: "Análise", icon: ListChecks },
     { href: `${base}/planos-de-acao`, label: "Planos de ação", icon: ClipboardList },
     { href: `${base}/documentos`, label: "Documentação", icon: FileStack },
@@ -67,10 +67,8 @@ export function TopNav({
       <div className="bg-brand-800 text-mineral-100">
         <div className="content-shell flex h-14 items-center gap-4">
           <Link href="/instalacoes" className="flex shrink-0 items-center gap-2" title="Todas as estruturas">
-            <CompassMark className="text-brand-300" size={24} />
-            <span className="hidden font-display text-[1rem] font-semibold tracking-tight sm:inline">
-              GISTM Compass
-            </span>
+            <BrandSignature tone="dark" height={48} className="hidden sm:block" />
+            <CompassMark tone="dark" size={30} className="sm:hidden" title="GISTM Compass" />
           </Link>
 
           <span className="hidden h-6 w-px bg-brand-700 sm:block" aria-hidden />
@@ -127,7 +125,7 @@ export function TopNav({
                 className={clsx(
                   "flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition-colors",
                   on
-                    ? "border-brand-500 text-brand-700"
+                    ? "border-accent-600 text-brand-800"
                     : "border-transparent text-mineral-600 hover:border-mineral-300 hover:text-mineral-900"
                 )}
               >

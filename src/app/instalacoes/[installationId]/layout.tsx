@@ -50,7 +50,7 @@ export default async function InstallationLayout({
         lang={lang}
       />
       <main className="min-w-0 flex-1">{children}</main>
-      <AssistantFab installationId={installation.id} />
+      <AssistantFab installationId={installation.id} installationName={installation.name} />
     </div>
   );
 }

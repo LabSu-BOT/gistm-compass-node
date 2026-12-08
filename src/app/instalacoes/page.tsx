@@ -4,10 +4,10 @@ import { computeInstallationStats } from "@/lib/installation-stats";
 import { createInstallation, deleteInstallation } from "./actions";
 import { Card, EmptyState } from "@/components/ui";
 import { ReadinessGauge } from "@/components/ReadinessGauge";
-import { CompassMark } from "@/components/CompassMark";
+import { BrandSignature, BrandTagline } from "@/components/CompassMark";
 import { InstallationFormFields } from "@/components/InstallationFormFields";
 import { SubmitButton } from "@/components/SubmitButton";
-import { Plus, Trash2, BarChart3, LogOut, Users, ArrowRight, Search } from "lucide-react";
+import { Plus, Trash2, BarChart3, LogOut, Users, Search } from "lucide-react";
 import { auth } from "@/auth";
 import { logoutAction } from "@/lib/auth-actions";
 import { withOrgContext } from "@/lib/tenant-db";
@@ -49,8 +49,7 @@ export default async function InstalacoesPage({
       <header className="bg-brand-800 text-mineral-100 print:hidden">
         <div className="content-shell flex h-14 items-center gap-4">
           <div className="flex items-center gap-2">
-            <CompassMark className="text-brand-300" size={24} />
-            <span className="font-display text-[1rem] font-semibold tracking-tight">GISTM Compass</span>
+            <BrandSignature tone="dark" height={48} />
           </div>
           <div className="ml-auto flex items-center gap-1">
             {rows.length >= 2 && (
@@ -91,7 +90,7 @@ export default async function InstalacoesPage({
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mineral-400" />
               <input type="text" name="q" defaultValue={q} placeholder="Buscar" className="input w-48 rounded-full pl-9" />
             </form>
-            <Link href="/instalacoes?nova=1" scroll={false} className="flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+            <Link href="/instalacoes?nova=1" scroll={false} className="flex items-center gap-2 rounded-full bg-brand-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
               <Plus size={16} />
               Cadastrar estrutura
             </Link>
@@ -130,60 +129,80 @@ export default async function InstalacoesPage({
           ) : null
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {rows.map(({ installation, stats }) => (
-              <Card key={installation.id} className="flex flex-col px-5 py-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/instalacoes/${installation.id}/dashboard`}
-                      className="block truncate text-base font-semibold text-mineral-900 hover:text-brand-700"
-                    >
-                      {installation.name}
-                    </Link>
-                    <p className="mt-0.5 truncate text-xs text-mineral-500">
-                      {PHASE_LABELS[installation.phase]}
-                      {installation.location && ` · ${installation.location}`}
-                      {stats.cycleName && ` · ${stats.cycleName}`}
-                    </p>
-                  </div>
-                  <ReadinessGauge score={stats.readinessScore} size={56} showLabel={false} />
-                </div>
+            {rows.map(({ installation, stats }) => {
+              const href = `/instalacoes/${installation.id}/dashboard`;
+              const validatedPct = stats.totalRequirements ? (stats.validatedCount / stats.totalRequirements) * 100 : 0;
+              return (
+                <Card
+                  key={installation.id}
+                  className="group relative flex flex-col px-5 py-5 transition-colors hover:border-brand-300"
+                >
+                  {/* O cartão inteiro abre a estrutura. */}
+                  <Link href={href} className="absolute inset-0 rounded-2xl" aria-label={`Abrir ${installation.name}`} />
 
-                <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <Metric label="Atendimento" value={stats.compliancePct !== null ? `${stats.compliancePct}%` : "—"} />
-                  <Metric label="Gaps altos" value={String(stats.criticalGaps)} alert={stats.criticalGaps > 0} />
-                  <Metric label="Ações vencidas" value={String(stats.overdueActions)} alert={stats.overdueActions > 0} />
-                </dl>
-
-                <div className="mt-4 flex items-center justify-between border-t border-mineral-100 pt-3">
-                  <span className="text-xs text-mineral-500">
-                    {stats.validatedCount}/{stats.totalRequirements} validados
-                  </span>
-                  <div className="flex items-center gap-1">
-                    {session.user.role === "ADMIN" && (
-                      <form action={deleteInstallation.bind(null, installation.id)}>
-                        <button
-                          type="submit"
-                          className="rounded-full p-1.5 text-mineral-300 hover:bg-state-bad-soft hover:text-state-bad"
-                          title="Remover estrutura"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </form>
-                    )}
-                    <Link
-                      href={`/instalacoes/${installation.id}/dashboard`}
-                      className="flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100"
-                    >
-                      Abrir
-                      <ArrowRight size={13} />
-                    </Link>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-medium text-mineral-900" title={installation.name}>
+                        {installation.name}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-mineral-500">
+                        {PHASE_LABELS[installation.phase]}
+                        {installation.location && ` · ${installation.location}`}
+                        {stats.cycleName && ` · ${stats.cycleName}`}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-start gap-1">
+                      {session.user.role === "ADMIN" && (
+                        // Remover apaga tudo da estrutura: pede confirmação antes.
+                        <details className="relative z-10 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [&[open]]:opacity-100">
+                          <summary
+                            className="cursor-pointer list-none rounded-full p-1.5 text-mineral-400 hover:bg-state-bad-soft hover:text-state-bad [&::-webkit-details-marker]:hidden"
+                            title="Remover estrutura"
+                          >
+                            <Trash2 size={14} />
+                          </summary>
+                          <form
+                            action={deleteInstallation.bind(null, installation.id)}
+                            className="absolute right-0 top-full mt-2 w-72 space-y-3 rounded-xl border border-mineral-200 bg-white p-4 text-left shadow-[var(--shadow-float)]"
+                          >
+                            <p className="text-sm font-medium text-mineral-900">Remover {installation.name}?</p>
+                            <p className="text-xs text-mineral-600">
+                              Apaga documentos, avaliações, planos de ação e ciclos desta estrutura. Não dá para desfazer.
+                            </p>
+                            <button type="submit" className="btn w-full bg-state-bad text-white hover:brightness-95">
+                              Remover estrutura
+                            </button>
+                          </form>
+                        </details>
+                      )}
+                      <ReadinessGauge score={stats.readinessScore} size={48} showLabel={false} />
+                    </div>
                   </div>
-                </div>
-              </Card>
-            ))}
+
+                  <dl className="mt-5 grid grid-cols-3 divide-x divide-mineral-100">
+                    <Metric label="Atendimento" value={stats.compliancePct !== null ? `${stats.compliancePct}%` : "—"} />
+                    <Metric label="Gaps altos" value={String(stats.criticalGaps)} />
+                    <Metric label="Ações vencidas" value={String(stats.overdueActions)} alert={stats.overdueActions > 0} />
+                  </dl>
+
+                  <div className="mt-5">
+                    <div className="flex items-center justify-between text-xs text-mineral-500">
+                      <span>Validação</span>
+                      <span className="tabular-nums">
+                        {stats.validatedCount}/{stats.totalRequirements}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-mineral-100">
+                      <div className="h-full rounded-full bg-brand-800" style={{ width: `${validatedPct}%` }} />
+                    </div>
+                  </div>
+
+                </Card>
+              );
+            })}
           </div>
         )}
+        <BrandTagline className="mt-12 text-center" />
       </div>
     </div>
   );
@@ -191,11 +210,9 @@ export default async function InstalacoesPage({
 
 function Metric({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
   return (
-    <div className="rounded-xl bg-mineral-50 px-2 py-2.5">
-      <dd className={`font-display text-xl font-semibold tabular-nums ${alert ? "text-state-bad" : "text-mineral-900"}`}>
-        {value}
-      </dd>
+    <div className="flex flex-col-reverse px-3 first:pl-0">
       <dt className="mt-0.5 text-[11px] text-mineral-500">{label}</dt>
+      <dd className={`text-xl font-medium tabular-nums ${alert ? "text-state-bad" : "text-mineral-900"}`}>{value}</dd>
     </div>
   );
 }

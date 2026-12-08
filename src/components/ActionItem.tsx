@@ -13,15 +13,16 @@ import type { GapCriticality } from "@prisma/client";
 export const ACTION_STATUS_META: Record<string, { label: string; dot: string; chip: string; border: string }> = {
   ABERTA: {
     label: "Não iniciada",
-    dot: "bg-state-bad",
-    chip: "bg-state-bad-soft text-state-bad",
-    border: "border-l-state-bad",
+    // Não iniciada não é problema por si: cinza. O vermelho fica para a ação vencida.
+    dot: "bg-status-none",
+    chip: "bg-state-none-soft text-state-none",
+    border: "border-l-status-none",
   },
   EM_ANDAMENTO: {
     label: "Em andamento",
-    dot: "bg-[#c2870f]",
-    chip: "bg-state-warn-soft text-state-warn",
-    border: "border-l-[#c2870f]",
+    dot: "bg-status-warn",
+    chip: "bg-state-warn-soft text-mineral-900",
+    border: "border-l-status-warn",
   },
   CONCLUIDA: {
     label: "Concluída",
@@ -38,7 +39,7 @@ const PRIORITY_LABELS: Record<string, string> = {
 };
 const PRIORITY_COLOR: Record<string, string> = {
   ALTA: "text-state-bad",
-  MEDIA: "text-[#c2870f]",
+  MEDIA: "text-state-warn",
   BAIXA: "text-mineral-400",
 };
 
@@ -114,8 +115,7 @@ export function ActionItem({
     <div
       className={clsx(
         "rounded-xl border border-l-4 bg-white p-3.5",
-        meta.border,
-        overdue ? "border-y-state-bad-line border-r-state-bad-line" : "border-y-mineral-200 border-r-mineral-200"
+        overdue ? "border-l-state-bad border-y-state-bad-line border-r-state-bad-line" : clsx(meta.border, "border-y-mineral-200 border-r-mineral-200")
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -133,7 +133,19 @@ export function ActionItem({
         )}
       </div>
 
-      <p className="mt-1.5 text-sm leading-snug text-mineral-900">{action.description}</p>
+      {/* Duas linhas no cartão; o texto inteiro abre com um clique. */}
+      {action.description.length > 110 ? (
+        <details className="group/desc mt-1.5">
+          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <p className="line-clamp-2 text-sm leading-snug text-mineral-900 group-open/desc:line-clamp-none">
+              {action.description}
+            </p>
+            <span className="text-[11px] font-medium text-mineral-500 group-open/desc:hidden">ver tudo</span>
+          </summary>
+        </details>
+      ) : (
+        <p className="mt-1.5 text-sm leading-snug text-mineral-900">{action.description}</p>
+      )}
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mineral-500">
         <span className="font-medium text-mineral-700">{action.responsible}</span>
@@ -153,7 +165,7 @@ export function ActionItem({
         >
           <Flag size={12} fill="currentColor" />
         </span>
-        {criticality && criticality !== "NAO_SE_APLICA" && <CriticalityBars value={criticality} />}
+        {criticality && criticality !== "NAO_SE_APLICA" && <CriticalityBars value={criticality} muted />}
       </div>
 
       {action.dependsOn && action.status !== "CONCLUIDA" && (

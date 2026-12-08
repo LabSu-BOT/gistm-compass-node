@@ -7,11 +7,10 @@ import clsx from "clsx";
 // "rainbow chart".
 
 const STATUS_COLORS = {
-  good: "#3f6212",
-  warning: "#c2870f",
-  serious: "#ec835a",
-  critical: "#a52a2a",
-  muted: "#c3c2b7",
+  good: "#2e9e5b",
+  warning: "#e0a21b",
+  critical: "#d2453b",
+  muted: "#8c9aab",
 };
 
 export interface DistributionSegment {
@@ -82,7 +81,7 @@ export function RankedBarList({
   items,
   maxValue = 100,
   valueSuffix = "%",
-  hue = "#2a78d6",
+  hue = "#405873",
 }: {
   items: RankedBarItem[];
   maxValue?: number;
@@ -101,7 +100,7 @@ export function RankedBarList({
                 {item.badge && (
                   <span
                     className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-white"
-                    style={{ backgroundColor: item.badgeColor ?? "#94a3b8" }}
+                    style={{ backgroundColor: item.badgeColor ?? "#8c9aab" }}
                   >
                     {item.badge}
                   </span>

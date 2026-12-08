@@ -3,7 +3,6 @@ import clsx from "clsx";
 import { format } from "date-fns";
 import {
   ArrowRight,
-  AlertTriangle,
   Clock,
   FileWarning,
   HelpCircle,
@@ -16,7 +15,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { computeInstallationReport } from "@/lib/report";
-import { readinessLabel } from "@/lib/readiness-score";
 import { resolveLang } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { PageHeader, PageBody, Card, CardHeader, StatTile, EmptyState } from "@/components/ui";
@@ -27,7 +25,7 @@ import type { FinalClassification } from "@prisma/client";
 import { StatusDistributionBar, RankedBarList, CriticalityBars } from "@/components/charts";
 import { CycleSwitcher } from "@/components/CycleSwitcher";
 import { CompassWheel } from "@/components/CompassWheel";
-import { ReadinessGauge } from "@/components/ReadinessGauge";
+import { ReadinessLine } from "@/components/ReadinessGauge";
 import { PainelTabs } from "@/components/PainelTabs";
 import { InfoTip, CriticalityInfo } from "@/components/InfoTip";
 import { startNewCycle } from "../actions";
@@ -93,16 +91,6 @@ export default async function DashboardPage({
       text: `${newDocCount} documento(s) novo(s) para analisar`,
       href: `${base}/documentos`,
     },
-    report.overdueActions.length > 0 && {
-      icon: <AlertTriangle size={15} className="text-state-bad" />,
-      text: `${report.overdueActions.length} ação(ões) vencida(s)`,
-      href: `${base}/planos-de-acao?prazo=vencidas`,
-    },
-    report.criticalityCounts.alta > 0 && {
-      icon: <AlertTriangle size={15} className="text-state-bad" />,
-      text: `${report.criticalityCounts.alta} gap(s) de criticidade alta`,
-      href: `${base}/requisitos?crit=ALTA`,
-    },
     report.upcomingActions.length > 0 && {
       icon: <Clock size={15} className="text-state-warn" />,
       text: `${report.upcomingActions.length} ação(ões) vencendo em 7 dias`,
@@ -130,48 +118,33 @@ export default async function DashboardPage({
     },
   ].filter(Boolean) as { icon: React.ReactNode; text: string; href: string }[];
 
-  // "O que você precisa fazer?" (item 27): atalhos grandes para as tarefas.
-  const tasks = [
-    {
-      href: `${base}/documentos`,
-      icon: UploadCloud,
-      title: "Importar documentação",
-      text: report.documentsCount > 0 ? `${report.documentsCount} documento(s) na base` : "Arquivos ou uma pasta",
-      tint: "bg-brand-50 text-brand-600",
-    },
-    {
-      href: `${base}/requisitos`,
-      icon: Sparkles,
-      title: "Rodar análise",
-      text:
-        newDocCount > 0 && aiSuggestionsCount > 0
-          ? `${newDocCount} documento(s) novo(s)`
-          : aiSuggestionsCount > 0
-            ? `${aiSuggestionsCount} requisitos com sugestão`
-            : "A IA lê a documentação",
-      tint: "bg-[#efeafb] text-[#5b3fb0]",
-    },
-    {
-      href: `${base}/requisitos?st=pendente`,
-      icon: ListChecks,
-      title: "Validar sugestões",
-      text: report.pendingAiReview.length > 0 ? `${report.pendingAiReview.length} aguardando` : `${report.validatedCount}/${report.totalRequirements} validados`,
-      tint: "bg-state-warn-soft text-state-warn",
-    },
-    {
-      href: `${base}/planos-de-acao`,
-      icon: ClipboardList,
-      title: "Planos de ação",
-      text: `${report.openActions.length} em aberto`,
-      tint: "bg-state-ok-soft text-state-ok",
-    },
-  ];
+  // Um único próximo passo em destaque, no lugar dos quatro atalhos (item 27):
+  // o que destrava o trabalho agora.
+  const nextStep =
+    report.documentsCount === 0
+      ? { href: `${base}/documentos`, icon: UploadCloud, title: "Importe a documentação", text: "Arquivos ou uma pasta inteira" }
+      : aiSuggestionsCount === 0
+        ? { href: `${base}/requisitos`, icon: Sparkles, title: "Rode a análise da IA", text: `${report.documentsCount} documento(s) na base` }
+        : report.pendingAiReview.length > 0
+          ? {
+              href: `${base}/requisitos?st=pendente`,
+              icon: ListChecks,
+              title: `Valide ${report.pendingAiReview.length} sugestões da IA`,
+              text: `${report.validatedCount} de ${report.totalRequirements} requisitos validados`,
+            }
+          : {
+              href: `${base}/planos-de-acao`,
+              icon: ClipboardList,
+              title: "Acompanhe os planos de ação",
+              text: `${report.openActions.length} em aberto`,
+            };
+  const NextIcon = nextStep.icon;
 
   return (
     <div>
       <PageHeader
-        toolbar={<PainelTabs installationId={installation.id} search={cycleParam ? `cycle=${cycleParam}` : undefined} />}
-        title="Sumário executivo"
+        aside={<PainelTabs installationId={installation.id} search={cycleParam ? `cycle=${cycleParam}` : undefined} />}
+        title="Sumário"
         description={`${installation.name} · ${cycle.name}`}
         action={
           <div className="flex items-center gap-2">
@@ -189,86 +162,72 @@ export default async function DashboardPage({
 
       <PageBody className="space-y-6">
         {!report.isLatestCycle && (
-          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-state-warn">
+          <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-mineral-900">
             Ciclo encerrado ({cycle.name}) — somente leitura.
           </div>
         )}
 
-        {/* O que você precisa fazer? */}
-        <section>
-          <h2 className="mb-3 text-mineral-900" style={{ fontSize: "var(--text-title)" }}>
-            O que você precisa fazer?
-          </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {tasks.map(({ href, icon: Icon, title, text, tint }) => (
-              <Link
-                key={title}
-                href={href}
-                className="group flex items-center gap-4 rounded-2xl border border-mineral-200/80 bg-white px-5 py-4 shadow-[var(--shadow-card)] transition-colors hover:border-brand-300"
-              >
-                <span className={clsx("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", tint)}>
-                  <Icon size={20} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-mineral-900">{title}</span>
-                  <span className="block truncate text-xs text-mineral-500">{text}</span>
-                </span>
-                <ArrowRight size={16} className="shrink-0 text-mineral-300 transition-colors group-hover:text-brand-500" />
-              </Link>
-            ))}
-          </div>
-        </section>
+        {/* Próximo passo */}
+        <Link
+          href={nextStep.href}
+          className="group flex items-center gap-4 rounded-2xl bg-brand-800 px-6 py-5 text-white transition-colors hover:bg-brand-700"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-accent-300">
+            <NextIcon size={20} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-medium uppercase tracking-[0.12em] text-accent-300">Próximo passo</span>
+            <span className="mt-0.5 block text-lg font-medium">{nextStep.title}</span>
+            <span className="block truncate text-sm text-brand-300">{nextStep.text}</span>
+          </span>
+          <ArrowRight size={18} className="shrink-0 text-brand-300 transition-transform group-hover:translate-x-0.5" />
+        </Link>
 
-
-        {/* Indicadores principais em destaque */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <Card className="flex items-center gap-4 px-5 py-4">
-            <ReadinessGauge score={report.readinessScore} size={72} showLabel={false} />
-            <div>
-              <div className="flex items-center gap-1 text-xs font-medium text-mineral-500">
-                Prontidão
-                <InfoTip label="Como o índice é calculado">
-                  0 a 100, só com o que foi validado. Pronta ≥ 70 · Atenção ≥ 40 · Crítica &lt; 40.
-                </InfoTip>
-              </div>
-              <p className="font-display text-xl font-semibold text-mineral-900">{readinessLabel(report.readinessScore)}</p>
-            </div>
-          </Card>
+        {/* Indicadores: cada número leva à lista correspondente. */}
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
           <StatTile
             label="Atendimento"
             value={report.overallCompliance !== null ? `${report.overallCompliance}%` : "—"}
             hint={`${report.totalmente} de ${report.applicable} aplicáveis`}
-            tone="good"
+            href={`${base}/requisitos?cls=ATENDE_TOTALMENTE`}
           />
           <StatTile
             label="Validados"
             value={`${report.validatedCount}/${report.totalRequirements}`}
-            hint={report.aiOnlyCount > 0 ? `+${report.aiOnlyCount} sugeridos pela IA` : undefined}
+            hint={report.aiOnlyCount > 0 ? `${report.aiOnlyCount} aguardando validação` : undefined}
+            href={`${base}/requisitos?st=validado`}
           />
           <StatTile
             label="Gaps altos"
             value={String(report.criticalityCounts.alta)}
-            tone={report.criticalityCounts.alta > 0 ? "critical" : "default"}
             info={<CriticalityInfo />}
+            href={`${base}/requisitos?crit=ALTA`}
           />
           <StatTile
             label="Ações vencidas"
             value={String(report.overdueActions.length)}
             hint={`${report.openActions.length} em aberto`}
-            tone={report.overdueActions.length > 0 ? "critical" : "good"}
+            tone={report.overdueActions.length > 0 ? "critical" : "default"}
+            href={`${base}/planos-de-acao?prazo=vencidas`}
           />
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-          <Card className="overflow-hidden lg:col-span-2">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
+          <Card className="overflow-hidden lg:col-span-3">
             <CardHeader
               title="Bússola GISTM"
+              info={
+                <InfoTip label="Como ler">
+                  Cada fatia é um princípio, colorido pelo atendimento validado. No centro, o índice de
+                  prontidão (0 a 100): Pronta ≥ 70 · Atenção ≥ 40 · Crítica &lt; 40.
+                </InfoTip>
+              }
               action={
                 <div className="hidden flex-wrap gap-3 text-xs text-mineral-500 sm:flex">
-                  <Legend color="#3f6212" label="Boa" />
-                  <Legend color="#c2870f" label="Atenção" />
-                  <Legend color="#a52a2a" label="Crítico" />
-                  <Legend color="#b3bfc1" label="Sem análise" />
+                  <Legend color="#2e9e5b" label="Boa" />
+                  <Legend color="#e0a21b" label="Atenção" />
+                  <Legend color="#d2453b" label="Crítico" />
+                  <Legend color="#8c9aab" label="Sem análise" />
                 </div>
               }
             />
@@ -276,61 +235,53 @@ export default async function DashboardPage({
               <CompassWheel
                 themes={report.wheelThemes}
                 installationId={installation.id}
-                center={<ReadinessGauge score={report.readinessScore} />}
+                center={<ReadinessLine score={report.readinessScore} />}
+                gap={report.validatedCount > 0 ? 100 - report.readinessScore : undefined}
+                size={340}
                 lang={lang}
               />
             </div>
           </Card>
 
-          <Card>
-            <CardHeader
-              title="Precisa de atenção"
-              subtitle={attention.length === 0 ? "Tudo em dia" : `${attention.length} ponto(s)`}
-            />
-            {attention.length === 0 ? (
-              <EmptyState>Nenhum alerta no momento.</EmptyState>
-            ) : (
-              <ul className="divide-y divide-mineral-100">
-                {attention.map((item) => (
-                  <li key={item.text}>
-                    <Link href={item.href} className="flex items-center gap-2.5 px-5 py-3 text-sm hover:bg-mineral-50">
-                      {item.icon}
-                      <span className="flex-1 text-mineral-700">{item.text}</span>
-                      <ChevronRight size={14} className="text-mineral-300" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          <div className="space-y-6 lg:col-span-2">
+            <Card>
+              <CardHeader title="Classificação" subtitle={`${report.analyzedCount} de ${report.totalRequirements} analisados`} />
+              <div className="space-y-5 px-5 py-5">
+                {report.analyzedCount === 0 ? (
+                  <EmptyState>Rode a análise da IA para ver a distribuição.</EmptyState>
+                ) : (
+                  <StatusDistributionBar segments={report.distributionSegments} total={report.analyzedCount} />
+                )}
+                {report.criticalityCounts.alta + report.criticalityCounts.media + report.criticalityCounts.baixa > 0 && (
+                  <div className="border-t border-mineral-100 pt-4">
+                    <p className="mb-3 text-xs font-medium text-mineral-500">Criticidade dos gaps</p>
+                    <CriticalityBars
+                      alta={report.criticalityCounts.alta}
+                      media={report.criticalityCounts.media}
+                      baixa={report.criticalityCounts.baixa}
+                    />
+                  </div>
+                )}
+              </div>
+            </Card>
+
+            {attention.length > 0 && (
+              <Card>
+                <CardHeader title="Precisa de atenção" />
+                <ul className="divide-y divide-mineral-100">
+                  {attention.map((item) => (
+                    <li key={item.text}>
+                      <Link href={item.href} className="flex items-center gap-2.5 px-5 py-3 text-sm hover:bg-mineral-50">
+                        {item.icon}
+                        <span className="flex-1 text-mineral-700">{item.text}</span>
+                        <ChevronRight size={14} className="text-mineral-300" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
             )}
-          </Card>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader title="Classificação" subtitle={`${report.analyzedCount} requisito(s) analisado(s)`} />
-            <div className="px-5 py-5">
-              {report.analyzedCount === 0 ? (
-                <EmptyState>Rode a análise da IA para ver a distribuição.</EmptyState>
-              ) : (
-                <StatusDistributionBar segments={report.distributionSegments} total={report.analyzedCount} />
-              )}
-            </div>
-          </Card>
-
-          <Card>
-            <CardHeader title="Criticidade dos gaps" />
-            <div className="px-5 py-5">
-              {report.criticalityCounts.alta + report.criticalityCounts.media + report.criticalityCounts.baixa === 0 ? (
-                <EmptyState>Nenhum gap registrado.</EmptyState>
-              ) : (
-                <CriticalityBars
-                  alta={report.criticalityCounts.alta}
-                  media={report.criticalityCounts.media}
-                  baixa={report.criticalityCounts.baixa}
-                />
-              )}
-            </div>
-          </Card>
+          </div>
         </div>
 
         <Card>
