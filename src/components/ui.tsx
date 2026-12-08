@@ -19,6 +19,7 @@ export function PageHeader({
   action,
   toolbar,
   info,
+  aside,
 }: {
   title: string;
   description?: string;
@@ -27,15 +28,20 @@ export function PageHeader({
   toolbar?: ReactNode;
   /** Explicação longa escondida atrás de um ícone "i" ao lado do título. */
   info?: ReactNode;
+  /** Controle pequeno ao lado do título (ex.: alternar Executivo/Técnico). */
+  aside?: ReactNode;
 }) {
   return (
     <div className="print:bg-white">
       <div className="content-shell flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-7 pb-4">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-mineral-900" style={{ fontSize: "1.75rem" }}>
-            {title}
-            {info}
-          </h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 className="flex items-center gap-2 text-mineral-900" style={{ fontSize: "1.75rem" }}>
+              {title}
+              {info}
+            </h1>
+            {aside}
+          </div>
           {description && (
             <p className="mt-1 max-w-2xl truncate text-mineral-500" style={{ fontSize: "var(--text-small)" }}>
               {description}

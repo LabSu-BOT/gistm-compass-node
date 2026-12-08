@@ -46,9 +46,9 @@ export default async function TechnicalDashboardPage({
   return (
     <div>
       <PageHeader
-        toolbar={<PainelTabs installationId={installation.id} />}
-        title="Sumário técnico"
-        description={`${installation.name} · ${cycle.name} — indicadores para quem está revisando as avaliações, não para a diretoria.`}
+        aside={<PainelTabs installationId={installation.id} />}
+        title="Sumário"
+        description={`${installation.name} · ${cycle.name} · indicadores para quem revisa as avaliações`}
         action={<CycleSwitcher cycles={data.allCycles} currentCycleId={cycle.id} />}
       />
 

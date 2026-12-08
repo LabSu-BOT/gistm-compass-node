@@ -461,7 +461,7 @@ export default async function RequisitosPage({
                               Rever
                             </span>
                           )}
-                          <CriticalityBars value={e.crit} />
+                          <CriticalityBars value={e.crit} muted />
                         </Link>
                       </li>
                     );

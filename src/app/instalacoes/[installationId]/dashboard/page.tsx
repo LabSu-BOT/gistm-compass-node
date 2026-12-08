@@ -143,8 +143,8 @@ export default async function DashboardPage({
   return (
     <div>
       <PageHeader
-        toolbar={<PainelTabs installationId={installation.id} search={cycleParam ? `cycle=${cycleParam}` : undefined} />}
-        title="Sumário executivo"
+        aside={<PainelTabs installationId={installation.id} search={cycleParam ? `cycle=${cycleParam}` : undefined} />}
+        title="Sumário"
         description={`${installation.name} · ${cycle.name}`}
         action={
           <div className="flex items-center gap-2">
@@ -200,7 +200,6 @@ export default async function DashboardPage({
           <StatTile
             label="Gaps altos"
             value={String(report.criticalityCounts.alta)}
-            tone={report.criticalityCounts.alta > 0 ? "critical" : "default"}
             info={<CriticalityInfo />}
             href={`${base}/requisitos?crit=ALTA`}
           />
@@ -236,7 +235,8 @@ export default async function DashboardPage({
               <CompassWheel
                 themes={report.wheelThemes}
                 installationId={installation.id}
-                center={<ReadinessGauge score={report.readinessScore} />}
+                center={<ReadinessGauge score={report.readinessScore} size={150} />}
+                size={340}
                 lang={lang}
               />
             </div>

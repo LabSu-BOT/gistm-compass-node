@@ -8,7 +8,9 @@ import type { WheelTheme } from "@/lib/report";
 const SIZE = 440;
 const CENTER = SIZE / 2;
 const R_OUTER = 205;
-const R_INNER = 96;
+// Anel fino: com muitos princípios na mesma situação, um anel grosso vira um
+// bloco de cor que domina a tela.
+const R_INNER = 150;
 const GAP_DEG = 3;
 
 // Arredonda para 2 casas decimais: precisão de sobra para um SVG de ~440px,

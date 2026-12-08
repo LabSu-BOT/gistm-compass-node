@@ -94,7 +94,14 @@ export const CRITICALITY_LABEL: Record<GapCriticality, string> = {
 };
 
 /** Criticidade como barrinhas de sinal: 3 = alta, 2 = média, 1 = baixa. */
-export function CriticalityBars({ value }: { value: GapCriticality | null | undefined }) {
+export function CriticalityBars({
+  value,
+  muted = false,
+}: {
+  value: GapCriticality | null | undefined;
+  /** Barras em marinho: o nível vem da quantidade de barras, sem somar mais cor à lista. */
+  muted?: boolean;
+}) {
   if (!value || value === "NAO_SE_APLICA") return <span className="inline-block w-[18px]" aria-hidden />;
   const level = CRIT_LEVEL[value];
   return (
@@ -107,7 +114,7 @@ export function CriticalityBars({ value }: { value: GapCriticality | null | unde
       {[1, 2, 3].map((i) => (
         <span
           key={i}
-          className={clsx("w-1 rounded-sm", i <= level ? CRIT_COLOR[value] : "bg-mineral-200")}
+          className={clsx("w-1 rounded-sm", i <= level ? (muted ? "bg-mineral-600" : CRIT_COLOR[value]) : "bg-mineral-200")}
           style={{ height: `${33 * i}%` }}
         />
       ))}
@@ -127,7 +134,7 @@ export function StatusLegend() {
       <span className="h-3 w-px bg-mineral-200" />
       <span className={item}><ClassificationIcon value="ATENDE_TOTALMENTE" validated={false} size={16} /> Sugestão da IA (não validada)</span>
       <span className="h-3 w-px bg-mineral-200" />
-      <span className={item}><CriticalityBars value="ALTA" /> Criticidade</span>
+      <span className={item}><CriticalityBars value="ALTA" muted /> Criticidade</span>
     </div>
   );
 }

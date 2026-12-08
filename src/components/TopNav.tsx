@@ -44,7 +44,7 @@ export function TopNav({
   const base = `/instalacoes/${installationId}`;
 
   const TABS: { href: string; label: string; icon: typeof ListChecks }[] = [
-    { href: `${base}/dashboard`, label: "Sumário executivo", icon: LayoutDashboard },
+    { href: `${base}/dashboard`, label: "Sumário", icon: LayoutDashboard },
     { href: `${base}/requisitos`, label: "Análise", icon: ListChecks },
     { href: `${base}/planos-de-acao`, label: "Planos de ação", icon: ClipboardList },
     { href: `${base}/documentos`, label: "Documentação", icon: FileStack },
