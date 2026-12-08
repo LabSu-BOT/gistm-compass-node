@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { BrandSignature, NorthHemisphere } from "@/components/CompassMark";
+import { BrandSignature, BrandTagline, NorthHemisphere } from "@/components/CompassMark";
 import { computeInstallationReport } from "@/lib/report";
 import { classificationLabel, robustnessLabel, criticalityLabel } from "@/lib/ai-simulator";
 import { readinessLabel } from "@/lib/readiness-score";
@@ -80,7 +80,10 @@ export default async function RelatorioPage({
       <header className="relative mt-6 overflow-hidden bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
         <NorthHemisphere />
         <div className="relative mx-auto max-w-4xl">
-          <BrandSignature tone="dark" height={48} className="mb-6" />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <BrandSignature tone="dark" height={48} />
+            <BrandTagline tone="dark" />
+          </div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-300">
             Relatório consolidado de conformidade
           </p>

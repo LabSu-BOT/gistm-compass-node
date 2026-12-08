@@ -4,7 +4,7 @@ import { computeInstallationStats } from "@/lib/installation-stats";
 import { createInstallation, deleteInstallation } from "./actions";
 import { Card, EmptyState } from "@/components/ui";
 import { ReadinessGauge } from "@/components/ReadinessGauge";
-import { BrandSignature } from "@/components/CompassMark";
+import { BrandSignature, BrandTagline } from "@/components/CompassMark";
 import { InstallationFormFields } from "@/components/InstallationFormFields";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Plus, Trash2, BarChart3, LogOut, Users, Search } from "lucide-react";
@@ -202,6 +202,7 @@ export default async function InstalacoesPage({
             })}
           </div>
         )}
+        <BrandTagline className="mt-12 text-center" />
       </div>
     </div>
   );

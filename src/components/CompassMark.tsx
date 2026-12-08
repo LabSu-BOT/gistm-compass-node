@@ -239,3 +239,22 @@ export function NorthHemisphere({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Frase da marca (Manual, p. 4). Sempre em inglês, como no manual. */
+export const BRAND_TAGLINE = "Your True North for Conformance";
+
+export function BrandTagline({ tone = "light", className }: { tone?: BrandTone; className?: string }) {
+  return (
+    <p
+      className={className}
+      style={{
+        color: tone === "dark" ? BRAND.damasco : BRAND.damascoProfundo,
+        fontSize: "var(--text-small)",
+        fontWeight: 500,
+        letterSpacing: "0.04em",
+      }}
+    >
+      {BRAND_TAGLINE}
+    </p>
+  );
+}

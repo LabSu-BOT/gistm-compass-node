@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandSignature } from "@/components/CompassMark";
+import { BrandSignature, BrandTagline } from "@/components/CompassMark";
 import { loginAction } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { isPublicSignupAllowed } from "@/lib/signup-policy";
@@ -17,6 +17,7 @@ export default async function LoginPage({
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-white">
           <BrandSignature tone="dark" layout="vertical" height={140} />
+          <BrandTagline tone="dark" />
           <h1 className="sr-only">GISTM Compass</h1>
           <p className="text-sm text-brand-300">Entre com sua conta para continuar</p>
         </div>
