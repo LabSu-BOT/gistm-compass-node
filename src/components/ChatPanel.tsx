@@ -13,17 +13,26 @@ interface ChatMessage {
   sources?: ChatSource[];
 }
 
-const SUGGESTIONS = [
-  "Existe plano de resposta a emergências para esta estrutura?",
-  "Quem é o Engenheiro de Registro responsável?",
-  "Há evidência de consulta pública com comunidades afetadas?",
-];
+const SUGGESTIONS = {
+  pt: [
+    "Existe plano de resposta a emergências para esta estrutura?",
+    "Quem é o Engenheiro de Registro responsável?",
+    "Há evidência de consulta pública com comunidades afetadas?",
+  ],
+  en: [
+    "Is there an emergency response plan for this structure?",
+    "Who is the responsible Registered Engineer?",
+    "Is there evidence of public consultation with affected communities?",
+  ],
+};
 
 export function ChatPanel({
   installationId,
   className,
+  lang = "pt",
 }: {
   installationId: string;
+  lang?: "pt" | "en";
   /** Permite usar o chat dentro do painel flutuante do Assistente (item 6). */
   className?: string;
 }) {
@@ -42,7 +51,7 @@ export function ChatPanel({
 
     startTransition(async () => {
       try {
-        const result = await askQuestion(installationId, trimmed);
+        const result = await askQuestion(installationId, trimmed, lang);
         setMessages((prev) => [
           ...prev,
           result.ok
@@ -60,7 +69,7 @@ export function ChatPanel({
           {
             id: crypto.randomUUID(),
             role: "error",
-            content: "Não foi possível falar com o servidor. Verifique a conexão e tente de novo.",
+            content: lang === "en" ? "Could not reach the server. Check your connection and try again." : "Não foi possível falar com o servidor. Verifique a conexão e tente de novo.",
           },
         ]);
       } finally {
@@ -80,12 +89,12 @@ export function ChatPanel({
         {messages.length === 0 ? (
           <div className="flex h-full flex-col justify-center">
             <CompassMark size={44} />
-            <p className="mt-4 text-lg font-medium text-mineral-900">Pergunte sobre esta estrutura</p>
+            <p className="mt-4 text-lg font-medium text-mineral-900">{lang === "en" ? "Ask about this structure" : "Pergunte sobre esta estrutura"}</p>
             <p className="mt-1 text-sm text-mineral-500">
               As respostas vêm da Documentação importada e citam o documento de origem.
             </p>
             <div className="mt-6 space-y-2">
-              {SUGGESTIONS.map((s) => (
+              {SUGGESTIONS[lang].map((s) => (
                 <button
                   key={s}
                   onClick={() => send(s)}
@@ -105,7 +114,7 @@ export function ChatPanel({
             {isPending && (
               <div className="flex items-center gap-2.5 text-xs text-mineral-500">
                 <CompassMark size={22} className="animate-pulse" />
-                Consultando os documentos…
+                {lang === "en" ? "Checking the documents…" : "Consultando os documentos…"}
               </div>
             )}
             <div ref={bottomRef} />
@@ -124,18 +133,18 @@ export function ChatPanel({
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Pergunte sobre a estrutura, evidências ou requisitos"
+            placeholder={lang === "en" ? "Ask about the structure, evidence or requirements" : "Pergunte sobre a estrutura, evidências ou requisitos"}
             className="min-w-0 flex-1 bg-transparent text-sm text-mineral-900 placeholder:text-mineral-400 focus:outline-none"
             disabled={isPending}
             maxLength={1000}
-            aria-label="Pergunta"
+            aria-label={lang === "en" ? "Question" : "Pergunta"}
           />
           <button
             type="submit"
             disabled={isPending || !input.trim()}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-800 text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
-            aria-label="Enviar"
-            title="Enviar"
+            aria-label={lang === "en" ? "Send" : "Enviar"}
+            title={lang === "en" ? "Send" : "Enviar"}
           >
             <ArrowUp size={16} />
           </button>

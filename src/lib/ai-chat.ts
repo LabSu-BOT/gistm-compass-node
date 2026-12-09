@@ -28,7 +28,8 @@ export interface ChatAnswer {
 
 export async function answerQuestionAboutInstallation(
   installationId: string,
-  question: string
+  question: string,
+  lang: "pt" | "en" = "pt"
 ): Promise<ChatAnswer> {
   const installation = await prisma.installation.findUniqueOrThrow({
     where: { id: installationId },
@@ -45,7 +46,9 @@ export async function answerQuestionAboutInstallation(
     `contexto completo — não se limite ao trecho da busca.\n` +
     `4. Cruze informações entre documentos e verifique se há dados conflitantes ou complementares.\n\n` +
     `REGRAS:\n` +
-    `- Responda sempre em português, de forma direta e técnica.\n` +
+    (lang === "en"
+      ? `- Always answer in English, in a direct and technical tone. Quote document titles as they are written.\n`
+      : `- Responda sempre em português, de forma direta e técnica.\n`) +
     `- Baseie a resposta no conteúdo real dos documentos; não invente.\n` +
     `- Cite a fonte: diga em qual documento (e, se possível, em que seção/página) está a informação, ` +
     `pelo título do documento. Não mostre o id interno do documento.\n` +
