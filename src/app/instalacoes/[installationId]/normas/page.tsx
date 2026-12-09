@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { getInstallationContext } from "@/lib/context";
 import { resolveLang } from "@/lib/lang";
+import { obligationText, normSummary, recurrenceLabelEn } from "@/lib/legal-catalog-en";
 import { PageHeader, PageBody, Card } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { InfoTip } from "@/components/InfoTip";
@@ -130,7 +131,7 @@ export default async function NormasPage({
                 .map((r) => (
                   <li key={r.obligation.code} className="flex justify-between gap-4">
                     <a href={`#${r.obligation.code}`} className="text-mineral-800 hover:underline">
-                      {r.obligation.title}
+                      {obligationText(r.obligation.code, lang, r.obligation).title}
                     </a>
                     <span className={clsx("shrink-0 tabular-nums", r.due! < today ? "text-state-bad" : "text-mineral-900")}>
                       {r.due! < today ? (lang === "en" ? "Due on " : "Venceu em ") : ""}
@@ -163,7 +164,7 @@ export default async function NormasPage({
                     {n.status === "VIGENTE_ATE" && n.statusDate ? ` · até ${n.statusDate.split("-").reverse().join("/")}` : ""}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-mineral-600">{n.summary}</p>
+                <p className="mt-1 text-xs text-mineral-600">{normSummary(n.id, lang, n.summary)}</p>
               </Card>
             ))}
           </div>
@@ -185,9 +186,9 @@ export default async function NormasPage({
                       <li key={r.obligation.code} id={r.obligation.code} className={clsx("px-5 py-3", r.applies === false && !r.status && "opacity-60")}>
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-mineral-900">{r.obligation.title}</p>
+                            <p className="text-sm font-medium text-mineral-900">{obligationText(r.obligation.code, lang, r.obligation).title}</p>
                             <p className="text-xs text-mineral-500">
-                              {r.obligation.article} · {recurrenceLabel(r.recurrence)}
+                              {r.obligation.article} · {lang === "en" ? recurrenceLabelEn(r.recurrence) : recurrenceLabel(r.recurrence)}
                               {r.applies === null && " · aplicabilidade a confirmar"}
                               {r.applies === false && " · não se aplica pelo cadastro"}
                             </p>
@@ -212,7 +213,7 @@ export default async function NormasPage({
                           <summary className="cursor-pointer text-xs font-medium text-brand-600">
                             {r.status ? (lang === "en" ? "Details and revalidation" : "Detalhes e revalidação") : lang === "en" ? "View suggestion and validate" : "Ver sugestão e validar"}
                           </summary>
-                          <p className="mt-2 text-mineral-700">{r.obligation.description}</p>
+                          <p className="mt-2 text-mineral-700">{obligationText(r.obligation.code, lang, r.obligation).description}</p>
                           {r.check?.aiJustification && (
                             <div className="mt-2 rounded-lg bg-mineral-50 px-3 py-2 text-xs text-mineral-700">
                               <p>
