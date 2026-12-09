@@ -122,7 +122,7 @@ export default async function InstalacoesPage({
               )}
             </div>
             <form action={createInstallation} className="space-y-6">
-              <InstallationFormFields />
+              <InstallationFormFields lang={lang} />
               <div className="border-t border-mineral-100 pt-4">
                 <SubmitButton pendingLabel="Cadastrando…" className="btn-primary">
                   <Plus size={15} />

@@ -7,141 +7,157 @@ import { InfoTip } from "@/components/InfoTip";
  * numeradas. Usado na criação (lista de estruturas) e na edição
  * (aba "Dados da estrutura").
  */
-export function InstallationFormFields({ installation }: { installation?: Installation | null }) {
+const PHASE_LABELS_EN: Record<string, string> = {
+  NOVA: "New (in design)",
+  EM_CONSTRUCAO: "Under construction",
+  OPERACAO: "In operation",
+  INATIVA: "Inactive",
+  FECHAMENTO: "Closing / closed",
+};
+
+export function InstallationFormFields({
+  installation,
+  lang = "pt",
+}: {
+  installation?: Installation | null;
+  lang?: "pt" | "en";
+}) {
   const v = installation;
+  const en = lang === "en";
   return (
     <div className="space-y-6">
-      <Step n={1} title="Estrutura">
+      <Step n={1} title={en ? "Structure" : "Estrutura"}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Nome da estrutura">
-            <input name="name" required defaultValue={v?.name ?? ""} className="input" placeholder="Ex.: Barragem Norte" />
+          <Field label={en ? "Structure name" : "Nome da estrutura"}>
+            <input name="name" required defaultValue={v?.name ?? ""} className="input" placeholder={en ? "E.g.: North Dam" : "Ex.: Barragem Norte"} />
           </Field>
-          <Field label="Local">
-            <input name="location" defaultValue={v?.location ?? ""} className="input" placeholder="Ex.: Ouro Preto/MG" />
+          <Field label={en ? "Location" : "Local"}>
+            <input name="location" defaultValue={v?.location ?? ""} className="input" placeholder={en ? "E.g.: Ouro Preto/MG" : "Ex.: Ouro Preto/MG"} />
           </Field>
         </div>
       </Step>
 
-      <Step n={2} title="Situação e classificação">
+      <Step n={2} title={en ? "Status and classification" : "Situação e classificação"}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field
-            label="Fase da estrutura"
+            label={en ? "Structure phase" : "Fase da estrutura"}
             info={
-              <InfoTip label="Por que a fase importa">
-                Estruturas novas ou em construção recebem &quot;Não se aplica&quot; automático nos
-                requisitos que valem só para estruturas existentes. A marcação entra como
-                sugestão e ainda precisa de validação.
+              <InfoTip label={en ? "Why the phase matters" : "Por que a fase importa"}>
+                {en
+                  ? "New or under-construction structures get an automatic \"Not applicable\" on requirements that only apply to existing structures. The mark enters as a suggestion and still needs validation."
+                  : "Estruturas novas ou em construção recebem \"Não se aplica\" automático nos requisitos que valem só para estruturas existentes. A marcação entra como sugestão e ainda precisa de validação."}
               </InfoTip>
             }
           >
             <select name="phase" defaultValue={v?.phase ?? "OPERACAO"} className="input">
               {Object.entries(PHASE_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {en ? PHASE_LABELS_EN[value] : label}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Já tem classificação de DPA?">
+          <Field label={en ? "Has a DPA classification?" : "Já tem classificação de DPA?"}>
             <select
               name="hasDpaClassification"
               defaultValue={v?.hasDpaClassification === true ? "SIM" : v?.hasDpaClassification === false ? "NAO" : ""}
               className="input"
             >
-              <option value="">Não informado</option>
-              <option value="SIM">Sim</option>
-              <option value="NAO">Não</option>
+              <option value="">{en ? "Not informed" : "Não informado"}</option>
+              <option value="SIM">{en ? "Yes" : "Sim"}</option>
+              <option value="NAO">{en ? "No" : "Não"}</option>
             </select>
           </Field>
-          <Field label="Classe de DPA">
+          <Field label={en ? "DPA class" : "Classe de DPA"}>
             <select name="dpaClassification" defaultValue={v?.dpaClassification ?? ""} className="input">
               <option value="">—</option>
-              <option value="ALTO">Alto</option>
-              <option value="MEDIO">Médio</option>
-              <option value="BAIXO">Baixo</option>
+              <option value="ALTO">{en ? "High" : "Alto"}</option>
+              <option value="MEDIO">{en ? "Medium" : "Médio"}</option>
+              <option value="BAIXO">{en ? "Low" : "Baixo"}</option>
             </select>
           </Field>
         </div>
       </Step>
 
-      <Step n={3} title="Responsáveis">
+      <Step n={3} title={en ? "Responsible persons" : "Responsáveis"}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Field label="Engenheiro de Registro (EdR / EoR)">
+          <Field label={en ? "Registered Engineer (EoR)" : "Engenheiro de Registro (EdR / EoR)"}>
             <input name="eorName" defaultValue={v?.eorName ?? ""} className="input" placeholder="Nome" />
           </Field>
-          <Field label="Empresa do EoR">
+          <Field label={en ? "EoR company" : "Empresa do EoR"}>
             <input name="eorCompany" defaultValue={v?.eorCompany ?? ""} className="input" />
           </Field>
-          <Field label="E-mail do EoR">
+          <Field label={en ? "EoR e-mail" : "E-mail do EoR"}>
             <input type="email" name="eorEmail" defaultValue={v?.eorEmail ?? ""} className="input" />
           </Field>
-          <Field label="Engenheiro Responsável (RTER / RTFE)">
+          <Field label={en ? "Responsible engineer (RTER / RTFE)" : "Engenheiro Responsável (RTER / RTFE)"}>
             <input name="rtfeName" defaultValue={v?.rtfeName ?? ""} className="input" />
           </Field>
-          <Field label="Executivo Responsável">
+          <Field label={en ? "Accountable executive" : "Executivo Responsável"}>
             <input name="accountableExecutive" defaultValue={v?.accountableExecutive ?? ""} className="input" />
           </Field>
-          <Field label="Demais pessoas (uma por linha)" className="sm:col-span-3">
+          <Field label={en ? "Other people (one per line)" : "Demais pessoas (uma por linha)"} className="sm:col-span-3">
             <textarea
               name="otherResponsibles"
               rows={3}
               defaultValue={v?.otherResponsibles ?? ""}
               className="input"
-              placeholder={"Ex.: Maria Silva — Geotecnia\nJoão Souza — Meio ambiente"}
+              placeholder={en ? "E.g.: Maria Silva — Geotechnics\nJohn Smith — Environment" : "Ex.: Maria Silva — Geotecnia\nJoão Souza — Meio ambiente"}
             />
           </Field>
         </div>
       </Step>
 
-      <Step n={4} title="Enquadramento legal">
+      <Step n={4} title={en ? "Legal framework" : "Enquadramento legal"}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <Field
-            label="País"
+            label={en ? "Country" : "País"}
             info={
-              <InfoTip label="Por que o país importa">
-                Define quais leis entram na aba &quot;Normas e prazos&quot;. Fora do Brasil, só o
-                GISTM é aplicado.
+              <InfoTip label={en ? "Why the country matters" : "Por que o país importa"}>
+                {en
+                  ? "Defines which laws appear in the \"Standards & deadlines\" tab. Outside Brazil, only GISTM applies."
+                  : "Define quais leis entram na aba \"Normas e prazos\". Fora do Brasil, só o GISTM é aplicado."}
               </InfoTip>
             }
           >
             <input name="country" maxLength={2} defaultValue={v?.country ?? "BR"} className="input uppercase" placeholder="BR" />
           </Field>
-          <Field label="Estado (UF)">
+          <Field label={en ? "State (UF)" : "Estado (UF)"}>
             <input name="uf" maxLength={2} defaultValue={v?.uf ?? ""} className="input uppercase" placeholder="MG" />
           </Field>
-          <Field label="Inserida na PNSB?">
-            <YesNo name="inPnsb" value={v?.inPnsb} />
+          <Field label={en ? "Included in PNSB?" : "Inserida na PNSB?"}>
+            <YesNo name="inPnsb" value={v?.inPnsb} lang={lang} />
           </Field>
-          <Field label="Categoria de Risco (CRI)">
+          <Field label={en ? "Risk category (CRI)" : "Categoria de Risco (CRI)"}>
             <select name="criClassification" defaultValue={v?.criClassification ?? ""} className="input">
               <option value="">—</option>
-              <option value="ALTO">Alto</option>
-              <option value="MEDIO">Médio</option>
-              <option value="BAIXO">Baixo</option>
+              <option value="ALTO">{en ? "High" : "Alto"}</option>
+              <option value="MEDIO">{en ? "Medium" : "Médio"}</option>
+              <option value="BAIXO">{en ? "Low" : "Baixo"}</option>
             </select>
           </Field>
-          <Field label="Método construtivo">
+          <Field label={en ? "Construction method" : "Método construtivo"}>
             <select name="constructionMethod" defaultValue={v?.constructionMethod ?? ""} className="input">
               <option value="">—</option>
-              <option value="MONTANTE">Alteamento a montante</option>
-              <option value="JUSANTE">Alteamento a jusante</option>
-              <option value="LINHA_DE_CENTRO">Linha de centro</option>
-              <option value="ETAPA_UNICA">Etapa única</option>
-              <option value="OUTRO">Outro</option>
+              <option value="MONTANTE">{en ? "Upstream raise" : "Alteamento a montante"}</option>
+              <option value="JUSANTE">{en ? "Downstream raise" : "Alteamento a jusante"}</option>
+              <option value="LINHA_DE_CENTRO">{en ? "Centerline" : "Linha de centro"}</option>
+              <option value="ETAPA_UNICA">{en ? "Single stage" : "Etapa única"}</option>
+              <option value="OUTRO">{en ? "Other" : "Outro"}</option>
             </select>
           </Field>
-          <Field label="Classe de consequência (GISTM)">
+          <Field label={en ? "Consequence class (GISTM)" : "Classe de consequência (GISTM)"}>
             <select name="gistmConsequence" defaultValue={v?.gistmConsequence ?? ""} className="input">
               <option value="">—</option>
-              <option value="BAIXA">Baixa</option>
-              <option value="SIGNIFICATIVA">Significativa</option>
-              <option value="ALTA">Alta</option>
-              <option value="MUITO_ALTA">Muito alta</option>
-              <option value="EXTREMA">Extrema</option>
+              <option value="BAIXA">{en ? "Low" : "Baixa"}</option>
+              <option value="SIGNIFICATIVA">{en ? "Significant" : "Significativa"}</option>
+              <option value="ALTA">{en ? "High" : "Alta"}</option>
+              <option value="MUITO_ALTA">{en ? "Very high" : "Muito alta"}</option>
+              <option value="EXTREMA">{en ? "Extreme" : "Extrema"}</option>
             </select>
           </Field>
-          <Field label="Comunidade na ZAS?">
-            <YesNo name="zasCommunity" value={v?.zasCommunity} />
+          <Field label={en ? "Community in the ZAS?" : "Comunidade na ZAS?"}>
+            <YesNo name="zasCommunity" value={v?.zasCommunity} lang={lang} />
           </Field>
         </div>
       </Step>
@@ -149,12 +165,21 @@ export function InstallationFormFields({ installation }: { installation?: Instal
   );
 }
 
-function YesNo({ name, value }: { name: string; value: boolean | null | undefined }) {
+function YesNo({
+  name,
+  value,
+  lang,
+}: {
+  name: string;
+  value: boolean | null | undefined;
+  lang: "pt" | "en";
+}) {
+  const en = lang === "en";
   return (
     <select name={name} defaultValue={value === true ? "SIM" : value === false ? "NAO" : ""} className="input">
-      <option value="">Não informado</option>
-      <option value="SIM">Sim</option>
-      <option value="NAO">Não</option>
+      <option value="">{en ? "Not informed" : "Não informado"}</option>
+      <option value="SIM">{en ? "Yes" : "Sim"}</option>
+      <option value="NAO">{en ? "No" : "Não"}</option>
     </select>
   );
 }
