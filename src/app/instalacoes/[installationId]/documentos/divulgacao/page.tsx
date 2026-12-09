@@ -5,6 +5,7 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getInstallationContext } from "@/lib/context";
 import { PrintButton } from "@/components/PrintButton";
+import { resolveLang } from "@/lib/lang";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +14,11 @@ export default async function DisclosurePackagePage({
   searchParams,
 }: {
   params: Promise<{ installationId: string }>;
-  searchParams: Promise<{ cycle?: string }>;
+  searchParams: Promise<{ cycle?: string; lang?: string }>;
 }) {
   const { installationId } = await params;
-  const { cycle: cycleParam } = await searchParams;
+  const { cycle: cycleParam, lang: langParam } = await searchParams;
+  const lang = await resolveLang(langParam);
   const { installation, cycle } = await getInstallationContext(installationId, cycleParam);
 
   const documents = await prisma.documentFile.findMany({
@@ -26,6 +28,7 @@ export default async function DisclosurePackagePage({
 
   const groups = new Map<string, typeof documents>();
   for (const doc of documents) {
+    // Público de destino digitado pelo usuário fica como foi escrito; só o rótulo padrão é traduzido.
     const key = doc.targetAudience?.trim() || "Público geral";
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(doc);
@@ -39,9 +42,9 @@ export default async function DisclosurePackagePage({
           className="flex items-center gap-1.5 text-sm text-mineral-500 hover:text-mineral-700"
         >
           <ArrowLeft size={14} />
-          Voltar para documentos
+          {lang === "en" ? "Back to documents" : "Voltar para documentos"}
         </Link>
-        <PrintButton />
+        <PrintButton lang={lang} />
       </div>
 
       <header className="relative mt-6 overflow-hidden bg-brand-800 px-8 py-10 text-white print:mt-0 print:break-after-page">
@@ -52,19 +55,18 @@ export default async function DisclosurePackagePage({
             <BrandTagline tone="dark" />
           </div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-300">
-            Pacote de divulgação pública
+            {lang === "en" ? "Public disclosure package" : "Pacote de divulgação pública"}
           </p>
           <h1 className="mt-3 max-w-2xl font-display text-3xl font-medium leading-tight text-balance">
             {installation.name}
           </h1>
           <p className="mt-2 text-sm text-mineral-300">
-            {cycle.name} · gerado em {format(new Date(), "dd/MM/yyyy 'às' HH:mm")}
+            {cycle.name} · {lang === "en" ? "generated on" : "gerado em"} {format(new Date(), lang === "en" ? "MM/dd/yyyy 'at' HH:mm" : "dd/MM/yyyy 'às' HH:mm")}
           </p>
           <p className="mt-4 max-w-2xl text-sm text-mineral-300">
-            Documentos já aprovados para divulgação pública, organizados por público de destino —
-            em linha com os compromissos de transparência e acesso à informação previstos no
-            GISTM (Princípio 15). Documentos de uso interno ou ainda não aprovados não aparecem
-            aqui.
+            {lang === "en"
+              ? "Documents already approved for public disclosure, grouped by target audience — in line with the transparency and access to information commitments of GISTM (Principle 15). Internal-use documents or documents not yet approved do not appear here."
+              : "Documentos já aprovados para divulgação pública, organizados por público de destino — em linha com os compromissos de transparência e acesso à informação previstos no GISTM (Princípio 15). Documentos de uso interno ou ainda não aprovados não aparecem aqui."}
           </p>
         </div>
       </header>
@@ -72,9 +74,9 @@ export default async function DisclosurePackagePage({
       <div className="mx-auto max-w-4xl px-8 py-10 print:px-0 print:py-8">
         {documents.length === 0 ? (
           <p className="text-sm text-mineral-500">
-            Nenhum documento aprovado para divulgação pública ainda. Aprove documentos em{" "}
+            {lang === "en" ? "No document approved for public disclosure yet. Approve documents in " : "Nenhum documento aprovado para divulgação pública ainda. Aprove documentos em"}{" "}
             <Link href={`/instalacoes/${installation.id}/documentos`} className="text-brand-700 hover:underline">
-              Gestão documental
+              {lang === "en" ? "Document management" : "Gestão documental"}
             </Link>
             .
           </p>
@@ -82,15 +84,15 @@ export default async function DisclosurePackagePage({
           [...groups.entries()].map(([audience, docs]) => (
             <section key={audience} className="mb-9 break-inside-avoid">
               <h2 className="mb-3 border-b border-mineral-200 pb-2 font-display text-lg font-medium text-mineral-900 print:border-mineral-900">
-                {audience}
+                {audience === "Público geral" && lang === "en" ? "General public" : audience}
               </h2>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
-                    <th className="py-1.5 pr-3 font-medium">Documento</th>
-                    <th className="py-1.5 pr-3 font-medium">Tipo</th>
-                    <th className="py-1.5 pr-3 font-medium">Versão</th>
-                    <th className="py-1.5 font-medium">Aprovado</th>
+                    <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Document" : "Documento"}</th>
+                    <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Type" : "Tipo"}</th>
+                    <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Version" : "Versão"}</th>
+                    <th className="py-1.5 font-medium">{lang === "en" ? "Approved" : "Aprovado"}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
@@ -117,8 +119,9 @@ export default async function DisclosurePackagePage({
         )}
 
         <footer className="mt-12 border-t border-mineral-200 pt-4 text-xs text-mineral-500 print:text-mineral-900">
-          GISTM Compass — pacote de divulgação gerado automaticamente a partir dos documentos
-          aprovados para divulgação pública em {installation.name}.
+          {lang === "en"
+            ? `GISTM Compass — public disclosure package generated automatically from the documents approved for public disclosure in ${installation.name}.`
+            : `GISTM Compass — pacote de divulgação gerado automaticamente a partir dos documentos aprovados para divulgação pública em ${installation.name}.`}
         </footer>
       </div>
     </div>
