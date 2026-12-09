@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { format } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { getInstallationContext } from "@/lib/context";
+import { resolveLang } from "@/lib/lang";
 import { PageHeader, PageBody, Card } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { InfoTip } from "@/components/InfoTip";
@@ -36,8 +37,15 @@ const STATUS_STYLE: Record<LegalStatus, string> = {
 
 const fmt = (d: Date) => format(d, "dd/MM/yyyy");
 
-export default async function NormasPage({ params }: { params: Promise<{ installationId: string }> }) {
+export default async function NormasPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ installationId: string }>;
+  searchParams: Promise<{ lang?: string }>;
+}) {
   const { installationId } = await params;
+  const lang = await resolveLang((await searchParams).lang);
   const { installation } = await getInstallationContext(installationId);
   const [checks, documents] = await Promise.all([
     prisma.legalCheck.findMany({ where: { installationId } }),
@@ -71,19 +79,18 @@ export default async function NormasPage({ params }: { params: Promise<{ install
   return (
     <div>
       <PageHeader
-        title="Normas e prazos"
+        title={lang === "en" ? "Standards & deadlines" : "Normas e prazos"}
         info={
-          <InfoTip label="Como funciona">
-            O checklist cruza o cadastro da estrutura (país, estado, PNSB, DPA, método construtivo e classe de
-            consequência) com as normas aplicáveis. A IA sugere a situação de cada obrigação a partir dos
-            documentos; uma pessoa valida e informa quando ela foi cumprida pela última vez, e a plataforma
-            calcula o próximo prazo.
+          <InfoTip label={lang === "en" ? "How it works" : "Como funciona"}>
+            {lang === "en"
+              ? "The checklist crosses the structure registration (country, state, PNSB, DPA, construction method and consequence class) with the applicable standards. The AI suggests the status of each obligation from the documents; a person validates it and informs when it was last fulfilled, and the platform calculates the next deadline."
+              : "O checklist cruza o cadastro da estrutura (país, estado, PNSB, DPA, método construtivo e classe de consequência) com as normas aplicáveis. A IA sugere a situação de cada obrigação a partir dos documentos; uma pessoa valida e informa quando ela foi cumprida pela última vez, e a plataforma calcula o próximo prazo."}
           </InfoTip>
         }
         action={
           <form action={suggestLegalChecks.bind(null, installation.id)}>
-            <SubmitButton pendingLabel="Lendo documentos…" className="btn-primary">
-              Sugerir com IA
+            <SubmitButton pendingLabel={lang === "en" ? "Reading documents…" : "Lendo documentos…"} className="btn-primary">
+              {lang === "en" ? "Suggest with AI" : "Sugerir com IA"}
             </SubmitButton>
           </form>
         }
@@ -108,15 +115,15 @@ export default async function NormasPage({ params }: { params: Promise<{ install
         )}
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Counter label="Vencidas" value={overdue.length} tone={overdue.length ? "red" : "neutral"} />
-          <Counter label="Vencem em 90 dias" value={upcoming.length} tone={upcoming.length ? "amber" : "neutral"} />
-          <Counter label="Pendentes" value={pending.length} tone={pending.length ? "red" : "neutral"} />
-          <Counter label="Para validar" value={toValidate.length} tone="neutral" />
+          <Counter label={lang === "en" ? "Overdue" : "Vencidas"} value={overdue.length} tone={overdue.length ? "red" : "neutral"} />
+          <Counter label={lang === "en" ? "Due in 90 days" : "Vencem em 90 dias"} value={upcoming.length} tone={upcoming.length ? "amber" : "neutral"} />
+          <Counter label={lang === "en" ? "Pending" : "Pendentes"} value={pending.length} tone={pending.length ? "red" : "neutral"} />
+          <Counter label={lang === "en" ? "To validate" : "Para validar"} value={toValidate.length} tone="neutral" />
         </div>
 
         {(overdue.length > 0 || upcoming.length > 0) && (
           <Card className="px-5 py-4">
-            <p className="mb-2 text-sm font-semibold text-mineral-900">Próximos prazos</p>
+            <p className="mb-2 text-sm font-semibold text-mineral-900">{lang === "en" ? "Upcoming deadlines" : "Próximos prazos"}</p>
             <ul className="space-y-1 text-sm">
               {[...overdue, ...upcoming]
                 .sort((a, b) => a.due!.getTime() - b.due!.getTime())
@@ -126,7 +133,7 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                       {r.obligation.title}
                     </a>
                     <span className={clsx("shrink-0 tabular-nums", r.due! < today ? "text-state-bad" : "text-mineral-900")}>
-                      {r.due! < today ? "Venceu em " : ""}
+                      {r.due! < today ? (lang === "en" ? "Due on " : "Venceu em ") : ""}
                       {fmt(r.due!)}
                     </span>
                   </li>
@@ -192,24 +199,24 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                               </span>
                             )}
                             {r.status && r.due && r.due < today ? (
-                              <OverdueChip />
+                              <OverdueChip lang={lang} />
                             ) : r.status ? (
-                              <StatusChip status={r.status} />
+                              <StatusChip status={r.status} lang={lang} />
                             ) : ai ? (
-                              <StatusChip status={ai} suggested />
+                              <StatusChip status={ai} suggested lang={lang} />
                             ) : null}
                           </div>
                         </div>
 
                         <details className="mt-2 text-sm">
                           <summary className="cursor-pointer text-xs font-medium text-brand-600">
-                            {r.status ? "Detalhes e revalidação" : "Ver sugestão e validar"}
+                            {r.status ? (lang === "en" ? "Details and revalidation" : "Detalhes e revalidação") : lang === "en" ? "View suggestion and validate" : "Ver sugestão e validar"}
                           </summary>
                           <p className="mt-2 text-mineral-700">{r.obligation.description}</p>
                           {r.check?.aiJustification && (
                             <div className="mt-2 rounded-lg bg-mineral-50 px-3 py-2 text-xs text-mineral-700">
                               <p>
-                                <span className="font-semibold">Sugestão da IA:</span> {r.check.aiJustification}
+                                <span className="font-semibold">{lang === "en" ? "AI suggestion:" : "Sugestão da IA:"}</span> {r.check.aiJustification}
                               </p>
                               {r.check.aiDocumentId && (
                                 <p className="mt-1">
@@ -253,13 +260,13 @@ export default async function NormasPage({ params }: { params: Promise<{ install
                               name="lastDoneAt"
                               defaultValue={r.check?.lastDoneAt ? format(r.check.lastDoneAt, "yyyy-MM-dd") : ""}
                               className="input"
-                              title="Última vez que foi cumprida"
+                              title={lang === "en" ? "Last time it was fulfilled" : "Última vez que foi cumprida"}
                             />
                             <input
                               name="finalNote"
                               defaultValue={r.check?.finalNote ?? ""}
                               className="input"
-                              placeholder="Observação (obrigatória se pendente)"
+                              placeholder={lang === "en" ? "Note (required if pending)" : "Observação (obrigatória se pendente)"}
                             />
                             <SubmitButton pendingLabel="Salvando…" className="btn-primary">
                               Validar
@@ -301,18 +308,25 @@ function Counter({ label, value, tone }: { label: string; value: number; tone: "
 }
 
 // Validado como "Em dia", mas o prazo seguinte já passou.
-function OverdueChip() {
+function OverdueChip({ lang }: { lang: "pt" | "en" }) {
   return (
     <span
       className="rounded-full border border-state-bad-line bg-state-bad-soft px-2 py-0.5 font-medium text-state-bad"
-      title="O prazo seguinte à última entrega validada já passou"
+      title={lang === "en" ? "The next deadline after the last validated delivery has passed" : "O prazo seguinte à última entrega validada já passou"}
     >
-      Vencida
+      {lang === "en" ? "Overdue" : "Vencida"}
     </span>
   );
 }
 
-function StatusChip({ status, suggested }: { status: LegalStatus; suggested?: boolean }) {
+const STATUS_LABEL_EN: Record<LegalStatus, string> = {
+  CONFORME: "Up to date",
+  NAO_CONFORME: "Pending",
+  NAO_APLICAVEL: "Not applicable",
+  SEM_EVIDENCIA: "No evidence",
+};
+
+function StatusChip({ status, suggested, lang }: { status: LegalStatus; suggested?: boolean; lang: "pt" | "en" }) {
   return (
     <span
       className={clsx(
@@ -320,9 +334,9 @@ function StatusChip({ status, suggested }: { status: LegalStatus; suggested?: bo
         STATUS_STYLE[status],
         suggested && "border-dashed"
       )}
-      title={suggested ? "Sugestão da IA, ainda não validada" : "Validado"}
+      title={suggested ? (lang === "en" ? "AI suggestion, not yet validated" : "Sugestão da IA, ainda não validada") : lang === "en" ? "Validated" : "Validado"}
     >
-      {LEGAL_STATUS_LABEL[status]}
+      {lang === "en" ? STATUS_LABEL_EN[status] : LEGAL_STATUS_LABEL[status]}
       {suggested && " · IA"}
     </span>
   );
