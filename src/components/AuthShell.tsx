@@ -1,8 +1,16 @@
 import type { ReactNode } from "react";
 import { BrandSignature, BrandTagline, NorthHemisphere, BRAND_TAGLINE } from "@/components/CompassMark";
+import { LangSwitcher } from "@/components/LangSwitcher";
 
 // Os quatro valores da marca (Manual, p. 5).
-const VALUES = ["Facilidade", "Segurança", "Velocidade", "Continuidade"];
+const VALUES = {
+  pt: ["Facilidade", "Segurança", "Velocidade", "Continuidade"],
+  en: ["Ease", "Security", "Speed", "Continuity"],
+};
+const TAGLINE_TEXT = {
+  pt: "Seu norte para uma conformidade com o GISTM mais clara, rastreável e orientada.",
+  en: "Your north for GISTM conformance that is clearer, traceable and guided.",
+};
 
 /**
  * Moldura das telas de entrada (login e cadastro): painel da marca em marinho
@@ -13,11 +21,13 @@ export function AuthShell({
   subtitle,
   children,
   footer,
+  lang = "pt",
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   footer?: ReactNode;
+  lang?: "pt" | "en";
 }) {
   return (
     <div className="grid min-h-screen w-full lg:grid-cols-[1.15fr_1fr]">
@@ -33,18 +43,21 @@ export function AuthShell({
         <div className="relative my-auto max-w-md">
           <p className="text-[2.5rem] font-medium leading-[1.1] tracking-[-0.01em]">{BRAND_TAGLINE}</p>
           <p className="mt-5 text-base leading-relaxed text-brand-300">
-            Seu norte para uma conformidade com o GISTM mais clara, rastreável e orientada.
+            {TAGLINE_TEXT[lang]}
           </p>
         </div>
 
         <ul className="relative flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium uppercase tracking-[0.14em] text-accent-300">
-          {VALUES.map((v) => (
+          {VALUES[lang].map((v) => (
             <li key={v}>{v}</li>
           ))}
         </ul>
       </aside>
 
-      <main className="flex items-center justify-center bg-mineral-50 px-6 py-12">
+      <main className="relative flex items-center justify-center bg-mineral-50 px-6 py-12">
+        <div className="absolute right-6 top-5">
+          <LangSwitcher lang={lang} />
+        </div>
         <div className="w-full max-w-sm">
           {/* Em telas pequenas o painel da marca some: a assinatura vem para cá. */}
           <div className="mb-10 flex flex-col items-center gap-3 lg:hidden">
