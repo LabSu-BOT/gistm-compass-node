@@ -64,6 +64,9 @@ export default async function InstalacoesPage({
             <BrandSignature tone="dark" height={48} />
           </div>
           <div className="ml-auto flex items-center gap-1">
+            <Link href={`/consulta-gistm${lang === "en" ? "?lang=en" : ""}`} className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-mineral-300 hover:bg-brand-700 hover:text-white">
+              {lang === "en" ? "GISTM reference" : "Consulta GISTM"}
+            </Link>
             {rows.length >= 2 && (
               <Link href="/instalacoes/comparar" className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-mineral-300 hover:bg-brand-700 hover:text-white">
                 <BarChart3 size={14} />
