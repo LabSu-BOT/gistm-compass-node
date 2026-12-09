@@ -32,11 +32,20 @@ export const ACTION_STATUS_META: Record<string, { label: string; dot: string; ch
   },
 };
 
-const PRIORITY_LABELS: Record<string, string> = {
-  ALTA: "Prioridade alta",
-  MEDIA: "Prioridade média",
-  BAIXA: "Prioridade baixa",
-};
+type Lang = "pt" | "en";
+
+/** Nome do status da ação no idioma escolhido (o mesmo usado nas colunas). */
+export function actionStatusLabel(status: string, lang: Lang): string {
+  const pt: Record<string, string> = { ABERTA: "Não iniciada", EM_ANDAMENTO: "Em andamento", CONCLUIDA: "Concluída" };
+  const en: Record<string, string> = { ABERTA: "Not started", EM_ANDAMENTO: "In progress", CONCLUIDA: "Completed" };
+  return (lang === "en" ? en : pt)[status] ?? status;
+}
+
+function priorityLabel(priority: string, lang: Lang): string {
+  const pt: Record<string, string> = { ALTA: "Prioridade alta", MEDIA: "Prioridade média", BAIXA: "Prioridade baixa" };
+  const en: Record<string, string> = { ALTA: "High priority", MEDIA: "Medium priority", BAIXA: "Low priority" };
+  return (lang === "en" ? en : pt)[priority] ?? priority;
+}
 const PRIORITY_COLOR: Record<string, string> = {
   ALTA: "text-state-bad",
   MEDIA: "text-state-warn",
@@ -87,9 +96,11 @@ export function ActionItem({
   readOnly = false,
   hideStatus = false,
   defaultAuthor = "",
+  lang = "pt",
 }: {
   /** Nome de quem está logado, para o campo "Seu nome" dos comentários. */
   defaultAuthor?: string;
+  lang?: Lang;
   action: ActionItemData;
   /** Código exibido (o salvo na ação ou um calculado para ações antigas). */
   code?: string;
@@ -106,6 +117,7 @@ export function ActionItem({
   hideStatus?: boolean;
 }) {
   const meta = ACTION_STATUS_META[action.status] ?? ACTION_STATUS_META.ABERTA;
+  const statusName = actionStatusLabel(action.status, lang);
   const displayCode = action.code ?? code;
   const blockedByDependency =
     !!action.dependsOn && action.dependsOn.status !== "CONCLUIDA" && action.status !== "CONCLUIDA";
@@ -128,7 +140,7 @@ export function ActionItem({
         {!hideStatus && (
           <span className={clsx("ml-auto inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium", meta.chip)}>
             <span className={clsx("h-1.5 w-1.5 rounded-full", meta.dot)} />
-            {meta.label}
+            {statusName}
           </span>
         )}
       </div>
@@ -140,7 +152,7 @@ export function ActionItem({
             <p className="line-clamp-2 text-sm leading-snug text-mineral-900 group-open/desc:line-clamp-none">
               {action.description}
             </p>
-            <span className="text-[11px] font-medium text-mineral-500 group-open/desc:hidden">ver tudo</span>
+            <span className="text-[11px] font-medium text-mineral-500 group-open/desc:hidden">{lang === "en" ? "see all" : "ver tudo"}</span>
           </summary>
         </details>
       ) : (
@@ -152,7 +164,7 @@ export function ActionItem({
         {action.dueDate && (
           <span
             className={clsx("inline-flex items-center gap-1", overdue && "font-semibold text-state-bad")}
-            title={overdue ? "Prazo vencido" : "Prazo"}
+            title={overdue ? (lang === "en" ? "Overdue" : "Prazo vencido") : lang === "en" ? "Due date" : "Prazo"}
           >
             <CalendarDays size={12} />
             {format(action.dueDate, "dd/MM/yyyy")}
@@ -160,8 +172,8 @@ export function ActionItem({
         )}
         <span
           className={clsx("inline-flex", PRIORITY_COLOR[action.priority])}
-          title={PRIORITY_LABELS[action.priority] ?? action.priority}
-          aria-label={PRIORITY_LABELS[action.priority] ?? action.priority}
+          title={priorityLabel(action.priority, lang)}
+          aria-label={priorityLabel(action.priority, lang)}
         >
           <Flag size={12} fill="currentColor" />
         </span>
@@ -177,7 +189,7 @@ export function ActionItem({
 
       {action.status === "CONCLUIDA" && (action.closureDocument || action.closureLink || action.closureEvidence) && (
         <div className="mt-2 space-y-1 rounded-lg bg-state-ok-soft/60 px-2.5 py-2 text-xs text-mineral-700">
-          <p className="sr-only">Evidência de encerramento</p>
+          <p className="sr-only">{lang === "en" ? "Closing evidence" : "Evidência de encerramento"}</p>
           {action.closureDocument && (
             <a
               href={`/api/documentos/${action.closureDocument.id}/download`}
@@ -204,7 +216,7 @@ export function ActionItem({
       )}
 
       {blockedByDependency && !readOnly && (
-        <p className="mt-2 text-[11px] text-mineral-500">Aguardando a dependência.</p>
+        <p className="mt-2 text-[11px] text-mineral-500">{lang === "en" ? "Waiting for the dependency." : "Aguardando a dependência."}</p>
       )}
 
       {!readOnly && action.status === "ABERTA" && !blockedByDependency && (
@@ -224,7 +236,7 @@ export function ActionItem({
             action={updateActionStatus.bind(null, action.id, "CONCLUIDA")}
             className="mt-2 space-y-2 rounded-lg bg-mineral-50 p-3"
           >
-            <p className="text-xs font-medium text-mineral-700">Evidência de encerramento</p>
+            <p className="text-xs font-medium text-mineral-700">{lang === "en" ? "Closing evidence" : "Evidência de encerramento"}</p>
             <label className="block text-[11px] text-mineral-600">
               Documento (anexar)
               <input
@@ -256,7 +268,7 @@ export function ActionItem({
                 className="input mt-1 text-xs"
               />
             </label>
-            <input name="closureEvidence" placeholder="Observação (opcional)" className="input text-xs" />
+            <input name="closureEvidence" placeholder={lang === "en" ? "Note (optional)" : "Observação (opcional)"} className="input text-xs" />
             <button type="submit" className="btn-primary">
               Confirmar conclusão
             </button>
@@ -266,8 +278,8 @@ export function ActionItem({
 
       {(historyCount > 0 || (!readOnly && installationId)) && (
         <details className="mt-2.5 border-t border-mineral-100 pt-2">
-          <summary title="Histórico e comentários" className="flex cursor-pointer list-none items-center gap-1 text-[11px] font-medium text-mineral-500 hover:text-brand-600 [&::-webkit-details-marker]:hidden">
-            <MessageCircle size={13} aria-label="Histórico e comentários" />
+          <summary title={lang === "en" ? "History and comments" : "Histórico e comentários"} className="flex cursor-pointer list-none items-center gap-1 text-[11px] font-medium text-mineral-500 hover:text-brand-600 [&::-webkit-details-marker]:hidden">
+            <MessageCircle size={13} aria-label={lang === "en" ? "History and comments" : "Histórico e comentários"} />
             {historyCount > 0 ? historyCount : ""}
           </summary>
           <div className="mt-1.5 space-y-1.5">
@@ -293,11 +305,11 @@ export function ActionItem({
                 <input
                   name="author"
                   required
-                  placeholder="Seu nome"
+                  placeholder={lang === "en" ? "Your name" : "Seu nome"}
                   defaultValue={defaultAuthor}
                   className="input w-full text-[11px]"
                 />
-                <input name="text" required placeholder="Comentário" className="input w-full text-[11px]" />
+                <input name="text" required placeholder={lang === "en" ? "Comment" : "Comentário"} className="input w-full text-[11px]" />
                 <button type="submit" className="text-[11px] font-medium text-brand-600 hover:underline">
                   Comentar →
                 </button>
