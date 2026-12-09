@@ -204,10 +204,10 @@ export default async function RelatorioPage({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
-                  <th className="py-1.5 pr-3 font-medium">Código</th>
-                  <th className="py-1.5 pr-3 font-medium">Requisito</th>
-                  <th className="py-1.5 pr-3 font-medium">Classificação</th>
-                  <th className="py-1.5 font-medium">Criticidade</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Code" : "Código"}</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Requirement" : "Requisito"}</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Classification" : "Classificação"}</th>
+                  <th className="py-1.5 font-medium">{lang === "en" ? "Criticality" : "Criticidade"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
@@ -236,11 +236,11 @@ export default async function RelatorioPage({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
-                  <th className="py-1.5 pr-3 font-medium">Código</th>
-                  <th className="py-1.5 pr-3 font-medium">Requisito</th>
-                  <th className="py-1.5 pr-3 font-medium">Classificação</th>
-                  <th className="py-1.5 pr-3 font-medium">Robustez</th>
-                  <th className="py-1.5 font-medium">Criticidade</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Code" : "Código"}</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Requirement" : "Requisito"}</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Classification" : "Classificação"}</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Robustness" : "Robustez"}</th>
+                  <th className="py-1.5 font-medium">{lang === "en" ? "Criticality" : "Criticidade"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
@@ -273,10 +273,10 @@ export default async function RelatorioPage({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-mineral-200 text-left text-xs text-mineral-500 print:border-mineral-900 print:text-mineral-900">
-                  <th className="py-1.5 pr-3 font-medium">Descrição</th>
-                  <th className="py-1.5 pr-3 font-medium">Responsável</th>
-                  <th className="py-1.5 pr-3 font-medium">Prazo</th>
-                  <th className="py-1.5 font-medium">Prioridade</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Description" : "Descrição"}</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Owner" : "Responsável"}</th>
+                  <th className="py-1.5 pr-3 font-medium">{lang === "en" ? "Due date" : "Prazo"}</th>
+                  <th className="py-1.5 font-medium">{lang === "en" ? "Priority" : "Prioridade"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
