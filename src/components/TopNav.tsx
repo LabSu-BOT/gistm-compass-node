@@ -19,6 +19,7 @@ import { BrandSignature, CompassMark } from "@/components/CompassMark";
 import { InstallationSwitcher } from "@/components/InstallationSwitcher";
 import { LangSwitcher } from "@/components/LangSwitcher";
 import { logoutAction } from "@/lib/auth-actions";
+import { tr } from "@/lib/i18n";
 
 /**
  * Menu horizontal no topo da tela (item 4), substituindo o menu lateral.
@@ -44,14 +45,14 @@ export function TopNav({
   const base = `/instalacoes/${installationId}`;
 
   const TABS: { href: string; label: string; icon: typeof ListChecks }[] = [
-    { href: `${base}/dashboard`, label: "Sumário", icon: LayoutDashboard },
-    { href: `${base}/requisitos`, label: "Análise", icon: ListChecks },
-    { href: `${base}/planos-de-acao`, label: "Planos de ação", icon: ClipboardList },
-    { href: `${base}/documentos`, label: "Documentação", icon: FileStack },
-    { href: `${base}/relatorio`, label: "Relatório", icon: FileBarChart },
-    { href: `${base}/documentos/divulgacao`, label: "Divulgação", icon: Megaphone },
-    { href: `${base}/normas`, label: "Normas e prazos", icon: Scale },
-    { href: `${base}/estrutura`, label: "Dados da estrutura", icon: Building2 },
+    { href: `${base}/dashboard`, label: tr(lang, "nav_summary"), icon: LayoutDashboard },
+    { href: `${base}/requisitos`, label: tr(lang, "nav_analysis"), icon: ListChecks },
+    { href: `${base}/planos-de-acao`, label: tr(lang, "nav_action_plans"), icon: ClipboardList },
+    { href: `${base}/documentos`, label: tr(lang, "nav_documents"), icon: FileStack },
+    { href: `${base}/relatorio`, label: tr(lang, "nav_report"), icon: FileBarChart },
+    { href: `${base}/documentos/divulgacao`, label: tr(lang, "nav_disclosure"), icon: Megaphone },
+    { href: `${base}/normas`, label: tr(lang, "nav_standards"), icon: Scale },
+    { href: `${base}/estrutura`, label: tr(lang, "nav_structure"), icon: Building2 },
   ];
 
   function ativo(href: string) {
@@ -66,7 +67,7 @@ export function TopNav({
     <header className="sticky top-0 z-40 w-full print:hidden">
       <div className="bg-brand-800 text-mineral-100">
         <div className="content-shell flex h-14 items-center gap-4">
-          <Link href="/instalacoes" className="flex shrink-0 items-center gap-2" title="Todas as estruturas">
+          <Link href="/instalacoes" className="flex shrink-0 items-center gap-2" title={tr(lang, "nav_all_structures")}>
             <BrandSignature tone="dark" height={48} className="hidden sm:block" />
             <CompassMark tone="dark" size={30} className="sm:hidden" title="GISTM Compass" />
           </Link>
@@ -90,7 +91,7 @@ export function TopNav({
               className="hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-mineral-300 hover:bg-brand-700 hover:text-white md:flex"
             >
               <ArrowLeft size={13} />
-              Todas as estruturas
+              {tr(lang, "nav_all_structures")}
             </Link>
             <Link
               href="/conta"
@@ -103,10 +104,10 @@ export function TopNav({
               <button
                 type="submit"
                 className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs text-mineral-400 hover:bg-brand-700 hover:text-white"
-                title="Sair"
+                title={tr(lang, "nav_logout")}
               >
                 <LogOut size={13} />
-                <span className="hidden lg:inline">Sair</span>
+                <span className="hidden lg:inline">{tr(lang, "nav_logout")}</span>
               </button>
             </form>
           </div>
