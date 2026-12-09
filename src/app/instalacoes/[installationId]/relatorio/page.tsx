@@ -48,10 +48,10 @@ export default async function RelatorioPage({
           <div>
             <p className="flex items-center gap-1.5 text-lg font-semibold text-mineral-900">
               Relatório de conformidade
-              <InfoTip label="Como salvar o PDF">
-                Ao clicar em &quot;Baixar PDF&quot;, a janela de impressão do navegador abre. Em
-                &quot;Destino&quot;, escolha &quot;Salvar como PDF&quot;. O relatório usa as mesmas
-                classificações do Sumário executivo.
+              <InfoTip label={lang === "en" ? "How to save the PDF" : "Como salvar o PDF"}>
+                {lang === "en"
+                  ? "When you click \"Download PDF\", the browser print window opens. Under \"Destination\", choose \"Save as PDF\". The report uses the same classifications as the Executive summary."
+                  : "Ao clicar em \"Baixar PDF\", a janela de impressão do navegador abre. Em \"Destino\", escolha \"Salvar como PDF\". O relatório usa as mesmas classificações do Sumário executivo."}
               </InfoTip>
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -60,19 +60,19 @@ export default async function RelatorioPage({
                   href={levelHref("resumido")}
                   className={`rounded-full px-3 py-1 font-medium ${!completo ? "bg-brand-500 text-white" : "text-mineral-600"}`}
                 >
-                  Resumido
+                  {lang === "en" ? "Summary" : "Resumido"}
                 </a>
                 <a
                   href={levelHref("completo")}
                   className={`rounded-full px-3 py-1 font-medium ${completo ? "bg-brand-500 text-white" : "text-mineral-600"}`}
                 >
-                  Completo
+                  {lang === "en" ? "Full" : "Completo"}
                 </a>
               </div>
               <CycleSwitcher cycles={report.allCycles} currentCycleId={cycle.id} />
             </div>
           </div>
-          <PrintButton autoPrint={print === "1"} />
+          <PrintButton autoPrint={print === "1"} lang={lang} />
         </div>
       </div>
 
@@ -85,7 +85,7 @@ export default async function RelatorioPage({
             <BrandTagline tone="dark" />
           </div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-300">
-            Relatório consolidado de conformidade
+            {lang === "en" ? "Consolidated compliance report" : "Relatório consolidado de conformidade"}
           </p>
           <h1 className="mt-3 max-w-2xl font-display text-4xl font-medium leading-tight text-balance">
             {installation.name}
@@ -103,7 +103,7 @@ export default async function RelatorioPage({
                 label="Atendimento geral"
                 value={report.overallCompliance !== null ? `${report.overallCompliance}%` : "—"}
               />
-              <CoverStat label="Requisitos validados" value={`${report.validatedCount}/${report.totalRequirements}`} />
+              <CoverStat label={lang === "en" ? "Validated requirements" : "Requisitos validados"} value={`${report.validatedCount}/${report.totalRequirements}`} />
               <CoverStat label="Gaps de criticidade alta" value={String(report.criticalityCounts.alta)} />
               <CoverStat label="Ações vencidas" value={String(report.overdueActions.length)} />
             </div>
@@ -112,13 +112,13 @@ export default async function RelatorioPage({
       </header>
 
       <div className="mx-auto max-w-4xl px-8 py-10 print:px-0 print:py-8">
-        <Section index={next()} title="Síntese executiva">
+        <Section index={next()} title={lang === "en" ? "Executive summary" : "Síntese executiva"}>
           <p className="text-sm leading-relaxed text-mineral-700 print:text-mineral-900">
             {report.executiveSummary}
           </p>
         </Section>
 
-        <Section index={next()} title="Panorama visual — Bússola GISTM">
+        <Section index={next()} title={lang === "en" ? "Visual overview — GISTM Compass" : "Panorama visual — Bússola GISTM"}>
           <div className="flex justify-center">
             <CompassWheel
               themes={report.wheelThemes}
@@ -134,7 +134,7 @@ export default async function RelatorioPage({
           </p>
         </Section>
 
-        <Section index={next()} title="Percentuais de atendimento">
+        <Section index={next()} title={lang === "en" ? "Compliance percentages" : "Percentuais de atendimento"}>
           <table className="w-full text-sm">
             <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
               <Row label="Atendimento geral" value={report.overallCompliance !== null ? `${report.overallCompliance}%` : "—"} />
@@ -161,7 +161,7 @@ export default async function RelatorioPage({
         </Section>
 
         {report.previousCycleComparison && (
-          <Section index={next()} title="Comparação com o ciclo anterior">
+          <Section index={next()} title={lang === "en" ? "Comparison with the previous cycle" : "Comparação com o ciclo anterior"}>
             <p className="text-sm text-mineral-700 print:text-mineral-900">
               {report.previousCycleComparison.previousCycleName}:{" "}
               {report.previousCycleComparison.previousCompliance !== null
@@ -175,7 +175,7 @@ export default async function RelatorioPage({
           </Section>
         )}
 
-        <Section index={next()} title="Atendimento por área temática (tópico GISTM)">
+        <Section index={next()} title={lang === "en" ? "Compliance by thematic area (GISTM topic)" : "Atendimento por área temática (tópico GISTM)"}>
           <table className="w-full text-sm">
             <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
               {report.principleBars.map((p) => (
@@ -186,7 +186,7 @@ export default async function RelatorioPage({
         </Section>
 
         {completo && (
-        <Section index={next()} title="Atendimento por princípio">
+        <Section index={next()} title={lang === "en" ? "Compliance by principle" : "Atendimento por princípio"}>
           <table className="w-full text-sm">
             <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
               {report.themeBars.map((t) => (
@@ -197,9 +197,9 @@ export default async function RelatorioPage({
         </Section>
         )}
 
-        <Section index={next()} title="Requisitos com maior gap">
+        <Section index={next()} title={lang === "en" ? "Requirements with the largest gap" : "Requisitos com maior gap"}>
           {report.topGaps.length === 0 ? (
-            <Empty />
+            <Empty lang={lang} />
           ) : (
             <table className="w-full text-sm">
               <thead>
@@ -229,9 +229,9 @@ export default async function RelatorioPage({
         </Section>
 
         {completo && (
-        <Section index={next()} title="Lista consolidada de lacunas">
+        <Section index={next()} title={lang === "en" ? "Consolidated list of gaps" : "Lista consolidada de lacunas"}>
           {report.gapsList.length === 0 ? (
-            <Empty />
+            <Empty lang={lang} />
           ) : (
             <table className="w-full text-sm">
               <thead>
@@ -266,9 +266,9 @@ export default async function RelatorioPage({
         )}
 
         {completo && (
-        <Section index={next()} title="Plano de ação">
+        <Section index={next()} title={lang === "en" ? "Action plan" : "Plano de ação"}>
           {report.openActions.length === 0 ? (
-            <Empty />
+            <Empty lang={lang} />
           ) : (
             <table className="w-full text-sm">
               <thead>
@@ -296,17 +296,18 @@ export default async function RelatorioPage({
         </Section>
         )}
 
-        <Section index={next()} title="Base documental">
+        <Section index={next()} title={lang === "en" ? "Document base" : "Base documental"}>
           <p className="text-sm text-mineral-700 print:text-mineral-900">
-            {report.documentsCount} documento(s) associado(s) a esta instalação, usados como base
-            de evidências para as conclusões deste relatório.
+            {lang === "en"
+              ? `${report.documentsCount} document(s) linked to this structure, used as the evidence base for the conclusions of this report.`
+              : `${report.documentsCount} documento(s) associado(s) a esta instalação, usados como base de evidências para as conclusões deste relatório.`}
           </p>
         </Section>
 
         <footer className="mt-12 border-t border-mineral-200 pt-4 text-xs text-mineral-500 print:text-mineral-900">
-          GISTM Compass — relatório gerado automaticamente a partir dos dados registrados na
-          plataforma. Classificações sugeridas por IA (simulada) sempre passam por validação
-          técnica humana antes de constar como decisão final.
+          {lang === "en"
+            ? "GISTM Compass — report generated automatically from the data recorded on the platform. Classifications suggested by AI (simulated) always go through human technical validation before becoming the final decision."
+            : "GISTM Compass — relatório gerado automaticamente a partir dos dados registrados na plataforma. Classificações sugeridas por IA (simulada) sempre passam por validação técnica humana antes de constar como decisão final."}
         </footer>
       </div>
     </div>
@@ -357,8 +358,8 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Empty() {
-  return <p className="text-sm text-mineral-500 print:text-mineral-900">Nada a relatar nesta seção.</p>;
+function Empty({ lang = "pt" }: { lang?: "pt" | "en" }) {
+  return <p className="text-sm text-mineral-500 print:text-mineral-900">{lang === "en" ? "Nothing to report in this section." : "Nada a relatar nesta seção."}</p>;
 }
 
 function pct(value: number, total: number): number {
