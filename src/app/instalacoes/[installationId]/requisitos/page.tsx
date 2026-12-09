@@ -18,18 +18,18 @@ import type { FinalClassification, GapCriticality } from "@prisma/client";
 export const dynamic = "force-dynamic";
 
 const CLASSIFICATION_OPTIONS: { value: string; label: string; dot: string }[] = [
-  { value: "ATENDE_TOTALMENTE", label: "Atende", dot: "bg-state-ok" },
-  { value: "ATENDE_PARCIALMENTE", label: "Parcial", dot: "bg-status-warn" },
-  { value: "NAO_ATENDE", label: "Não atende", dot: "bg-state-bad" },
-  { value: "NAO_SE_APLICA", label: "Não se aplica", dot: "bg-mineral-300" },
-  { value: "NAO_AVALIADO", label: "Sem análise", dot: "bg-mineral-200" },
+  { value: "ATENDE_TOTALMENTE", label: "Meets", dot: "bg-state-ok" },
+  { value: "ATENDE_PARCIALMENTE", label: "Partial", dot: "bg-status-warn" },
+  { value: "NAO_ATENDE", label: "Does not meet", dot: "bg-state-bad" },
+  { value: "NAO_SE_APLICA", label: "Not applicable", dot: "bg-mineral-300" },
+  { value: "NAO_AVALIADO", label: "Not analyzed", dot: "bg-mineral-200" },
 ];
 
 const CRITICALITY_OPTIONS: { value: string; label: string; dot: string }[] = [
-  { value: "ALTA", label: "Alta", dot: "bg-state-bad" },
-  { value: "MEDIA", label: "Média", dot: "bg-status-warn" },
-  { value: "BAIXA", label: "Baixa", dot: "bg-state-ok" },
-  { value: "NAO_SE_APLICA", label: "Sem gap", dot: "bg-mineral-300" },
+  { value: "ALTA", label: "High", dot: "bg-state-bad" },
+  { value: "MEDIA", label: "Medium", dot: "bg-status-warn" },
+  { value: "BAIXA", label: "Low", dot: "bg-state-ok" },
+  { value: "NAO_SE_APLICA", label: "No gap", dot: "bg-mineral-300" },
 ];
 
 const FILTER_KEYS = ["p", "cls", "crit", "st", "q", "theme"];
@@ -168,15 +168,16 @@ export default async function RequisitosPage({
   return (
     <div>
       <PageHeader
-        title="Análise"
+        title={lang === "en" ? "Analysis" : "Análise"}
         description={
-          `${validatedCount}/${totalRequirements} validados` +
-          (isLatestCycle && pendingValidation > 0 ? ` · ${pendingValidation} para validar` : "")
+          (lang === "en" ? `${validatedCount}/${totalRequirements} validated` : `${validatedCount}/${totalRequirements} validados`) +
+          (isLatestCycle && pendingValidation > 0 ? (lang === "en" ? ` · ${pendingValidation} to validate` : ` · ${pendingValidation} para validar`) : "")
         }
         info={
-          <InfoTip label="Como funciona a Análise">
-            A IA lê a Documentação e sugere uma classificação para cada um dos 77 requisitos do GISTM.
-            Cada sugestão precisa ser validada por um revisor técnico antes de virar decisão final.
+          <InfoTip label={lang === "en" ? "How Analysis works" : "Como funciona a Análise"}>
+            {lang === "en"
+              ? "The AI reads the Documents and suggests a classification for each of the 77 GISTM requirements. Each suggestion must be validated by a technical reviewer before becoming the final decision."
+              : "A IA lê a Documentação e sugere uma classificação para cada um dos 77 requisitos do GISTM. Cada sugestão precisa ser validada por um revisor técnico antes de virar decisão final."}
           </InfoTip>
         }
         action={
@@ -185,45 +186,45 @@ export default async function RequisitosPage({
             {isLatestCycle && aiCount > 0 && newDocCount > 0 && (
               <form action={runAiForNewDocuments.bind(null, installation.id)}>
                 <SubmitButton
-                  pendingLabel="Analisando…"
+                  pendingLabel={lang === "en" ? "Analyzing…" : "Analisando…"}
                   className="flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
                 >
                   <Sparkles size={16} />
-                  Analisar novos ({newDocCount})
+                  {lang === "en" ? `Analyze new (${newDocCount})` : `Analisar novos (${newDocCount})`}
                 </SubmitButton>
               </form>
             )}
             {isLatestCycle && aiCount === 0 && (
               <form action={runAiSimulationForAll.bind(null, installation.id)}>
                 <SubmitButton
-                  pendingLabel="Analisando…"
+                  pendingLabel={lang === "en" ? "Analyzing…" : "Analisando…"}
                   className="flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
                 >
                   <Sparkles size={16} />
-                  Rodar análise da IA
+                  {lang === "en" ? "Run AI analysis" : "Rodar análise da IA"}
                 </SubmitButton>
               </form>
             )}
             {isLatestCycle && aiCount > 0 && newDocCount === 0 && (
               <span className="flex items-center gap-1.5 rounded-full bg-state-ok-soft px-3 py-1.5 text-xs font-medium text-state-ok">
                 <Check size={13} />
-                Documentação analisada
+                {lang === "en" ? "Documents analyzed" : "Documentação analisada"}
               </span>
             )}
             {isLatestCycle && aiCount > 0 && (
               <details className="relative">
                 <summary className="btn-secondary cursor-pointer list-none rounded-full [&::-webkit-details-marker]:hidden">
                   <RefreshCw size={14} />
-                  Refazer completa
+                  {lang === "en" ? "Redo full" : "Refazer completa"}
                 </summary>
                 <div className="absolute right-0 z-30 mt-2 w-80 rounded-xl border border-mineral-200 bg-white p-4 text-left shadow-[var(--shadow-float)]">
                   <p className="text-sm font-semibold text-mineral-900">Refazer a análise completa?</p>
                   <p className="mt-1 text-xs leading-relaxed text-mineral-600">
-                    Refaz as sugestões da IA. Validações são mantidas.
+                    {lang === "en" ? "Redoes the AI suggestions. Validations are kept." : "Refaz as sugestões da IA. Validações são mantidas."}
                   </p>
                   <form action={runAiSimulationForAll.bind(null, installation.id)} className="mt-3">
-                    <SubmitButton pendingLabel="Analisando…" className="btn-primary">
-                      Refazer análise completa
+                    <SubmitButton pendingLabel={lang === "en" ? "Analyzing…" : "Analisando…"} className="btn-primary">
+                      {lang === "en" ? "Redo full analysis" : "Refazer análise completa"}
                     </SubmitButton>
                   </form>
                 </div>
@@ -243,13 +244,13 @@ export default async function RequisitosPage({
         {/* Primeiro uso: passo a passo em vez de uma lista vazia (item 9). */}
         {isLatestCycle && aiCount === 0 && (
           <Card className="px-6 py-6">
-            <p className="text-lg font-semibold text-mineral-900">Comece em 3 passos</p>
+            <p className="text-lg font-semibold text-mineral-900">{lang === "en" ? "Start in 3 steps" : "Comece em 3 passos"}</p>
             <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
               <StepCard
                 n={1}
                 done={documentCount > 0}
-                title="Importe a documentação"
-                text={documentCount > 0 ? `${documentCount} documento(s) na base` : "Arquivos ou uma pasta inteira"}
+                title={lang === "en" ? "Import the documents" : "Importe a documentação"}
+                text={documentCount > 0 ? (lang === "en" ? `${documentCount} document(s) in the base` : `${documentCount} documento(s) na base`) : lang === "en" ? "Files or a whole folder" : "Arquivos ou uma pasta inteira"}
                 href={`/instalacoes/${installation.id}/documentos`}
                 cta="Ir para Documentação"
                 icon={<FileStack size={16} />}
@@ -257,18 +258,18 @@ export default async function RequisitosPage({
               <StepCard
                 n={2}
                 done={false}
-                title="Rode a análise da IA"
+                title={lang === "en" ? "Run the AI analysis" : "Rode a análise da IA"}
                 text="Uma sugestão para cada requisito"
                 cta={
                   <form action={runAiSimulationForAll.bind(null, installation.id)}>
-                    <SubmitButton pendingLabel="Analisando…" className="btn-primary">
+                    <SubmitButton pendingLabel={lang === "en" ? "Analyzing…" : "Analisando…"} className="btn-primary">
                       <Sparkles size={14} />
                       Rodar análise
                     </SubmitButton>
                   </form>
                 }
               />
-              <StepCard n={3} done={false} title="Valide as sugestões" text="Abra cada requisito e confirme" />
+              <StepCard n={3} done={false} title={lang === "en" ? "Validate the suggestions" : "Valide as sugestões"} text={lang === "en" ? "Open each requirement and confirm" : "Abra cada requisito e confirme"} />
             </ol>
           </Card>
         )}
@@ -279,7 +280,7 @@ export default async function RequisitosPage({
           <details open={reviewCount > 0} className="group rounded-2xl border border-mineral-200/80 bg-white">
             <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
               <span>
-                <span className="block text-sm font-semibold text-mineral-900">Última análise de documentos novos</span>
+                <span className="block text-sm font-semibold text-mineral-900">{lang === "en" ? "Last analysis of new documents" : "Última análise de documentos novos"}</span>
                 <span className="block text-xs text-mineral-500">
                   {new Date(lastIncremental.runAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} ·{" "}
                   {lastIncremental.documents.length} documento(s) · por {lastIncremental.createdBy}
@@ -306,26 +307,26 @@ export default async function RequisitosPage({
                 <li key={d.documentId} className="px-5 py-3 text-sm">
                   <p className="font-medium text-mineral-900">{d.title}</p>
                   {d.noText ? (
-                    <p className="mt-0.5 text-xs text-mineral-500">Sem texto lido (imagem ou formato sem extração): nada foi acrescentado.</p>
+                    <p className="mt-0.5 text-xs text-mineral-500">{lang === "en" ? "No text read (image or format without extraction): nothing was added." : "Sem texto lido (imagem ou formato sem extração): nada foi acrescentado."}</p>
                   ) : d.evidenceAdded.length === 0 ? (
-                    <p className="mt-0.5 text-xs text-mineral-500">Nenhum requisito relacionado: nada foi acrescentado.</p>
+                    <p className="mt-0.5 text-xs text-mineral-500">{lang === "en" ? "No related requirement: nothing was added." : "Nenhum requisito relacionado: nada foi acrescentado."}</p>
                   ) : (
                     <div className="mt-1 space-y-0.5 text-xs text-mineral-600">
                       <p>
-                        <span className="font-medium text-brand-700">Evidência acrescentada em:</span> {d.evidenceAdded.join(", ")}
+                        <span className="font-medium text-brand-700">{lang === "en" ? "Evidence added to:" : "Evidência acrescentada em:"}</span> {d.evidenceAdded.join(", ")}
                       </p>
                       {d.flaggedForReview.length > 0 && (
                         <p>
-                          <span className="font-medium text-mineral-900">Validados para rever:</span> {d.flaggedForReview.join(", ")}
+                          <span className="font-medium text-mineral-900">{lang === "en" ? "Validated to review:" : "Validados para rever:"}</span> {d.flaggedForReview.join(", ")}
                         </p>
                       )}
                       {d.suggestionChanged.length > 0 && (
                         <p>
-                          <span className="font-medium text-mineral-700">Sugestão da IA alterada (não validados):</span>{" "}
+                          <span className="font-medium text-mineral-700">{lang === "en" ? "AI suggestion changed (not validated):" : "Sugestão da IA alterada (não validados):"}</span>{" "}
                           {d.suggestionChanged.join(", ")}
                         </p>
                       )}
-                      <p className="text-mineral-400">Validações existentes não foram alteradas.</p>
+                      <p className="text-mineral-400">{lang === "en" ? "Existing validations were not changed." : "Validações existentes não foram alteradas."}</p>
                     </div>
                   )}
                 </li>
@@ -342,7 +343,7 @@ export default async function RequisitosPage({
             <span className="flex items-center gap-2">
               <AlertTriangle size={15} />
               <span>
-                <strong>{reviewCount}</strong> para rever (documento novo)
+                <strong>{reviewCount}</strong> {lang === "en" ? "to review (new document)" : "para rever (documento novo)"}
               </span>
             </span>
             <span className="flex items-center gap-1 font-medium">
@@ -363,7 +364,7 @@ export default async function RequisitosPage({
             )}
             <div className="relative">
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mineral-400" />
-              <input type="text" name="q" defaultValue={q} placeholder="Buscar requisito" className="input rounded-full pl-9" />
+              <input type="text" name="q" defaultValue={q} placeholder={lang === "en" ? "Search requirement" : "Buscar requisito"} className="input rounded-full pl-9" />
             </div>
           </form>
           <FilterGroup
@@ -371,16 +372,16 @@ export default async function RequisitosPage({
             paramKey="st"
             params={sp}
             options={[
-              { value: "pendente", label: "Para validar", count: countWhere("st", (id) => !effective(id).validated) },
-              { value: "validado", label: "Validados", count: countWhere("st", (id) => effective(id).validated) },
+              { value: "pendente", label: lang === "en" ? "To validate" : "Para validar", count: countWhere("st", (id) => !effective(id).validated) },
+              { value: "validado", label: lang === "en" ? "Validated" : "Validados", count: countWhere("st", (id) => effective(id).validated) },
               ...(reviewCount > 0
-                ? [{ value: "rever", label: "Rever", dot: "bg-status-warn", count: countWhere("st", (id) => effective(id).review) }]
+                ? [{ value: "rever", label: lang === "en" ? "Review" : "Rever", dot: "bg-status-warn", count: countWhere("st", (id) => effective(id).review) }]
                 : []),
             ]}
           />
           <FilterPanel params={sp} keys={["p", "cls", "crit"]}>
             <FilterGroup
-              label="Princípio"
+              label={lang === "en" ? "Principle" : "Princípio"}
               paramKey="p"
               params={sp}
               options={themes.map((t) => ({
@@ -391,7 +392,7 @@ export default async function RequisitosPage({
               }))}
             />
             <FilterGroup
-              label="Classificação"
+              label={lang === "en" ? "Classification" : "Classificação"}
               paramKey="cls"
               params={sp}
               info={<ClassificationInfo />}
@@ -401,7 +402,7 @@ export default async function RequisitosPage({
               }))}
             />
             <FilterGroup
-              label="Criticidade"
+              label={lang === "en" ? "Criticality" : "Criticidade"}
               paramKey="crit"
               params={sp}
               info={<CriticalityInfo />}
@@ -423,7 +424,7 @@ export default async function RequisitosPage({
 
         {visibleThemes.length === 0 ? (
           <Card>
-            <EmptyState>Nenhum requisito com esses filtros.</EmptyState>
+            <EmptyState>{lang === "en" ? "No requirement matches these filters." : "Nenhum requisito com esses filtros."}</EmptyState>
           </Card>
         ) : (
           <div className="space-y-4">
