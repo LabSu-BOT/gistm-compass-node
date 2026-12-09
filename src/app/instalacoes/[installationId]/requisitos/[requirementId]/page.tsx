@@ -36,32 +36,33 @@ import { parseRequirement } from "@/lib/requirement-parts";
 import { CriticalityInfo, RobustnessInfo, ClassificationInfo } from "@/components/InfoTip";
 import { isAutoNotApplicable } from "@/lib/applicability";
 
-const FINAL_CLASSIFICATIONS = [
-  { value: "ATENDE_TOTALMENTE", label: "Atende totalmente" },
-  { value: "ATENDE_PARCIALMENTE", label: "Atende parcialmente" },
-  { value: "NAO_ATENDE", label: "Não atende" },
-  { value: "NAO_SE_APLICA", label: "Não se aplica" },
+type Lang2 = "pt" | "en";
+const FINAL_CLASSIFICATIONS = (lang: Lang2) => [
+  { value: "ATENDE_TOTALMENTE", label: lang === "en" ? "Fully meets" : "Atende totalmente" },
+  { value: "ATENDE_PARCIALMENTE", label: lang === "en" ? "Partially meets" : "Atende parcialmente" },
+  { value: "NAO_ATENDE", label: lang === "en" ? "Does not meet" : "Não atende" },
+  { value: "NAO_SE_APLICA", label: lang === "en" ? "Not applicable" : "Não se aplica" },
 ];
-const ROBUSTNESS_OPTIONS = [
-  { value: "ROBUSTA", label: "Robusta" },
-  { value: "PARCIAL", label: "Parcial" },
-  { value: "FRACA", label: "Fraca" },
-  { value: "AUSENTE", label: "Ausente" },
+const ROBUSTNESS_OPTIONS = (lang: Lang2) => [
+  { value: "ROBUSTA", label: lang === "en" ? "Robust" : "Robusta" },
+  { value: "PARCIAL", label: lang === "en" ? "Partial" : "Parcial" },
+  { value: "FRACA", label: lang === "en" ? "Weak" : "Fraca" },
+  { value: "AUSENTE", label: lang === "en" ? "Absent" : "Ausente" },
 ];
-const CRITICALITY_OPTIONS = [
-  { value: "ALTA", label: "Alta" },
-  { value: "MEDIA", label: "Média" },
-  { value: "BAIXA", label: "Baixa" },
-  { value: "NAO_SE_APLICA", label: "Não se aplica (sem gap)" },
+const CRITICALITY_OPTIONS = (lang: Lang2) => [
+  { value: "ALTA", label: lang === "en" ? "High" : "Alta" },
+  { value: "MEDIA", label: lang === "en" ? "Medium" : "Média" },
+  { value: "BAIXA", label: lang === "en" ? "Low" : "Baixa" },
+  { value: "NAO_SE_APLICA", label: lang === "en" ? "Not applicable (no gap)" : "Não se aplica (sem gap)" },
 ];
-const INFO_SUFFICIENCY_OPTIONS = [
-  { value: "SUFICIENTE", label: "Informação suficiente" },
-  { value: "INSUFICIENTE", label: "Informação insuficiente" },
+const INFO_SUFFICIENCY_OPTIONS = (lang: Lang2) => [
+  { value: "SUFICIENTE", label: lang === "en" ? "Sufficient information" : "Informação suficiente" },
+  { value: "INSUFICIENTE", label: lang === "en" ? "Insufficient information" : "Informação insuficiente" },
 ];
-const PRIORITY_OPTIONS = [
-  { value: "ALTA", label: "Alta" },
-  { value: "MEDIA", label: "Média" },
-  { value: "BAIXA", label: "Baixa" },
+const PRIORITY_OPTIONS = (lang: Lang2) => [
+  { value: "ALTA", label: lang === "en" ? "High" : "Alta" },
+  { value: "MEDIA", label: lang === "en" ? "Medium" : "Média" },
+  { value: "BAIXA", label: lang === "en" ? "Low" : "Baixa" },
 ];
 
 export default async function RequirementDetailPage({
@@ -184,7 +185,7 @@ export default async function RequirementDetailPage({
             <Link href={`/instalacoes/${installation.id}/requisitos`} className="font-medium text-brand-600 hover:underline">
               ← Análise
             </Link>
-            {" / "}Princípio {requirement.theme.number}
+            {" / "}{lang === "en" ? "Principle" : "Princípio"} {requirement.theme.number}
           </p>
           <CycleSwitcher cycles={allCycles} currentCycleId={cycle.id} />
         </div>
@@ -257,7 +258,7 @@ export default async function RequirementDetailPage({
           )}
           {!isLatestCycle && (
             <p className="mt-3 rounded-lg border border-state-warn-line bg-state-warn-soft px-3 py-2 text-xs text-mineral-900">
-              Ciclo encerrado ({cycle.name}) — somente leitura.
+              {lang === "en" ? `Closed cycle (${cycle.name}) — read only.` : `Ciclo encerrado (${cycle.name}) — somente leitura.`}
             </p>
           )}
         </div>
@@ -268,8 +269,8 @@ export default async function RequirementDetailPage({
           {/* Evidências e leitura de IA */}
           <Card>
             <CardHeader
-              title="Sugestão da IA"
-              subtitle={assessment.aiClassification ? "Sugestão para validar" : "Ainda sem sugestão"}
+              title={lang === "en" ? "AI suggestion" : "Sugestão da IA"}
+              subtitle={assessment.aiClassification ? (lang === "en" ? "Suggestion to validate" : "Sugestão para validar") : lang === "en" ? "No suggestion yet" : "Ainda sem sugestão"}
               action={
                 isLatestCycle && (
                   <form action={runAiSimulation.bind(null, installation.id, requirement.id)}>
@@ -278,7 +279,7 @@ export default async function RequirementDetailPage({
                       className="flex items-center gap-2 rounded-lg bg-mineral-900 px-3 py-2 text-xs font-medium text-white hover:bg-mineral-700"
                     >
                       <Sparkles size={14} />
-                      {assessment.aiClassification ? "Rodar de novo" : "Rodar análise"}
+                      {assessment.aiClassification ? (lang === "en" ? "Run again" : "Rodar de novo") : lang === "en" ? "Run analysis" : "Rodar análise"}
                     </button>
                   </form>
                 )
@@ -302,7 +303,7 @@ export default async function RequirementDetailPage({
                   )}
                 </div>
               ) : (
-                <EmptyState>Sem sugestão ainda.</EmptyState>
+                <EmptyState>{lang === "en" ? "No suggestion yet." : "Sem sugestão ainda."}</EmptyState>
               )}
 
               <h4 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-mineral-500">
@@ -344,7 +345,7 @@ export default async function RequirementDetailPage({
               {isLatestCycle && (
               <details className="mt-4 border-t border-mineral-100 pt-3">
               <summary className="cursor-pointer text-xs font-medium text-brand-600 hover:underline">
-                + Vincular evidência manualmente
+                + {lang === "en" ? "Link evidence manually" : "Vincular evidência manualmente"}
               </summary>
               <form action={addManualEvidence} className="mt-3 space-y-2">
                 <input type="hidden" name="installationId" value={installation.id} />
@@ -352,7 +353,7 @@ export default async function RequirementDetailPage({
                 <div className="flex gap-2">
                   <select name="documentId" className="input" required defaultValue="">
                     <option value="" disabled>
-                      Selecione um documento
+                      {lang === "en" ? "Select a document" : "Selecione um documento"}
                     </option>
                     {documents.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -366,13 +367,13 @@ export default async function RequirementDetailPage({
                   required
                   rows={2}
                   className="input"
-                  placeholder="Trecho ou referência da evidência dentro do documento"
+                  placeholder={lang === "en" ? "Excerpt or reference of the evidence inside the document" : "Trecho ou referência da evidência dentro do documento"}
                 />
                 <button
                   type="submit"
                   className="rounded-lg border border-mineral-300 px-3 py-1.5 text-xs font-medium text-mineral-700 hover:bg-mineral-50"
                 >
-                  Adicionar evidência
+                  {lang === "en" ? "Add evidence" : "Adicionar evidência"}
                 </button>
               </form>
               </details>
@@ -469,7 +470,7 @@ export default async function RequirementDetailPage({
                     <option value="" disabled>
                       Selecione
                     </option>
-                    {FINAL_CLASSIFICATIONS.map((o) => (
+                    {FINAL_CLASSIFICATIONS(lang).map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
@@ -486,7 +487,7 @@ export default async function RequirementDetailPage({
                     <option value="" disabled>
                       Selecione
                     </option>
-                    {ROBUSTNESS_OPTIONS.map((o) => (
+                    {ROBUSTNESS_OPTIONS(lang).map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
@@ -503,7 +504,7 @@ export default async function RequirementDetailPage({
                     <option value="" disabled>
                       Selecione
                     </option>
-                    {CRITICALITY_OPTIONS.map((o) => (
+                    {CRITICALITY_OPTIONS(lang).map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
@@ -522,7 +523,7 @@ export default async function RequirementDetailPage({
                     <option value="" disabled>
                       Selecione
                     </option>
-                    {INFO_SUFFICIENCY_OPTIONS.map((o) => (
+                    {INFO_SUFFICIENCY_OPTIONS(lang).map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
@@ -678,7 +679,7 @@ export default async function RequirementDetailPage({
                     <input type="date" name="dueDate" className="input" defaultValue={suggestedDueDate} />
                   </div>
                   <select name="priority" className="input" defaultValue={suggestedPriority}>
-                    {PRIORITY_OPTIONS.map((o) => (
+                    {PRIORITY_OPTIONS(lang).map((o) => (
                       <option key={o.value} value={o.value}>
                         Prioridade {o.label.toLowerCase()}
                       </option>
