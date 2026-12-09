@@ -130,7 +130,7 @@ export default async function DocumentosPage({
         {newDocs.length > 0 && alreadyAnalyzed && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
             <p className="text-sm text-brand-800">
-              <strong>{newDocs.length}</strong> {newDocs.length === 1 ? "novo" : "novos"} para a IA analisar
+              <strong>{newDocs.length}</strong> {lang === "en" ? (newDocs.length === 1 ? "new" : "new") : newDocs.length === 1 ? "novo" : "novos"} {lang === "en" ? "for the AI to analyze" : "para a IA analisar"}
               <span className="text-brand-700/80"> · validações mantidas</span>
             </p>
             <form action={runAiForNewDocuments.bind(null, installation.id)}>
