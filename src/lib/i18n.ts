@@ -1,26 +1,25 @@
 import type { Lang } from "@/lib/lang";
+import pt from "@/locales/pt.json";
+import en from "@/locales/en.json";
 
 /**
- * Textos fixos da interface em PT e EN. Chaves em português-neutro (snake do domínio).
- * Quando faltar uma chave em EN, cai no PT para nunca mostrar a chave crua.
+ * Textos fixos da interface. Fonte: src/locales/{pt,en}.json.
+ * `t("nav.summary")` busca no idioma escolhido; se faltar, cai no português
+ * para nunca mostrar a chave crua. `scripts/check-i18n.mjs` confere que as
+ * duas listas têm as mesmas chaves.
  */
-const DICT = {
-  nav_summary: { pt: "Sumário", en: "Summary" },
-  nav_analysis: { pt: "Análise", en: "Analysis" },
-  nav_action_plans: { pt: "Planos de ação", en: "Action plans" },
-  nav_documents: { pt: "Documentação", en: "Documents" },
-  nav_report: { pt: "Relatório", en: "Report" },
-  nav_disclosure: { pt: "Divulgação", en: "Disclosure" },
-  nav_standards: { pt: "Normas e prazos", en: "Standards & deadlines" },
-  nav_structure: { pt: "Dados da estrutura", en: "Structure data" },
-  nav_all_structures: { pt: "Todas as estruturas", en: "All structures" },
-  nav_logout: { pt: "Sair", en: "Sign out" },
-  nav_lang_label: { pt: "Idioma do conteúdo GISTM", en: "GISTM content language" },
-} as const;
+type Dict = { [k: string]: string | Dict };
+const DICTS: Record<Lang, Dict> = { pt, en } as Record<Lang, Dict>;
 
-export type I18nKey = keyof typeof DICT;
+function lookup(dict: Dict, path: string): string | undefined {
+  let node: string | Dict | undefined = dict;
+  for (const part of path.split(".")) {
+    if (!node || typeof node === "string") return undefined;
+    node = node[part];
+  }
+  return typeof node === "string" ? node : undefined;
+}
 
-export function tr(lang: Lang, key: I18nKey): string {
-  const entry = DICT[key];
-  return lang === "en" ? entry.en : entry.pt;
+export function t(lang: Lang, key: string): string {
+  return lookup(DICTS[lang], key) ?? lookup(DICTS.pt, key) ?? key;
 }
