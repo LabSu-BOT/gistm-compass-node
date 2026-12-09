@@ -218,7 +218,7 @@ export default async function RequisitosPage({
                   {lang === "en" ? "Redo full" : "Refazer completa"}
                 </summary>
                 <div className="absolute right-0 z-30 mt-2 w-80 rounded-xl border border-mineral-200 bg-white p-4 text-left shadow-[var(--shadow-float)]">
-                  <p className="text-sm font-semibold text-mineral-900">Refazer a análise completa?</p>
+                  <p className="text-sm font-semibold text-mineral-900">{lang === "en" ? "Redo the full analysis?" : "Refazer a análise completa?"}</p>
                   <p className="mt-1 text-xs leading-relaxed text-mineral-600">
                     {lang === "en" ? "Redoes the AI suggestions. Validations are kept." : "Refaz as sugestões da IA. Validações são mantidas."}
                   </p>
