@@ -3,24 +3,30 @@ import type { FinalClassification } from "@prisma/client";
 // Régua de avaliação usada pela IA, pela heurística e pelo ícone "i".
 // Calibrada contra uma Gap Analysis real feita por especialistas (218 itens).
 
+// As definições abrem com o texto usado no relatório de Gap Analysis
+// ("Meets", "Partially meets", "Does not meet", "Not applicable"); o
+// restante orienta casos de fronteira.
 export const CLASSIFICATION_RULES: Record<FinalClassification, string> = {
   ATENDE_TOTALMENTE:
-    "Há evidência de que o critério está implantado: documento da estrutura, ou política/código do " +
-    "grupo que se aplica expressamente à operação; nomeação formal registrada em qualquer documento " +
-    "oficial (carta, contrato, relatório); estudo ou revisão feito por profissional qualificado e " +
-    "emitido (inclusive revisões \"para aprovação\" ou \"para informação\"); e registro de que é aplicado.",
+    "Documentação suficiente e completa demonstra alinhamento total com todos os aspectos do critério. " +
+    "Exemplos: documento da estrutura, ou política/código do grupo que se aplica expressamente à " +
+    "operação; nomeação formal registrada em documento oficial (carta, contrato, relatório); estudo ou " +
+    "revisão emitido por profissional qualificado; e registro de que é aplicado.",
   ATENDE_PARCIALMENTE:
-    "Existe algo, mas não fecha o critério: cobre só parte dele; está desatualizado; não é específico " +
-    "da estrutura quando o critério pede isso; os critérios técnicos não são cumpridos (ex.: fator de " +
-    "segurança abaixo do mínimo); há recomendações abertas de um revisor; o documento de base não foi " +
-    "fornecido e só aparece citado em relatórios do grupo; ou está planejado/em andamento.",
+    "A documentação disponível traz evidência incompleta ou parcial de alinhamento: cobre só parte do " +
+    "critério; está desatualizada; não é específica da estrutura quando o critério pede isso; os " +
+    "critérios técnicos não são cumpridos (ex.: fator de segurança abaixo do mínimo); há recomendações " +
+    "abertas de um revisor; o documento de base não foi fornecido e só aparece citado em relatórios do " +
+    "grupo; está em minuta, sem prazos ou com campos em branco; ou está planejado/em andamento.",
   NAO_ATENDE:
-    "O elemento específico que o critério exige não existe, mesmo que haja documentos sobre o tema. " +
-    "Ex.: ITRB ou revisor sênior independente não nomeado; aprovação ou decisão do Executivo " +
-    "Responsável sem registro; avaliação nunca feita (ex.: mudanças climáticas); registro inexistente.",
+    "A documentação ou a evidência objetiva não demonstra que o critério foi atendido em nenhum aspecto " +
+    "material: o elemento específico exigido não existe, mesmo que haja documentos sobre o tema. Ex.: " +
+    "ITRB ou revisor sênior independente não nomeado; aprovação ou decisão do Executivo Responsável sem " +
+    "registro; avaliação nunca feita; registro inexistente.",
   NAO_SE_APLICA:
-    "O critério depende de uma condição que não ocorre na estrutura (ex.: \"se for adotada a opção " +
-    "B.2\", recuperação pós-falha sem falha, povos indígenas não identificados).",
+    "O critério não é relevante para a estrutura ou para a fase atual do seu ciclo de vida, ou depende " +
+    "de uma condição que não ocorre (ex.: \"se for adotada a opção B.2\", recuperação pós-falha sem " +
+    "falha, povos indígenas não identificados).",
 };
 
 export const APPLICABILITY_RULES = [
@@ -103,7 +109,7 @@ export function aggregateItems(items: FinalClassification[]): FinalClassificatio
 export function rubricPrompt(): string {
   const list = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
   return (
-    `CRITÉRIOS DE ATENDIMENTO (aplique a cada item a, b, c…):\n` +
+    `NÍVEIS DE CONFORMIDADE (aplique a cada critério a, b, c…):\n` +
     `- ATENDE_TOTALMENTE: ${CLASSIFICATION_RULES.ATENDE_TOTALMENTE}\n` +
     `- ATENDE_PARCIALMENTE: ${CLASSIFICATION_RULES.ATENDE_PARCIALMENTE}\n` +
     `- NAO_ATENDE: ${CLASSIFICATION_RULES.NAO_ATENDE}\n` +

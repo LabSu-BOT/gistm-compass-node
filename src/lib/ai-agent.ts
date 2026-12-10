@@ -26,7 +26,9 @@ import { tokenize, overlapScore } from "@/lib/ai-simulator";
 
 // Configurável para trocar de modelo sem nova versão do código.
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5";
-const MAX_TURNS = 16; // teto de segurança do laço agêntico
+// Teto de segurança do laço agêntico. 16 não bastava para bases grandes
+// (centenas de documentos): a IA parava antes de ler o que precisava.
+const MAX_TURNS = Number(process.env.AI_AGENT_MAX_TURNS) || 30;
 const READ_PAGE_CHARS = 20000; // tamanho de cada página ao ler um documento
 const SEARCH_SNIPPET_CHARS = 500;
 const MAX_SEARCH_HITS = 12;
@@ -189,6 +191,16 @@ function runLer(docs: DocRow[], documentId: string, pagina: number): string {
   return `${cabecalho}\n\n${fatia}${rodape}`;
 }
 
+/** Acrescenta um aviso à última mensagem do usuário (resultados de
+ * ferramentas), sem criar duas mensagens seguidas do mesmo papel. */
+function withUserNote(messages: Anthropic.MessageParam[], note: string): Anthropic.MessageParam[] {
+  const last = messages[messages.length - 1];
+  if (last?.role === "user" && Array.isArray(last.content)) {
+    return [...messages.slice(0, -1), { role: "user", content: [...last.content, { type: "text", text: note }] }];
+  }
+  return [...messages, { role: "user", content: note }];
+}
+
 // ---------------------------------------------------------------------------
 // Laço agêntico
 // ---------------------------------------------------------------------------
@@ -294,6 +306,33 @@ export async function runDocumentAgent(
       toolResults.push({ type: "tool_result", tool_use_id: block.id, content: resultText });
     }
     messages.push({ role: "user", content: toolResults });
+  }
+
+  // Atingiu o teto. Na avaliação, obriga a IA a registrar o veredito com o
+  // que já leu (antes, a avaliação inteira se perdia e caía na leitura por
+  // palavras-chave).
+  if (opts?.finalTool) {
+    const forced = await client.messages.create({
+      model: MODEL,
+      max_tokens: opts?.maxTokens ?? 2048,
+      system,
+      tools,
+      tool_choice: { type: "tool", name: opts.finalTool.name },
+      messages: withUserNote(
+        messages,
+        "Você atingiu o limite de consultas. Registre agora a avaliação com base no que já leu; " +
+          "nos critérios que ficaram sem verificar, diga isso na lacuna."
+      ),
+    });
+    const finalCall = forced.content.find(
+      (b): b is Anthropic.ToolUseBlock => b.type === "tool_use" && b.name === opts.finalTool!.name
+    );
+    return {
+      answer: "",
+      sources: [...consultados.values()],
+      turns,
+      finalToolInput: finalCall ? ((finalCall.input ?? {}) as Record<string, unknown>) : undefined,
+    };
   }
 
   // Atingiu o teto — pede uma resposta final sem mais ferramentas

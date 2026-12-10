@@ -33,6 +33,8 @@ import { resolveLang } from "@/lib/lang";
 import { shortTitle } from "@/lib/short-titles";
 import { ClassificationIcon, CriticalityBars as CritBars } from "@/components/StatusIcons";
 import { parseRequirement } from "@/lib/requirement-parts";
+import { CriteriaTable } from "@/components/CriteriaTable";
+import { loadCriteriaRows } from "@/lib/criteria-assessment";
 import { CriticalityInfo, RobustnessInfo, ClassificationInfo } from "@/components/InfoTip";
 import { isAutoNotApplicable } from "@/lib/applicability";
 
@@ -131,6 +133,8 @@ export default async function RequirementDetailPage({
     where: { installationId: installation.id },
     orderBy: { title: "asc" },
   });
+
+  const criteriaRows = await loadCriteriaRows(requirement.id, assessment.id);
 
   const canCreateAction =
     isLatestCycle &&
@@ -266,6 +270,16 @@ export default async function RequirementDetailPage({
 
       <div className="content-shell grid grid-cols-1 gap-6 py-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {/* Critérios a, b, c… no formato da Gap Analysis */}
+          <CriteriaTable
+            rows={criteriaRows}
+            lang={lang}
+            installationId={installation.id}
+            requirementId={requirement.id}
+            assessmentId={assessment.id}
+            editable={isLatestCycle}
+          />
+
           {/* Evidências e leitura de IA */}
           <Card>
             <CardHeader

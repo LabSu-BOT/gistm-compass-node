@@ -134,6 +134,7 @@ export async function deleteInstallation(installationId: string) {
     await tx.actionComment.deleteMany({ where: { actionId: { in: actionIds } } });
     await tx.actionLog.deleteMany({ where: { actionId: { in: actionIds } } });
     await tx.comment.deleteMany({ where: { assessmentId: { in: assessmentIds } } });
+    await tx.criterionAssessment.deleteMany({ where: { assessmentId: { in: assessmentIds } } });
     await tx.assessmentRevision.deleteMany({ where: { assessmentId: { in: assessmentIds } } });
     await tx.auditLog.deleteMany({ where: { assessmentId: { in: assessmentIds } } });
     await tx.action.deleteMany({ where: { assessmentId: { in: assessmentIds } } });
