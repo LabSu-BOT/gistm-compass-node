@@ -299,7 +299,7 @@ export default async function RequirementDetailPage({
                   {isAutoNotApplicable(assessment.aiJustification) ? (
                     <p className="text-sm text-mineral-700">{assessment.aiJustification}</p>
                   ) : (
-                    <OneLine text={assessment.aiJustification ?? ""} />
+                    <OneLine text={assessment.aiJustification ?? ""} lang={lang} />
                   )}
                 </div>
               ) : (
@@ -861,7 +861,7 @@ function actionLabel(action: string, lang: Lang2): string {
 }
 
 /** Justificativa em uma linha: a conclusão visível, o resto em "ver mais". */
-function OneLine({ text }: { text: string }) {
+function OneLine({ text, lang }: { text: string; lang: Lang2 }) {
   const m = text.match(/^(.+?[.!?])(\s|$)/);
   const first = m ? m[1] : text;
   const rest = text.slice(first.length).trim();
