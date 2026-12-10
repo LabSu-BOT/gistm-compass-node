@@ -147,6 +147,14 @@ model Installation {
   gistmConsequence     String?           // BAIXA | SIGNIFICATIVA | ALTA | MUITO_ALTA | EXTREMA
   zasCommunity         Boolean?          // há comunidade na Zona de Autossalvamento?
 
+  // Perfil GISTM: define quais critérios se aplicam (criterion-applicability.ts).
+  // null = não informado; aí a IA decide pela documentação.
+  plannedExpansion     Boolean?          // alteamento/ampliação prevista ou em execução
+  indigenousPeople     Boolean?          // povos indígenas ou tribais potencialmente afetados
+  credibleFlowFailure  Boolean?          // há cenário plausível de ruptura com fluxo
+  catastrophicFailure  Boolean?          // já houve ruptura catastrófica
+  eorInHouse           Boolean?          // EoR é do quadro do Operador (exige DOR)
+
   documents        DocumentFile[]
   assessments      Assessment[]
   cycles           Cycle[]

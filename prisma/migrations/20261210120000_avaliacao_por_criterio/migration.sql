@@ -5,6 +5,13 @@
 ALTER TABLE "Cycle" ADD COLUMN "informationCutoff" TIMESTAMP(3);
 ALTER TABLE "Cycle" ADD COLUMN "assessmentLanguage" TEXT NOT NULL DEFAULT 'en';
 
+-- Perfil GISTM da estrutura (aplicabilidade dos critérios).
+ALTER TABLE "Installation" ADD COLUMN "plannedExpansion" BOOLEAN;
+ALTER TABLE "Installation" ADD COLUMN "indigenousPeople" BOOLEAN;
+ALTER TABLE "Installation" ADD COLUMN "credibleFlowFailure" BOOLEAN;
+ALTER TABLE "Installation" ADD COLUMN "catastrophicFailure" BOOLEAN;
+ALTER TABLE "Installation" ADD COLUMN "eorInHouse" BOOLEAN;
+
 CREATE TABLE "RequirementCriterion" (
     "id" TEXT NOT NULL,
     "requirementId" TEXT NOT NULL,

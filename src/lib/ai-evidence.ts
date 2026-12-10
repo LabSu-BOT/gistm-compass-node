@@ -8,6 +8,8 @@ import type {
 } from "@prisma/client";
 import { runDocumentAgent, AiAgentNotConfiguredError } from "@/lib/ai-agent";
 import { aggregateItems, rubricPrompt } from "@/lib/assessment-rubric";
+import { requirementGuidance } from "@/lib/requirement-guidance";
+import type { CriterionExample } from "@/lib/criterion-examples";
 
 /**
  * Avaliação de conformidade com IA real (Claude), agora sobre o núcleo agêntico
@@ -71,6 +73,10 @@ export interface AssessmentOptions {
   language?: "en" | "pt";
   /** Data de corte: só vale informação até esta data. */
   informationCutoff?: Date | null;
+  /** Perfil da estrutura (fase, classe de consequência…), em texto. */
+  profile?: string | null;
+  /** Critérios validados pela equipe em outras estruturas: referência de régua. */
+  examples?: CriterionExample[];
 }
 
 export async function generateRealAiAssessment(
@@ -82,7 +88,7 @@ export async function generateRealAiAssessment(
   const language = opts.language ?? "en";
   try {
     const system = buildSystemPrompt(language, opts.informationCutoff ?? null);
-    const userPrompt = buildUserPrompt(requirement, criteria, language, opts.priorAnalysis);
+    const userPrompt = buildUserPrompt(requirement, criteria, language, opts);
 
     // Veredito entregue como chamada de ferramenta estrita — a API valida o
     // formato, então não há JSON.parse frágil de texto livre.
@@ -292,6 +298,9 @@ function buildSystemPrompt(language: "en" | "pt", cutoff: Date | null): string {
     `3. ler_documento para ler o conteúdo integral dos documentos relevantes. O texto de PDFs traz ` +
     `marcas "[p. N]" com o número da página: use-as para citar a página.\n` +
     `4. Cruze informações entre documentos antes de concluir (datas, revisões, valores).\n\n` +
+    `PERFIL E APLICABILIDADE: o pedido traz o perfil da estrutura. Critérios que o perfil já resolve como ` +
+    `"Não se aplica" não foram enviados. Para os enviados, use o perfil e a documentação; um dado "não ` +
+    `informado" no perfil deve ser verificado nos documentos.\n\n` +
     `NÃO CONCLUA AUSÊNCIA PRECIPITADAMENTE: antes de dizer que algo não foi localizado, verifique ` +
     `documentos relacionados e termos equivalentes. Só então conclua que não encontrou.\n\n` +
     `${rubricPrompt()}\n\n` +
@@ -324,20 +333,36 @@ function buildUserPrompt(
   requirement: Pick<Requirement, "code" | "title" | "description" | "descriptionEn" | "expectedEvidence">,
   criteria: CriterionInput[],
   language: "en" | "pt",
-  priorAnalysis: string | null | undefined
+  opts: AssessmentOptions
 ): string {
   const text = language === "en" ? requirement.descriptionEn ?? requirement.description : requirement.description;
+  const guidance = requirementGuidance(requirement.code);
+  const labelById = new Map(criteria.map((c) => [c.id, c.label]));
+  const examples = (opts.examples ?? []).filter((e) => labelById.has(e.criterionId));
   return (
     `Avalie o requisito ${requirement.code} do GISTM:\n${text}\n\n` +
+    (opts.profile ? `PERFIL DA ESTRUTURA (informado no cadastro):\n${opts.profile}\n\n` : "") +
     `Critérios a classificar (um resultado para cada):\n` +
     criteria.map((c) => `${c.label}) ${c.text}`).join("\n") +
+    (guidance ? `\n\nGUIA DE JULGAMENTO DESTE REQUISITO:\n${guidance}` : "") +
+    (examples.length > 0
+      ? `\n\nDECISÕES JÁ VALIDADAS PELA EQUIPE EM OUTRAS ESTRUTURAS (use só como referência de régua e de ` +
+        `redação; os fatos delas NÃO valem para esta estrutura):\n` +
+        examples
+          .map(
+            (e) =>
+              `- critério ${labelById.get(e.criterionId)}: ${e.classification}\n  Evidence: ${e.evidence}\n  ` +
+              `Gap: ${e.gap}\n  Action: ${e.action}`
+          )
+          .join("\n")
+      : "") +
     (requirement.expectedEvidence
       ? `\n\nEvidência tipicamente esperada para este requisito: ${requirement.expectedEvidence}`
       : "") +
-    (priorAnalysis
+    (opts.priorAnalysis
       ? `\n\nANÁLISE PRÉVIA DA CONSULTORIA (referência qualificada — apoie-se nela se os documentos ` +
         `confirmarem; se divergir do que os documentos mostram, prevaleça o que você encontra e ` +
-        `explique a divergência; não copie):\n${priorAnalysis}`
+        `explique a divergência; não copie):\n${opts.priorAnalysis}`
       : "") +
     `\n\nConsulte a base documental com as ferramentas e depois chame registrar_avaliacao.`
   );

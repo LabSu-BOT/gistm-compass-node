@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { InstallationPhase } from "@prisma/client";
 import { POST_FAILURE_ONLY } from "@/lib/assessment-rubric";
+import { criterionNotApplicable, profileReason, isProfileReason } from "@/lib/criterion-applicability";
 
 /**
  * "Não se aplica" automático (item 12).
@@ -112,6 +113,12 @@ const POST_FAILURE_NOTE =
  * validadas não mudam.
  */
 async function applyPostFailureNotApplicable(installationId: string, cycleId: string) {
+  const installation = await prisma.installation.findUnique({
+    where: { id: installationId },
+    select: { catastrophicFailure: true },
+  });
+  // Se já houve ruptura catastrófica, a recuperação pós-falha se aplica.
+  if (installation?.catastrophicFailure === true) return 0;
   const requirements = await prisma.requirement.findMany({
     where: { code: { in: POST_FAILURE_ONLY } },
     select: { id: true },
@@ -144,4 +151,61 @@ async function applyPostFailureNotApplicable(installationId: string, cycleId: st
 
 export function isAutoNotApplicable(aiJustification: string | null | undefined) {
   return aiJustification === AUTO_NOTE || aiJustification === POST_FAILURE_NOTE;
+}
+
+/**
+ * "Não se aplica" por critério a partir do perfil da estrutura
+ * (criterion-applicability.ts), no ciclo ativo. Entra como sugestão (ai*);
+ * critérios validados por uma pessoa não mudam. Se o perfil muda e a regra
+ * deixa de valer, a marcação automática é retirada.
+ */
+export async function applyCriterionNotApplicable(installationId: string) {
+  const [installation, cycle] = await Promise.all([
+    prisma.installation.findUniqueOrThrow({ where: { id: installationId } }),
+    prisma.cycle.findFirst({ where: { installationId }, orderBy: { startedAt: "desc" } }),
+  ]);
+  if (!cycle) return 0;
+  const language = cycle.assessmentLanguage === "pt" ? "pt" : "en";
+  const criteria = await prisma.requirementCriterion.findMany({
+    include: { requirement: { select: { id: true, code: true } } },
+  });
+  const assessments = await prisma.assessment.findMany({
+    where: { installationId, cycleId: cycle.id },
+    include: { criteria: true },
+  });
+  const byRequirement = new Map(assessments.map((a) => [a.requirementId, a]));
+
+  let changed = 0;
+  for (const c of criteria) {
+    const na = criterionNotApplicable(installation, c.requirement.code, c.label);
+    let assessment = byRequirement.get(c.requirementId);
+    const current = assessment?.criteria.find((x) => x.criterionId === c.id);
+    if (current?.status === "VALIDADO") continue;
+
+    if (na) {
+      const evidence = profileReason(na, language);
+      if (current?.aiClassification === "NAO_SE_APLICA" && current.aiEvidence === evidence) continue;
+      if (!assessment) {
+        const created = await prisma.assessment.create({
+          data: { requirementId: c.requirementId, installationId, cycleId: cycle.id },
+        });
+        assessment = { ...created, criteria: [] };
+        byRequirement.set(c.requirementId, assessment);
+      }
+      const data = { aiClassification: "NAO_SE_APLICA" as const, aiEvidence: evidence, aiGap: "-", aiAction: "-" };
+      await prisma.criterionAssessment.upsert({
+        where: { assessmentId_criterionId: { assessmentId: assessment.id, criterionId: c.id } },
+        create: { assessmentId: assessment.id, criterionId: c.id, ...data },
+        update: data,
+      });
+      changed++;
+    } else if (current && isProfileReason(current.aiEvidence)) {
+      await prisma.criterionAssessment.update({
+        where: { id: current.id },
+        data: { aiClassification: null, aiEvidence: null, aiGap: null, aiAction: null },
+      });
+      changed++;
+    }
+  }
+  return changed;
 }

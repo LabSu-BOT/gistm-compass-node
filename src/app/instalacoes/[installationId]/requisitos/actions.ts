@@ -5,7 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { getInstallationContext, assertInstallationOwnership } from "@/lib/context";
 import { getOrCreateAssessment } from "@/lib/assessments";
 import { simulateAiReading } from "@/lib/ai-simulator";
-import { generateRealAiAssessment, type CriterionResult } from "@/lib/ai-evidence";
+import { generateRealAiAssessment, type CriterionResult, type RealAiAssessment } from "@/lib/ai-evidence";
+import { aggregateItems } from "@/lib/assessment-rubric";
+import { criterionNotApplicable, profilePrompt, profileReason } from "@/lib/criterion-applicability";
+import { validatedExamples } from "@/lib/criterion-examples";
 import { flash } from "@/lib/flash";
 import { isAutoNotApplicable } from "@/lib/applicability";
 import { analyzeNewDocuments } from "@/lib/incremental-analysis";
@@ -70,16 +73,48 @@ async function applyAiSuggestion(
       orderBy: { updatedAt: "desc" },
       select: { content: true },
     });
-    const criteria = await prisma.requirementCriterion.findMany({
-      where: { requirementId: requirement.id },
-      orderBy: { label: "asc" },
-      select: { id: true, label: true, text: true },
+    const [criteria, profile] = await Promise.all([
+      prisma.requirementCriterion.findMany({
+        where: { requirementId: requirement.id },
+        orderBy: { label: "asc" },
+        select: { id: true, label: true, text: true },
+      }),
+      prisma.installation.findUniqueOrThrow({ where: { id: installationId } }),
+    ]);
+    const language = cycle.assessmentLanguage === "pt" ? "pt" : "en";
+    // Critérios que o perfil da estrutura já resolve como "Não se aplica" não
+    // vão para a IA; os demais ela avalia com a documentação.
+    const fixedNa: CriterionResult[] = [];
+    const toAssess = criteria.filter((c) => {
+      const na = criterionNotApplicable(profile, requirement.code, c.label);
+      if (!na) return true;
+      fixedNa.push({
+        criterionId: c.id,
+        label: c.label,
+        classification: "NAO_SE_APLICA",
+        evidence: profileReason(na, language),
+        gap: "-",
+        action: "-",
+      });
+      return false;
     });
-    const real = await generateRealAiAssessment(requirement, criteria, installationId, {
-      priorAnalysis: prior?.content ?? null,
-      language: cycle.assessmentLanguage === "pt" ? "pt" : "en",
-      informationCutoff: cycle.informationCutoff,
-    });
+    const real =
+      toAssess.length === 0 && criteria.length > 0
+        ? allNotApplicable(fixedNa, language)
+        : await generateRealAiAssessment(requirement, toAssess, installationId, {
+            priorAnalysis: prior?.content ?? null,
+            language,
+            informationCutoff: cycle.informationCutoff,
+            profile: profilePrompt(profile),
+            examples: await validatedExamples(profile.organizationId, installationId, toAssess.map((c) => c.id)),
+          });
+    if (real && fixedNa.length > 0 && real.criteria.length > 0 && toAssess.length > 0) {
+      real.criteria = [...real.criteria, ...fixedNa].sort((a, b) => a.label.localeCompare(b.label));
+      real.classification = aggregateItems(real.criteria.map((c) => c.classification)) ?? real.classification;
+      if (real.classification === "ATENDE_TOTALMENTE" || real.classification === "NAO_SE_APLICA") {
+        real.criticality = "NAO_SE_APLICA";
+      }
+    }
     if (real) {
       classification = real.classification;
       robustness = real.robustness;
@@ -133,6 +168,24 @@ async function applyAiSuggestion(
     },
   });
   return { usedRealAi };
+}
+
+/** Requisito em que todos os critérios são "Não se aplica" pelo perfil: não
+ * precisa de IA. */
+function allNotApplicable(criteria: CriterionResult[], language: "en" | "pt"): RealAiAssessment {
+  return {
+    classification: "NAO_SE_APLICA",
+    robustness: "ROBUSTA",
+    criticality: "NAO_SE_APLICA",
+    infoSufficiency: "SUFICIENTE",
+    confidence: 1,
+    justification:
+      language === "en"
+        ? "All criteria are not applicable given the facility profile. " + criteria[0].evidence
+        : "Nenhum critério se aplica pelo perfil da estrutura. " + criteria[0].evidence,
+    evidences: [],
+    criteria,
+  };
 }
 
 /**
