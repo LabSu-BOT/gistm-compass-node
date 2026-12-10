@@ -34,6 +34,7 @@ import { shortTitle } from "@/lib/short-titles";
 import { ClassificationIcon, CriticalityBars as CritBars } from "@/components/StatusIcons";
 import { parseRequirement } from "@/lib/requirement-parts";
 import { CriteriaTable } from "@/components/CriteriaTable";
+import { SubmitButton } from "@/components/SubmitButton";
 import { loadCriteriaRows } from "@/lib/criteria-assessment";
 import { CriticalityInfo, RobustnessInfo, ClassificationInfo } from "@/components/InfoTip";
 import { isAutoNotApplicable } from "@/lib/applicability";
@@ -290,13 +291,15 @@ export default async function RequirementDetailPage({
               action={
                 isLatestCycle && (
                   <form action={runAiSimulation.bind(null, installation.id, requirement.id)}>
-                    <button
-                      type="submit"
+                    {/* Mostra que está processando: a leitura dos documentos leva minutos
+                        e o botão parecia não responder (cliques repetidos). */}
+                    <SubmitButton
+                      pendingLabel={lang === "en" ? "Reading the documents…" : "Lendo os documentos…"}
                       className="flex items-center gap-2 rounded-lg bg-mineral-900 px-3 py-2 text-xs font-medium text-white hover:bg-mineral-700"
                     >
                       <Sparkles size={14} />
                       {assessment.aiClassification ? (lang === "en" ? "Run again" : "Rodar de novo") : lang === "en" ? "Run analysis" : "Rodar análise"}
-                    </button>
+                    </SubmitButton>
                   </form>
                 )
               }
