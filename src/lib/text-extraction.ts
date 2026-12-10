@@ -10,10 +10,11 @@ const TEXT_EXTENSIONS = new Set([".txt", ".md"]);
 // cedo"), então esse aumento não pesa no tempo de extração — só no
 // tamanho do texto guardado.
 //
-// Subiu para 1 milhão: relatórios de projeto e estudos de viabilidade com
-// anexos passam de 200k e eram cortados no meio. A IA lê o texto em páginas
-// de 20k, então o tamanho guardado não aumenta o que vai em cada chamada.
-const MAX_CHARS = 1_000_000;
+// Subiu para 500 mil (~250 páginas): relatórios de projeto e estudos de
+// viabilidade com anexos passavam de 200k e eram cortados no meio. A IA lê o
+// texto em páginas de 20k, e as telas não carregam o texto (omit), então o
+// tamanho guardado não pesa nas listagens.
+const MAX_CHARS = 500_000;
 
 /**
  * Extrai texto plano de um arquivo para alimentar a busca e o simulador de

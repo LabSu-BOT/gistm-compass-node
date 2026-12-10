@@ -56,8 +56,10 @@ export async function computeInstallationReport(
       }),
       prisma.documentFile.count({ where: { installationId: installation.id } }),
       // Uma consulta só para documentos (antes eram duas iguais, item 3).
+      // Sem o texto extraído: o relatório não usa e ele pesa muito.
       prisma.documentFile.findMany({
         where: { installationId: installation.id },
+        omit: { extractedText: true },
         include: { nextVersions: { select: { uploadedAt: true } } },
       }),
     ]);

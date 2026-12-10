@@ -132,6 +132,7 @@ export default async function RequirementDetailPage({
   const documents = await prisma.documentFile.findMany({
     where: { installationId: installation.id },
     orderBy: { title: "asc" },
+    omit: { extractedText: true },
   });
 
   const criteriaRows = await loadCriteriaRows(requirement.id, assessment.id);
