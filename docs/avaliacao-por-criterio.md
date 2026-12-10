@@ -2,7 +2,7 @@
 
 A plataforma avalia o GISTM como uma Gap Analysis feita por especialistas:
 cada um dos 77 requisitos é dividido nos seus critérios auditáveis (a, b, c…,
-218 no total, conforme os protocolos de conformidade do ICMM). Para cada
+219 no total, conforme os protocolos de conformidade do ICMM). Para cada
 critério há um nível de conformidade, a evidência com a fonte, a lacuna e a
 ação requerida. O requisito é a consolidação dos critérios.
 
@@ -14,7 +14,7 @@ calibrar a régua.
 
 | Camada | Arquivo | O que faz |
 |---|---|---|
-| Catálogo | `prisma/gistm-criteria.ts` | 218 critérios (texto do protocolo, em inglês; `textPt` opcional). |
+| Catálogo | `prisma/gistm-criteria.ts` | 219 critérios (texto do protocolo, em inglês; `textPt` opcional). |
 | Perfil da estrutura | `Installation` (etapa 5 do cadastro) | Fase, classe de consequência, alteamento previsto, povos indígenas, ruptura com fluxo, ruptura ocorrida, EoR interno. |
 | Aplicabilidade | `src/lib/criterion-applicability.ts` | Marca "Não se aplica" por critério a partir do perfil e do texto do GISTM. Dado não informado não decide: a IA verifica nos documentos. |
 | Régua | `src/lib/assessment-rubric.ts` | Definições dos quatro níveis e padrões de decisão (minuta x aprovado, critério técnico não cumprido, ausência de ITRB, documento citado mas não fornecido etc.). |

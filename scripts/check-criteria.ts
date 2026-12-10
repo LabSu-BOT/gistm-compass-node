@@ -1,7 +1,7 @@
 // Checagem do catálogo de critérios e das regras de aplicabilidade.
 // Uso: npx tsx scripts/check-criteria.ts
 //
-// - 218 critérios, todos ligados a um dos 77 requisitos, letras em sequência.
+// - 219 critérios, todos ligados a um dos 77 requisitos, letras em sequência.
 // - Todo requisito tem guia de julgamento.
 // - Perfis de referência dão o conjunto esperado de "Não se aplica".
 
@@ -20,7 +20,7 @@ const check = (ok: boolean, msg: string) => {
 
 const codes = new Set(REQUIREMENTS.map((r) => r.code));
 check(REQUIREMENTS.length === 77, `77 requisitos (há ${REQUIREMENTS.length})`);
-check(CRITERIA.length === 218, `218 critérios (há ${CRITERIA.length})`);
+check(CRITERIA.length === 219, `219 critérios (há ${CRITERIA.length})`);
 for (const c of CRITERIA) check(codes.has(c.requirementCode), `critério ${c.requirementCode}${c.label} sem requisito`);
 for (const code of codes) {
   const labels = CRITERIA.filter((c) => c.requirementCode === code).map((c) => c.label);
@@ -66,7 +66,7 @@ const newHigh = naSet({
   catastrophicFailure: false,
   eorInHouse: true,
 });
-for (const k of ["3.2b", "4.7a", "4.7b", "4.7c", "5.1b", "5.7d", "5.7e", "5.7f", "8.7a", "10.6a"]) {
+for (const k of ["3.2b", "4.2e", "4.7a", "4.7b", "4.7c", "5.1b", "5.7d", "5.7e", "5.7f", "8.7a", "10.6a"]) {
   check(newHigh.includes(k), `estrutura nova/Alta: ${k} deveria ser "Não se aplica"`);
 }
 for (const k of ["1.2a", "1.2b", "3.2a", "5.7a", "8.7b", "9.1c", "10.6b"]) {
@@ -102,4 +102,4 @@ if (failed) {
   console.error(`\n${failed} checagem(ns) falharam.`);
   process.exit(1);
 }
-console.log("Critérios OK: 218 critérios, 77 requisitos com guia, regras de aplicabilidade conferidas.");
+console.log("Critérios OK: 219 critérios, 77 requisitos com guia, regras de aplicabilidade conferidas.");

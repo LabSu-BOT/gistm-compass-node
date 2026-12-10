@@ -12,7 +12,8 @@ import type { Installation, InstallationPhase } from "@prisma/client";
  * Calibração: com o perfil de uma estrutura existente, de consequência Muito
  * Alta, com alteamento previsto, sem povos indígenas, sem ruptura e com EoR
  * externo, estas regras dão os mesmos 26 critérios "Não se aplica" de uma Gap
- * Analysis feita por especialistas (218 critérios).
+ * Analysis feita por especialistas (218 critérios na época; o protocolo tem
+ * 219 — o 4.2e, que aquela análise avaliou junto com o 4.2d).
  */
 
 export type FacilityProfile = Pick<
@@ -167,6 +168,7 @@ const RULES: Record<string, Rule> = {
   "3.3-d": onlyNew,
   "4.2-a": onlyNew,
   "4.2-b": onlyNew,
+  "4.2-e": onlyExisting,
   "4.7-a": onlyExisting,
   "4.7-b": onlyExisting,
   "4.7-c": onlyExisting,

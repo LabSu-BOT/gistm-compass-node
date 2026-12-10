@@ -75,7 +75,8 @@ const G: Record<string, string> = {
   "4.2":
     "(a, b) só estruturas novas. (c) a classificação é revista no DSR e a estrutura foi adequada aos " +
     "critérios de carregamento da classe atual? FS abaixo do exigido = Parcial. (d) exige revisão pelo ITRB " +
-    "ou revisor sênior independente; sem nomeação, Não atende.",
+    "ou revisor sênior independente; sem nomeação, Não atende. (e) estruturas existentes: c e d são " +
+    "aplicados à estrutura (a nota de e acompanha o pior entre c e d).",
   "4.3":
     "(a) carregamentos extremos (chuva e sismo de 1:10.000 anos) definidos e atendidos; definidos mas não " +
     "atendidos = Parcial. (b) se não adotou critério Extremo, exige decisão documentada do Executivo " +

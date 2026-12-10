@@ -1,5 +1,5 @@
 -- Avaliação por critério (a, b, c…), no formato de uma Gap Analysis.
--- Cria o catálogo dos 218 critérios e a avaliação de cada critério, e a data
+-- Cria o catálogo dos 219 critérios e a avaliação de cada critério, e a data
 -- de corte das informações em cada ciclo.
 
 ALTER TABLE "Cycle" ADD COLUMN "informationCutoff" TIMESTAMP(3);
@@ -125,7 +125,8 @@ FROM (VALUES
   ('4.2', 'a', 'Develop preliminary designs for the tailings facility with external loading design criteria consistent with both the consequence of failure classification selected based on current conditions and higher Consequence Classifications (including ‘Extreme’).'),
   ('4.2', 'b', 'Informed by the range of requirements defined by the preliminary designs, either: 1. Implement the design for the ‘Extreme’ Consequence Classification external loading criteria; or 2. Implement the design for the current Consequence Classification criteria, or a higher one, and demonstrate that the feasibility, at a proof of concept level, to upgrade to the design for the ‘Extreme’ classification criteria is maintained throughout the tailings facility lifecycle.'),
   ('4.2', 'c', 'If option B.2 is implemented, review the consequence of failure classification at the time of the Dam Safety Review (DSR) and at least every five years, or sooner if there is a material change in the social, environmental and local economic context, and complete the upgrade of the tailings facility to the new Consequence Classification as determined by the DSR within three years. This review shall proceed until the tailings facility has been safely closed according to this Standard.'),
-  ('4.2', 'd', 'The process described above shall be reviewed by the Independent Tailings Review Board (ITRB) or the senior independent technical reviewer, as appropriate for the tailings facility Consequence Classification. Subject to Requirement 4.7, Requirements 4.2.C and 4.2.D shall also apply to existing tailings facilities.'),
+  ('4.2', 'd', 'The process described in a, b and c shall be reviewed by the Independent Tailings Review Board (ITRB) or the senior independent technical reviewer, as appropriate for the tailings facility Consequence Classification.'),
+  ('4.2', 'e', 'Subject to Requirement 4.7, Requirements 4.2 c and 4.2 d shall also apply to existing tailings facilities.'),
   ('4.3', 'a', 'Extreme loads are already in place;'),
   ('4.3', 'b', 'If Extreme Consequence Classification external loading criteria are not adopted, the Accountable Executive shall take the decision to adopt a design for the current Consequence Classification criteria and maintain flexibility to upgrade the design for the highest classification criteria later in the tailings facility lifecycle.'),
   ('4.4', 'a', 'Select and identify design criteria that are appropriate to minimize risk for all credible failure modes during each phase of the tailings facility lifecycle;'),
@@ -298,8 +299,8 @@ FROM (VALUES
   ('14.5', 'a', 'The Operator facilitates monitoring and public reporting of post-failure outcomes;'),
   ('14.5', 'b', 'Monitoring and public reporting of post-failure outcomes are aligned with the thresholds and indicators outlined in the reconstruction, restoration and recovery plans;'),
   ('14.5', 'c', 'Monitoring and public reporting of post-failure outcomes activities are adapted in response to findings and feedback.'),
-  ('15.1', 'a', 'All the disclosures specified in 15.1(A) (new facilities) and 15.1(B) (existing facilities) are addressed: plain-language design rationale and Consequence Classification for new facilities; for existing facilities, published and updated at least annually, a description of the facility, the Consequence Classification, risk assessment findings, impact assessments and human exposure and vulnerability, design for all lifecycle phases, material findings of annual performance reviews and DSR, environmental and social monitoring findings, a summary EPRP, dates of the most recent and next independent reviews, and annual confirmation of financial capacity for closure.'),
-  ('15.1', 'b', 'The disclosures specified in 15.1(C) are addressed: local authorities and emergency services are provided with sufficient information derived from the breach analysis to enable effective disaster management planning.'),
+  ('15.1', 'a', 'All the disclosures specified in 15.1(A) and (B) are addressed.'),
+  ('15.1', 'b', 'The disclosures specified in 15.1(C) are addressed.'),
   ('15.2', 'a', 'The Operator maintains a systematic and timely approach to responding to requests from project-affected people for information material to public safety and integrity of a tailings facility;'),
   ('15.2', 'b', 'In instances where such requests are denied by the Operator, an explanation shall be provided to the requesting project-affected people in a reasonable timeframe and records shall be kept of relevant explanations provided to the requesting project-affected people.'),
   ('15.3', 'a', 'Contribute information to credible global transparency initiatives relating to safety and integrity of tailings facilities;'),

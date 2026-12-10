@@ -157,10 +157,14 @@ export const REQUIREMENTS: RequirementContent[] = [
   {
     code: "1.1",
     themeNumber: 1,
+    // A extração do PDF tinha perdido a primeira frase. Abertura e frase sobre
+    // estruturas existentes conferidas com o texto oficial em inglês; o meio
+    // (diligência e cenários de ruptura) segue o protocolo de conformidade do
+    // ICMM. Conferir a redação final com o PDF oficial do GISTM.
     description:
-      "Para instalações existentes, o Operador pode inicialmente optar por priorizar questões relevantes de direitos humanos em conformidade com os UNGP.",
+      "Demonstrar respeito pelos direitos humanos em conformidade com os Princípios Orientadores das Nações Unidas sobre Empresas e Direitos Humanos (UNGP), realizar a devida diligência em direitos humanos para orientar as decisões de gestão ao longo do ciclo de vida da instalação de rejeitos e tratar os riscos aos direitos humanos dos cenários de ruptura plausíveis da instalação. Para instalações existentes, o Operador pode inicialmente optar por priorizar questões relevantes de direitos humanos em conformidade com os UNGP.",
     descriptionEn:
-      "For existing facilities, the Operator can initially opt to prioritise salient human rights issues in accordance with the UNGP.",
+      "Demonstrate respect for human rights in accordance with the United Nations Guiding Principles on Business and Human Rights (UNGP), conduct human rights due diligence to inform management decisions throughout the tailings facility lifecycle, and address the human rights risks of credible failure scenarios of the tailings facility. For existing facilities, the Operator can initially opt to prioritise salient human rights issues in accordance with the UNGP.",
   },
   {
     code: "1.2",
