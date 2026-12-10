@@ -515,9 +515,16 @@ export async function validateCriterion(formData: FormData) {
 
   await assertInstallationOwnership(installationId);
   await assertAssessmentBelongsToInstallation(installationId, assessmentId);
-  const criterion = await prisma.requirementCriterion.findUnique({ where: { id: criterionId } });
-  if (!criterion || criterion.requirementId !== requirementId) {
+  const [criterion, assessment] = await Promise.all([
+    prisma.requirementCriterion.findUnique({ where: { id: criterionId } }),
+    prisma.assessment.findUnique({ where: { id: assessmentId }, select: { requirementId: true, cycleId: true } }),
+  ]);
+  if (!criterion || !assessment || criterion.requirementId !== requirementId || assessment.requirementId !== requirementId) {
     throw new Error("Critério não encontrado neste requisito.");
+  }
+  const { cycle, isLatestCycle } = await getInstallationContext(installationId);
+  if (!isLatestCycle || assessment.cycleId !== cycle.id) {
+    throw new Error("Não é possível validar critérios de um ciclo encerrado.");
   }
   const session = await auth();
   const reviewedBy = session?.user?.name ?? session?.user?.email ?? "Revisor técnico";

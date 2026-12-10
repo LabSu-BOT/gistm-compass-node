@@ -150,7 +150,7 @@ async function applyPostFailureNotApplicable(installationId: string, cycleId: st
 }
 
 export function isAutoNotApplicable(aiJustification: string | null | undefined) {
-  return aiJustification === AUTO_NOTE || aiJustification === POST_FAILURE_NOTE;
+  return aiJustification === AUTO_NOTE || aiJustification === POST_FAILURE_NOTE || isProfileReason(aiJustification);
 }
 
 /**
@@ -176,8 +176,17 @@ export async function applyCriterionNotApplicable(installationId: string) {
   const byRequirement = new Map(assessments.map((a) => [a.requirementId, a]));
 
   let changed = 0;
+  // Por requisito: quantos critérios existem e quantos o perfil resolve como NA.
+  const perRequirement = new Map<string, { total: number; na: number; reason: string }>();
   for (const c of criteria) {
     const na = criterionNotApplicable(installation, c.requirement.code, c.label);
+    const pr = perRequirement.get(c.requirementId) ?? { total: 0, na: 0, reason: "" };
+    pr.total++;
+    if (na) {
+      pr.na++;
+      pr.reason = profileReason(na, language);
+    }
+    perRequirement.set(c.requirementId, pr);
     let assessment = byRequirement.get(c.requirementId);
     const current = assessment?.criteria.find((x) => x.criterionId === c.id);
     if (current?.status === "VALIDADO") continue;
@@ -203,6 +212,44 @@ export async function applyCriterionNotApplicable(installationId: string) {
       await prisma.criterionAssessment.update({
         where: { id: current.id },
         data: { aiClassification: null, aiEvidence: null, aiGap: null, aiAction: null },
+      });
+      changed++;
+    }
+  }
+
+  // Requisito com todos os critérios "Não se aplica" pelo perfil: o requisito
+  // também fica "Não se aplica" (sugestão). Se o perfil muda, a marcação sai.
+  for (const [requirementId, pr] of perRequirement) {
+    const assessment = byRequirement.get(requirementId);
+    if (assessment?.status === "VALIDADO") continue;
+    const allNa = pr.total > 0 && pr.na === pr.total;
+    const markedByProfile = isProfileReason(assessment?.aiJustification);
+    if (allNa && assessment && (!assessment.aiClassification || markedByProfile)) {
+      if (assessment.aiClassification === "NAO_SE_APLICA" && assessment.aiJustification === pr.reason) continue;
+      await prisma.assessment.update({
+        where: { id: assessment.id },
+        data: {
+          aiClassification: "NAO_SE_APLICA",
+          aiCriticality: "NAO_SE_APLICA",
+          aiRobustness: null,
+          aiInfoSufficiency: "SUFICIENTE",
+          aiJustification: pr.reason,
+          aiConfidence: 1,
+          status: "EM_REVISAO",
+        },
+      });
+      changed++;
+    } else if (!allNa && assessment && markedByProfile) {
+      await prisma.assessment.update({
+        where: { id: assessment.id },
+        data: {
+          aiClassification: null,
+          aiCriticality: null,
+          aiInfoSufficiency: null,
+          aiJustification: null,
+          aiConfidence: null,
+          status: "SUGESTAO_IA",
+        },
       });
       changed++;
     }
