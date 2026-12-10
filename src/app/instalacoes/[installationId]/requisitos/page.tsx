@@ -9,10 +9,13 @@ import { ClassificationIcon, CriticalityBars, StatusLegend } from "@/components/
 import { PageHeader, PageBody, Card, EmptyState } from "@/components/ui";
 import { CycleSwitcher } from "@/components/CycleSwitcher";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ResetAiForm } from "@/components/ResetAiForm";
+import { auth } from "@/auth";
 import { CriticalityInfo, ClassificationInfo, InfoTip } from "@/components/InfoTip";
 import { FilterGroup, FilterPanel, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
 import { runAiSimulationForAll, runAiForNewDocuments } from "./actions";
 import { latestIncrementalSummary } from "@/lib/incremental-analysis";
+import { isAutoNotApplicable } from "@/lib/applicability";
 import type { FinalClassification, GapCriticality } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +53,8 @@ export default async function RequisitosPage({
   const lang = await resolveLang(str("lang"));
   const pick = (pt: string, en: string | null | undefined) => (lang === "en" ? en ?? pt : pt);
 
+  const session = await auth();
+  const isAdmin = session?.user?.role === "ADMIN";
   const { installation, cycle, allCycles, isLatestCycle } = await getInstallationContext(
     installationId,
     cycleParam
@@ -120,7 +125,10 @@ export default async function RequisitosPage({
   };
 
   const validatedCount = assessments.filter((a) => a.status === "VALIDADO").length;
-  const aiCount = assessments.filter((a) => a.aiClassification !== null).length;
+  // Sugestões feitas pela IA. As marcações automáticas de "Não se aplica"
+  // (regras de fase, pós-ruptura e perfil) não contam: elas existem desde o
+  // cadastro e escondiam o botão "Rodar análise da IA".
+  const aiCount = assessments.filter((a) => a.aiClassification !== null && !isAutoNotApplicable(a.aiJustification)).length;
   // "Para validar" = tem sugestão e ainda não foi validado; a mesma regra do
   // filtro abaixo (antes o topo e o filtro davam números diferentes).
   const pendingValidation = allRequirements.filter((r) => {
@@ -477,6 +485,11 @@ export default async function RequisitosPage({
               </Card>
             ))}
           </div>
+        )}
+
+        {/* Zerar a avaliação da IA da estrutura inteira: só administrador. */}
+        {isLatestCycle && isAdmin && aiCount > 0 && (
+          <ResetAiForm scope="installation" installationId={installation.id} lang={lang} />
         )}
       </PageBody>
     </div>

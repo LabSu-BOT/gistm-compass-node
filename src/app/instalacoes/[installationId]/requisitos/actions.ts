@@ -9,6 +9,7 @@ import { generateRealAiAssessment, type CriterionResult, type RealAiAssessment }
 import { aggregateItems } from "@/lib/assessment-rubric";
 import { criterionNotApplicable, profilePrompt, profileReason } from "@/lib/criterion-applicability";
 import { validatedExamples } from "@/lib/criterion-examples";
+import { resetAiAssessment } from "@/lib/ai-reset";
 import { flash } from "@/lib/flash";
 import { isAutoNotApplicable } from "@/lib/applicability";
 import { analyzeNewDocuments } from "@/lib/incremental-analysis";
@@ -572,4 +573,61 @@ export async function updateCycleSettings(formData: FormData) {
   revalidatePath(`/instalacoes/${installationId}/requisitos`);
   revalidatePath(`/instalacoes/${installationId}/relatorio`);
   await flash("Configuração do ciclo salva.");
+}
+
+/**
+ * Zera a avaliação da IA de um requisito (no ciclo ativo), para rodar de novo
+ * do zero. A pessoa escolhe se mantém as decisões que já validou.
+ */
+export async function resetRequirementAi(formData: FormData) {
+  const installationId = String(formData.get("installationId"));
+  const requirementId = String(formData.get("requirementId"));
+  if (formData.get("confirm") !== "on") throw new Error("Confirme que quer zerar a avaliação da IA.");
+  const keepValidated = formData.get("keepValidated") === "on";
+
+  const { cycle, isLatestCycle } = await getInstallationContext(installationId);
+  if (!isLatestCycle) throw new Error("Não é possível zerar a avaliação de um ciclo encerrado.");
+  const session = await auth();
+  const actor = session?.user?.name ?? session?.user?.email ?? "Revisor técnico";
+
+  const { reset, kept } = await resetAiAssessment({
+    installationId,
+    cycleId: cycle.id,
+    requirementIds: [requirementId],
+    keepValidated,
+    actor,
+  });
+  revalidateRequirement(installationId, requirementId);
+  revalidatePath(`/instalacoes/${installationId}/dashboard`);
+  revalidatePath(`/instalacoes/${installationId}/relatorio`);
+  await flash(
+    kept > 0
+      ? "Sugestão da IA apagada. A decisão validada foi mantida."
+      : reset > 0
+        ? "Avaliação da IA zerada. Rode a análise de novo quando quiser."
+        : "Não havia avaliação para zerar."
+  );
+}
+
+/**
+ * Zera a avaliação da IA da estrutura inteira (ciclo ativo). Só administrador.
+ */
+export async function resetInstallationAi(formData: FormData) {
+  const installationId = String(formData.get("installationId"));
+  if (formData.get("confirm") !== "on") throw new Error("Confirme que quer zerar a avaliação da IA.");
+  const keepValidated = formData.get("keepValidated") === "on";
+
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") throw new Error("Só um administrador pode zerar a avaliação da estrutura inteira.");
+  const { cycle, isLatestCycle } = await getInstallationContext(installationId);
+  if (!isLatestCycle) throw new Error("Não é possível zerar a avaliação de um ciclo encerrado.");
+  const actor = session.user.name ?? session.user.email ?? "Administrador";
+
+  const { reset, kept } = await resetAiAssessment({ installationId, cycleId: cycle.id, keepValidated, actor });
+  revalidatePath(`/instalacoes/${installationId}`, "layout");
+  await flash(
+    kept > 0
+      ? `Avaliação da IA zerada em ${reset} requisito(s); ${kept} decisão(ões) validada(s) mantida(s).`
+      : `Avaliação da IA zerada em ${reset} requisito(s).`
+  );
 }

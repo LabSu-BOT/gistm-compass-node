@@ -35,6 +35,7 @@ import { ClassificationIcon, CriticalityBars as CritBars } from "@/components/St
 import { parseRequirement } from "@/lib/requirement-parts";
 import { CriteriaTable } from "@/components/CriteriaTable";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ResetAiForm } from "@/components/ResetAiForm";
 import { loadCriteriaRows } from "@/lib/criteria-assessment";
 import { CriticalityInfo, RobustnessInfo, ClassificationInfo } from "@/components/InfoTip";
 import { isAutoNotApplicable } from "@/lib/applicability";
@@ -282,6 +283,10 @@ export default async function RequirementDetailPage({
             assessmentId={assessment.id}
             editable={isLatestCycle}
           />
+
+          {isLatestCycle && (assessment.aiClassification || criteriaRows.some((r) => r.assessment)) && (
+            <ResetAiForm scope="requirement" installationId={installation.id} requirementId={requirement.id} lang={lang} />
+          )}
 
           {/* Evidências e leitura de IA */}
           <Card>
