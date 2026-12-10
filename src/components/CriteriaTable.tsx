@@ -73,6 +73,8 @@ export function CriteriaTable({
               const gap = validated ? assessment?.finalGap : assessment?.aiGap;
               const action = validated ? assessment?.finalAction : assessment?.aiAction;
               const text = lang === "pt" && criterion.textPt ? criterion.textPt : criterion.text;
+              const examples = lang === "en" ? criterion.examplesEn ?? criterion.examplesPt : criterion.examplesPt ?? criterion.examplesEn;
+              const examplesInPt = lang === "en" && !criterion.examplesEn && !!criterion.examplesPt;
               return (
                 <li key={criterion.id} className="rounded-xl border border-mineral-200 bg-white">
                   <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
@@ -96,6 +98,16 @@ export function CriteriaTable({
                       </span>
                     </div>
                   </div>
+
+                  {examples && (
+                    <details className="border-t border-mineral-100 px-4 py-2 text-xs text-mineral-600">
+                      <summary className="cursor-pointer font-medium text-mineral-500 hover:text-mineral-800">
+                        {t("Exemplos de evidência (protocolo do ICMM)", "Evidence examples (ICMM protocol)")}
+                        {examplesInPt ? " — em português" : ""}
+                      </summary>
+                      <p className="mt-1.5 whitespace-pre-line">{examples}</p>
+                    </details>
+                  )}
 
                   {(evidence || gap || action) && (
                     <dl className="grid gap-3 border-t border-mineral-100 px-4 py-3 text-xs text-mineral-700 md:grid-cols-3">

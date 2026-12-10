@@ -123,7 +123,14 @@ async function main() {
     const requirementId = requirementIdByCode.get(c.requirementCode);
     if (!requirementId) throw new Error(`Requisito ${c.requirementCode} não encontrado para o critério ${c.label}`);
     await prisma.requirementCriterion.create({
-      data: { id: `crit_${c.requirementCode}_${c.label}`, requirementId, label: c.label, text: c.text, textPt: c.textPt ?? null },
+      data: {
+        id: `crit_${c.requirementCode}_${c.label}`,
+        requirementId,
+        label: c.label,
+        text: c.text,
+        textPt: c.textPt ?? null,
+        examplesPt: c.examplesPt ?? null,
+      },
     });
   }
 

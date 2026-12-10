@@ -2,14 +2,18 @@
 // protocolos de conformidade do GISTM (ICMM, 2021): 219 critérios nos 77
 // requisitos. A contagem por requisito foi conferida com o protocolo oficial;
 // o 4.2 tem os critérios a–e e o 15.1 usa o texto do protocolo. O texto fica
-// em inglês; `textPt` pode ser preenchido com a versão oficial em português
-// (a tela usa o inglês quando não houver tradução).
+// em inglês; o português oficial do protocolo (texto e exemplos) está em
+// gistm-criteria-pt.ts.
+
+import { CRITERIA_PT } from "./gistm-criteria-pt";
 
 export type CriterionContent = {
   requirementCode: string;
   label: string; // "a", "b", "c"...
   text: string;
   textPt?: string;
+  /** Exemplos de evidência do protocolo (versão oficial em português). */
+  examplesPt?: string;
 };
 
 const RAW: [string, string, string][] = [
@@ -234,8 +238,7 @@ const RAW: [string, string, string][] = [
   ["15.3", "b", "Update disclosed information relating to safety and integrity of tailings facilities periodically, as a minimum in line with requirements in 15.1."],
 ];
 
-export const CRITERIA: CriterionContent[] = RAW.map(([requirementCode, label, text]) => ({
-  requirementCode,
-  label,
-  text,
-}));
+export const CRITERIA: CriterionContent[] = RAW.map(([requirementCode, label, text]) => {
+  const pt = CRITERIA_PT[`${requirementCode}-${label}`];
+  return { requirementCode, label, text, textPt: pt?.text, examplesPt: pt?.examples };
+});

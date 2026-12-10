@@ -43,6 +43,8 @@ export interface CriterionInput {
   id: string;
   label: string;
   text: string;
+  /** Exemplos de evidência do protocolo do ICMM (oficiais). */
+  examples?: string | null;
 }
 
 export interface CriterionResult {
@@ -343,7 +345,9 @@ function buildUserPrompt(
     `Avalie o requisito ${requirement.code} do GISTM:\n${text}\n\n` +
     (opts.profile ? `PERFIL DA ESTRUTURA (informado no cadastro):\n${opts.profile}\n\n` : "") +
     `Critérios a classificar (um resultado para cada):\n` +
-    criteria.map((c) => `${c.label}) ${c.text}`).join("\n") +
+    criteria
+      .map((c) => `${c.label}) ${c.text}` + (c.examples ? `\n   Exemplos de evidência do protocolo ICMM: ${c.examples}` : ""))
+      .join("\n") +
     (guidance
       ? `\n\nGUIA DE JULGAMENTO DA EQUIPE PARA ESTE REQUISITO (orientação de quem avalia; o que vale é o ` +
         `texto do requisito e dos critérios):\n${guidance}`

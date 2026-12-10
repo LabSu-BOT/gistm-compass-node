@@ -61,6 +61,9 @@ model RequirementCriterion {
   label         String
   text          String
   textPt        String?
+  // Exemplos de evidência do protocolo do ICMM (o que demonstra o atendimento).
+  examplesPt    String?
+  examplesEn    String?
 
   assessments CriterionAssessment[]
 

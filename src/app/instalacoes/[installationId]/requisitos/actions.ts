@@ -78,7 +78,7 @@ async function applyAiSuggestion(
       prisma.requirementCriterion.findMany({
         where: { requirementId: requirement.id },
         orderBy: { label: "asc" },
-        select: { id: true, label: true, text: true },
+        select: { id: true, label: true, text: true, examplesPt: true, examplesEn: true },
       }),
       prisma.installation.findUniqueOrThrow({ where: { id: installationId } }),
     ]);
@@ -102,13 +102,18 @@ async function applyAiSuggestion(
     const real =
       toAssess.length === 0 && criteria.length > 0
         ? allNotApplicable(fixedNa, language)
-        : await generateRealAiAssessment(requirement, toAssess, installationId, {
+        : await generateRealAiAssessment(
+            requirement,
+            toAssess.map((c) => ({ id: c.id, label: c.label, text: c.text, examples: c.examplesEn ?? c.examplesPt })),
+            installationId,
+            {
             priorAnalysis: prior?.content ?? null,
             language,
             informationCutoff: cycle.informationCutoff,
             profile: profilePrompt(profile),
             examples: await validatedExamples(profile.organizationId, installationId, toAssess.map((c) => c.id)),
-          });
+            }
+          );
     if (real && fixedNa.length > 0 && real.criteria.length > 0 && toAssess.length > 0) {
       real.criteria = [...real.criteria, ...fixedNa].sort((a, b) => a.label.localeCompare(b.label));
       real.classification = aggregateItems(real.criteria.map((c) => c.classification)) ?? real.classification;

@@ -21,7 +21,10 @@ const check = (ok: boolean, msg: string) => {
 const codes = new Set(REQUIREMENTS.map((r) => r.code));
 check(REQUIREMENTS.length === 77, `77 requisitos (há ${REQUIREMENTS.length})`);
 check(CRITERIA.length === 219, `219 critérios (há ${CRITERIA.length})`);
-for (const c of CRITERIA) check(codes.has(c.requirementCode), `critério ${c.requirementCode}${c.label} sem requisito`);
+for (const c of CRITERIA) {
+  check(codes.has(c.requirementCode), `critério ${c.requirementCode}${c.label} sem requisito`);
+  check(!!c.textPt && c.textPt.length > 10, `critério ${c.requirementCode}${c.label} sem texto oficial em português`);
+}
 for (const code of codes) {
   const labels = CRITERIA.filter((c) => c.requirementCode === code).map((c) => c.label);
   check(labels.length > 0, `requisito ${code} sem critérios`);
@@ -102,4 +105,4 @@ if (failed) {
   console.error(`\n${failed} checagem(ns) falharam.`);
   process.exit(1);
 }
-console.log("Critérios OK: 219 critérios, 77 requisitos com guia, regras de aplicabilidade conferidas.");
+console.log("Critérios OK: 219 critérios (inglês e português), 77 requisitos com guia, regras de aplicabilidade conferidas.");
