@@ -10,6 +10,23 @@ import { FileTypeIcon, fileExtension } from "@/components/FileTypeIcon";
 import { FilterGroup, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
 import { InfoTip } from "@/components/InfoTip";
 import { SubmitButton } from "@/components/SubmitButton";
+import { resolveLang } from "@/lib/lang";
+
+// Os valores gravados no banco continuam em português; só o rótulo na tela muda.
+const TYPE_LABEL_EN: Record<string, string> = {
+  Documento: "Document",
+  "Manual operacional": "Operational manual",
+  Procedimento: "Procedure",
+  "Relatório técnico": "Technical report",
+  "Plano de ação": "Action plan",
+  "Matriz de risco": "Risk matrix",
+  "Registro de monitoramento": "Monitoring record",
+  "Política corporativa": "Corporate policy",
+  "Evidência fotográfica": "Photo evidence",
+  "Evidência de encerramento": "Closing evidence",
+  "Registro de auditoria": "Audit record",
+  Outro: "Other",
+};
 import { runAiForNewDocuments } from "../requisitos/actions";
 import { Sparkles } from "lucide-react";
 
@@ -40,6 +57,8 @@ export default async function DocumentosPage({
   const userName = (await auth())?.user?.name ?? "";
   const { installationId } = await params;
   const sp = await searchParams;
+  const lang = await resolveLang(typeof sp.lang === "string" ? sp.lang : undefined);
+  const typeLabel = (t: string) => (lang === "en" ? TYPE_LABEL_EN[t] ?? t : t);
   const q = typeof sp.q === "string" ? sp.q : "";
   const { installation } = await getInstallationContext(installationId);
 
@@ -89,13 +108,13 @@ export default async function DocumentosPage({
   return (
     <div>
       <PageHeader
-        title="Documentação"
+        title={lang === "en" ? "Documents" : "Documentação"}
         description={`${allDocuments.length} documento(s)${expiredCount > 0 ? ` · ${expiredCount} vencido(s)` : ""}`}
         info={
-          <InfoTip label="Sobre a Documentação">
-            A Documentação é a base que a IA lê para sugerir a classificação de cada requisito.
-            PDF, Word (.docx), Excel (.xlsx), .txt e .md têm o texto lido; imagens e outros formatos
-            entram só pelo nome. Limite de 50 MB por arquivo.
+          <InfoTip label={lang === "en" ? "About Documents" : "Sobre a Documentação"}>
+            {lang === "en"
+              ? "Documents are the base the AI reads to suggest the classification of each requirement. PDF, Word (.docx), Excel (.xlsx), .txt and .md files have their text read; images and other formats are matched by name only. No size limit per file; files over 200 MB are stored without text reading."
+              : "A Documentação é a base que a IA lê para sugerir a classificação de cada requisito. PDF, Word (.docx), Excel (.xlsx), .txt e .md têm o texto lido; imagens e outros formatos entram só pelo nome. Sem limite de tamanho por arquivo; acima de 200 MB o arquivo é guardado, sem leitura de texto."}
           </InfoTip>
         }
         action={<ImportButton
@@ -111,13 +130,13 @@ export default async function DocumentosPage({
         {newDocs.length > 0 && alreadyAnalyzed && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
             <p className="text-sm text-brand-800">
-              <strong>{newDocs.length}</strong> {newDocs.length === 1 ? "novo" : "novos"} para a IA analisar
+              <strong>{newDocs.length}</strong> {lang === "en" ? (newDocs.length === 1 ? "new" : "new") : newDocs.length === 1 ? "novo" : "novos"} {lang === "en" ? "for the AI to analyze" : "para a IA analisar"}
               <span className="text-brand-700/80"> · validações mantidas</span>
             </p>
             <form action={runAiForNewDocuments.bind(null, installation.id)}>
               <SubmitButton pendingLabel="Analisando…" className="btn-primary rounded-full">
                 <Sparkles size={14} />
-                Analisar
+                {lang === "en" ? "Analyze" : "Analisar"}
               </SubmitButton>
             </form>
           </div>
@@ -138,20 +157,20 @@ export default async function DocumentosPage({
                   type="text"
                   name="q"
                   defaultValue={q}
-                  placeholder="Buscar"
+                  placeholder={lang === "en" ? "Search" : "Buscar"}
                   className="input rounded-full pl-9"
                 />
               </div>
             </form>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <FilterGroup
-                label="Ano"
+                label={lang === "en" ? "Year" : "Ano"}
                 paramKey="ano"
                 params={sp}
                 options={years.map(([y, n]) => ({ value: y, label: y, count: n }))}
               />
               <FilterGroup
-                label="Extensão"
+                label={lang === "en" ? "Extension" : "Extensão"}
                 paramKey="ext"
                 params={sp}
                 options={exts.map(([e, n]) => ({ value: e, label: e.toUpperCase(), count: n }))}
@@ -165,9 +184,9 @@ export default async function DocumentosPage({
           {documents.length === 0 ? (
             <EmptyState>
               {allDocuments.length === 0 ? (
-                <span className="text-base font-medium text-mineral-700">Nenhum documento ainda</span>
+                <span className="text-base font-medium text-mineral-700">{lang === "en" ? "No documents yet" : "Nenhum documento ainda"}</span>
               ) : (
-                "Nada encontrado."
+                lang === "en" ? "Nothing found." : "Nada encontrado."
               )}
             </EmptyState>
           ) : (
@@ -187,7 +206,7 @@ export default async function DocumentosPage({
                           <span className="truncate">{doc.title}</span>
                           {expired && (
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-state-bad-soft px-2 py-0.5 text-[10px] font-medium text-state-bad">
-                              <AlertTriangle size={10} /> vencido
+                              <AlertTriangle size={10} /> {lang === "en" ? "expired" : "vencido"}
                             </span>
                           )}
                           {doc.analyzedAt === null && alreadyAnalyzed && (
@@ -197,7 +216,7 @@ export default async function DocumentosPage({
                           )}
                           {doc.confidentiality === "PUBLICO" && doc.disclosureApproved && (
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-state-ok-soft px-2 py-0.5 text-[10px] font-medium text-state-ok">
-                              <ShieldCheck size={10} /> público
+                              <ShieldCheck size={10} /> {lang === "en" ? "public" : "público"}
                             </span>
                           )}
                         </p>
@@ -207,14 +226,14 @@ export default async function DocumentosPage({
                           {doc._count.evidences > 0 && (
                             <span
                               className="inline-flex items-center gap-0.5 text-brand-600"
-                              title={`Evidência em ${doc._count.evidences} requisito(s)`}
+                              title={lang === "en" ? `Evidence in ${doc._count.evidences} requirement(s)` : `Evidência em ${doc._count.evidences} requisito(s)`}
                             >
                               <Link2 size={11} />
                               {doc._count.evidences}
                             </span>
                           )}
                           {!doc.extractedText && (
-                            <span className="inline-flex text-mineral-400" title="Sem texto lido (a IA usa só o nome)">
+                            <span className="inline-flex text-mineral-400" title={lang === "en" ? "No text read (the AI uses the name only)" : "Sem texto lido (a IA usa só o nome)"}>
                               <EyeOff size={11} />
                             </span>
                           )}
@@ -223,14 +242,14 @@ export default async function DocumentosPage({
                       <label
                         htmlFor={`det-${doc.id}`}
                         className="cursor-pointer rounded-full p-2 text-mineral-500 hover:bg-mineral-100 hover:text-mineral-800"
-                        title="Detalhes"
+                        title={lang === "en" ? "Details" : "Detalhes"}
                       >
                         <SlidersHorizontal size={16} />
                       </label>
                       <a
                         href={`/api/documentos/${doc.id}/download`}
                         className="rounded-full p-2 text-mineral-500 hover:bg-mineral-100 hover:text-mineral-800"
-                        title="Baixar"
+                        title={lang === "en" ? "Download" : "Baixar"}
                       >
                         <Download size={16} />
                       </a>
@@ -238,7 +257,7 @@ export default async function DocumentosPage({
                         <button
                           type="submit"
                           className="rounded-full p-2 text-mineral-500 hover:bg-state-bad-soft hover:text-state-bad"
-                          title="Excluir"
+                          title={lang === "en" ? "Delete" : "Excluir"}
                         >
                           <Trash2 size={16} />
                         </button>
@@ -253,22 +272,22 @@ export default async function DocumentosPage({
                         <Field label="Título" className="sm:col-span-2">
                           <input name="title" defaultValue={doc.title} required className="input" />
                         </Field>
-                        <Field label="Tipo">
+                        <Field label={lang === "en" ? "Type" : "Tipo"}>
                           <select name="type" defaultValue={doc.type} className="input">
                             {[...new Set([doc.type, ...DOCUMENT_TYPES])].map((t) => (
                               <option key={t} value={t}>
-                                {t}
+                                {typeLabel(t)}
                               </option>
                             ))}
                           </select>
                         </Field>
-                        <Field label="Versão">
+                        <Field label={lang === "en" ? "Version" : "Versão"}>
                           <input name="version" defaultValue={doc.version ?? ""} className="input" placeholder="Rev. 3" />
                         </Field>
-                        <Field label="Área responsável">
+                        <Field label={lang === "en" ? "Responsible area" : "Área responsável"}>
                           <input name="areaResponsible" defaultValue={doc.areaResponsible ?? ""} className="input" />
                         </Field>
-                        <Field label="Válido até">
+                        <Field label={lang === "en" ? "Valid until" : "Válido até"}>
                           <input
                             type="date"
                             name="validUntil"
@@ -276,18 +295,18 @@ export default async function DocumentosPage({
                             className="input"
                           />
                         </Field>
-                        <Field label="Confidencialidade">
+                        <Field label={lang === "en" ? "Confidentiality" : "Confidencialidade"}>
                           <select name="confidentiality" defaultValue={doc.confidentiality} className="input">
-                            <option value="INTERNO">Uso interno</option>
-                            <option value="PUBLICO">Divulgação pública</option>
+                            <option value="INTERNO">{lang === "en" ? "Internal use" : "Uso interno"}</option>
+                            <option value="PUBLICO">{lang === "en" ? "Public disclosure" : "Divulgação pública"}</option>
                           </select>
                         </Field>
-                        <Field label="Público de destino">
+                        <Field label={lang === "en" ? "Target audience" : "Público de destino"}>
                           <input name="targetAudience" defaultValue={doc.targetAudience ?? ""} className="input" />
                         </Field>
                         <Field label="Nova versão de" className="sm:col-span-2">
                           <select name="previousVersionId" defaultValue={doc.previousVersion?.id ?? ""} className="input">
-                            <option value="">Não substitui outro documento</option>
+                            <option value="">{lang === "en" ? "Does not replace another document" : "Não substitui outro documento"}</option>
                             {allDocuments
                               .filter((d) => d.id !== doc.id)
                               .map((d) => (
@@ -299,13 +318,13 @@ export default async function DocumentosPage({
                         </Field>
                         <div className="flex items-end sm:col-span-2 lg:col-span-2">
                           <button type="submit" className="btn-primary">
-                            Salvar
+                            {lang === "en" ? "Save" : "Salvar"}
                           </button>
                         </div>
                         {(doc.previousVersion || doc.nextVersions.length > 0) && (
                           <p className="text-xs text-mineral-500 sm:col-span-2 lg:col-span-4">
-                            {doc.previousVersion && `Nova versão de "${doc.previousVersion.title}". `}
-                            {doc.nextVersions.length > 0 && `Substituído por "${doc.nextVersions[0].title}".`}
+                            {doc.previousVersion && (lang === "en" ? `New version of "${doc.previousVersion.title}". ` : `Nova versão de "${doc.previousVersion.title}". `)}
+                            {doc.nextVersions.length > 0 && (lang === "en" ? `Replaced by "${doc.nextVersions[0].title}".` : `Substituído por "${doc.nextVersions[0].title}".`)}
                           </p>
                         )}
                       </form>
@@ -318,11 +337,11 @@ export default async function DocumentosPage({
                             name="approvedBy"
                             defaultValue={userName}
                             required
-                            placeholder="Aprovado por"
+                            placeholder={lang === "en" ? "Approved by" : "Aprovado por"}
                             className="input max-w-[200px] text-xs"
                           />
                           <button type="submit" className="btn-secondary">
-                            Aprovar para divulgação
+                            {lang === "en" ? "Approve for disclosure" : "Aprovar para divulgação"}
                           </button>
                         </form>
                       )}

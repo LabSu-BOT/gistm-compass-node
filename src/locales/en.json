@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "summary": "Summary",
+    "analysis": "Analysis",
+    "actionPlans": "Action plans",
+    "documents": "Documents",
+    "report": "Report",
+    "disclosure": "Disclosure",
+    "standards": "Standards & deadlines",
+    "structure": "Structure data",
+    "allStructures": "All structures",
+    "logout": "Sign out",
+    "contentLang": "GISTM content language"
+  },
+  "dashboard": {
+    "nextStep": "Next step",
+    "generatePdf": "Generate PDF",
+    "compliance": "Compliance",
+    "validated": "Validated",
+    "highGaps": "High gaps",
+    "overdueActions": "Overdue actions",
+    "needsAttention": "Needs attention",
+    "classification": "Classification",
+    "compass": "GISTM Compass",
+    "executiveSummary": "Executive summary",
+    "moreDetails": "More details"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "summary": "Sumário",
+    "analysis": "Análise",
+    "actionPlans": "Planos de ação",
+    "documents": "Documentação",
+    "report": "Relatório",
+    "disclosure": "Divulgação",
+    "standards": "Normas e prazos",
+    "structure": "Dados da estrutura",
+    "allStructures": "Todas as estruturas",
+    "logout": "Sair",
+    "contentLang": "Idioma do conteúdo GISTM"
+  },
+  "dashboard": {
+    "nextStep": "Próximo passo",
+    "generatePdf": "Gerar PDF",
+    "compliance": "Atendimento",
+    "validated": "Validados",
+    "highGaps": "Gaps altos",
+    "overdueActions": "Ações vencidas",
+    "needsAttention": "Precisa de atenção",
+    "classification": "Classificação",
+    "compass": "Bússola GISTM",
+    "executiveSummary": "Síntese executiva",
+    "moreDetails": "Mais detalhes"
+  }
+}

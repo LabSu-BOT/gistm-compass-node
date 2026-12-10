@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { getInstallationContext } from "@/lib/context";
 import { PageHeader, PageBody, Card, EmptyState } from "@/components/ui";
-import { ActionItem, ACTION_STATUS_META } from "@/components/ActionItem";
+import { ActionItem, ACTION_STATUS_META, actionStatusLabel } from "@/components/ActionItem";
+import { resolveLang } from "@/lib/lang";
 import { CycleSwitcher } from "@/components/CycleSwitcher";
 import { CriticalityInfo, InfoTip } from "@/components/InfoTip";
 import { FilterGroup, FilterPanel, ClearFilters, paramValues, type SearchParamsRecord } from "@/components/FilterChips";
@@ -32,6 +33,7 @@ export default async function PlanosDeAcaoPage({
   const userName = (await auth())?.user?.name ?? "";
   const { installationId } = await params;
   const sp = await searchParams;
+  const lang = await resolveLang(typeof sp.lang === "string" ? sp.lang : undefined);
   const cycleParam = typeof sp.cycle === "string" ? sp.cycle : undefined;
   const { installation, cycle, allCycles, isLatestCycle } = await getInstallationContext(
     installationId,
@@ -96,13 +98,13 @@ export default async function PlanosDeAcaoPage({
   return (
     <div>
       <PageHeader
-        title="Planos de ação"
+        title={lang === "en" ? "Action plans" : "Planos de ação"}
         description={`${actions.length} ação(ões) · ${actions.filter(isOverdue).length} vencida(s)`}
         info={
-          <InfoTip label="Como criar ações">
-            As ações nascem dos gaps: abra um requisito validado como &quot;Atende parcialmente&quot; ou
-            &quot;Não atende&quot; na Análise e use &quot;Nova ação corretiva&quot;. Para concluir uma
-            ação é preciso anexar um documento e informar um link como evidência.
+          <InfoTip label={lang === "en" ? "How to create actions" : "Como criar ações"}>
+            {lang === "en"
+              ? "Actions come from gaps: open a validated requirement marked \"Partially meets\" or \"Does not meet\" in Analysis and use \"New corrective action\". To close an action you must attach a document and enter a link as evidence."
+              : "As ações nascem dos gaps: abra um requisito validado como \"Atende parcialmente\" ou \"Não atende\" na Análise e use \"Nova ação corretiva\". Para concluir uma ação é preciso anexar um documento e informar um link como evidência."}
           </InfoTip>
         }
         action={<CycleSwitcher cycles={allCycles} currentCycleId={cycle.id} />}
@@ -111,7 +113,7 @@ export default async function PlanosDeAcaoPage({
       <PageBody className="space-y-4">
         {!isLatestCycle && (
           <div className="rounded-xl border border-state-warn-line bg-state-warn-soft px-4 py-2.5 text-sm text-mineral-900">
-            Ciclo encerrado ({cycle.name}) — somente leitura.
+            {lang === "en" ? `Closed cycle (${cycle.name}) — read only.` : `Ciclo encerrado (${cycle.name}) — somente leitura.`}
           </div>
         )}
 
@@ -121,22 +123,22 @@ export default async function PlanosDeAcaoPage({
               label=""
               paramKey="prazo"
               params={sp}
-              options={[{ value: "vencidas", label: "Vencidas", dot: "bg-state-bad", count: count("prazo", isOverdue) }]}
+              options={[{ value: "vencidas", label: lang === "en" ? "Overdue" : "Vencidas", dot: "bg-state-bad", count: count("prazo", isOverdue) }]}
             />
             <FilterPanel params={sp} keys={["status", "crit", "prio", "resp"]}>
               <FilterGroup
-                label="Status"
+                label={lang === "en" ? "Status" : "Status"}
                 paramKey="status"
                 params={sp}
                 options={COLUMNS.map((s) => ({
                   value: s,
-                  label: ACTION_STATUS_META[s].label,
+                  label: actionStatusLabel(s, lang),
                   dot: ACTION_STATUS_META[s].dot,
                   count: count("status", (a) => a.status === s),
                 }))}
               />
               <FilterGroup
-                label="Criticidade"
+                label={lang === "en" ? "Criticality" : "Criticidade"}
                 paramKey="crit"
                 params={sp}
                 info={<CriticalityInfo />}
@@ -146,18 +148,18 @@ export default async function PlanosDeAcaoPage({
                 }))}
               />
               <FilterGroup
-                label="Prioridade"
+                label={lang === "en" ? "Priority" : "Prioridade"}
                 paramKey="prio"
                 params={sp}
                 options={[
-                  { value: "ALTA", label: "Alta", count: count("prio", (a) => a.priority === "ALTA") },
-                  { value: "MEDIA", label: "Média", count: count("prio", (a) => a.priority === "MEDIA") },
-                  { value: "BAIXA", label: "Baixa", count: count("prio", (a) => a.priority === "BAIXA") },
+                  { value: "ALTA", label: lang === "en" ? "High" : "Alta", count: count("prio", (a) => a.priority === "ALTA") },
+                  { value: "MEDIA", label: lang === "en" ? "Medium" : "Média", count: count("prio", (a) => a.priority === "MEDIA") },
+                  { value: "BAIXA", label: lang === "en" ? "Low" : "Baixa", count: count("prio", (a) => a.priority === "BAIXA") },
                 ]}
               />
               {responsibles.length > 1 && (
                 <FilterGroup
-                  label="Responsável"
+                  label={lang === "en" ? "Owner" : "Responsável"}
                   paramKey="resp"
                   params={sp}
                   options={responsibles.map((r) => ({
@@ -176,8 +178,8 @@ export default async function PlanosDeAcaoPage({
           <Card>
             <EmptyState>
               <span className="flex flex-col items-center gap-1">
-                <span className="text-base font-medium text-mineral-700">Nenhuma ação neste ciclo</span>
-                <span>Crie ações a partir dos gaps, dentro de cada requisito na Análise.</span>
+                <span className="text-base font-medium text-mineral-700">{lang === "en" ? "No action in this cycle" : "Nenhuma ação neste ciclo"}</span>
+                <span>{lang === "en" ? "Create actions from gaps, inside each requirement in Analysis." : "Crie ações a partir dos gaps, dentro de cada requisito na Análise."}</span>
               </span>
             </EmptyState>
           </Card>
@@ -191,7 +193,7 @@ export default async function PlanosDeAcaoPage({
                   <div className="mb-3 flex items-center justify-between px-1">
                     <h2 className="flex items-center gap-2 font-sans text-sm font-medium text-mineral-900">
                       <span className={clsx("h-2.5 w-2.5 rounded-full", meta.dot)} />
-                      {meta.label}
+                      {actionStatusLabel(status, lang)}
                     </h2>
                     <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium tabular-nums text-mineral-600">
                       {items.length}
@@ -205,6 +207,7 @@ export default async function PlanosDeAcaoPage({
                         <ActionItem
                           key={action.id}
                           action={action}
+                          lang={lang}
                           code={fallbackCode.get(action.id)}
                           criticality={criticalityOf(action)}
                           requirementCode={action.assessment.requirement.code}

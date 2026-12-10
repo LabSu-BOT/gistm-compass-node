@@ -8,7 +8,7 @@ import { FileDown } from "lucide-react";
  * ("Salvar como PDF"), que preserva o layout da página. Com `autoPrint`, a
  * janela abre sozinha, usado pelo atalho "Gerar PDF" do Sumário executivo.
  */
-export function PrintButton({ autoPrint = false }: { autoPrint?: boolean }) {
+export function PrintButton({ autoPrint = false, lang = "pt" }: { autoPrint?: boolean; lang?: "pt" | "en" }) {
   useEffect(() => {
     if (!autoPrint) return;
     // Espera as fontes e os gráficos renderizarem antes de abrir a impressão.
@@ -23,7 +23,7 @@ export function PrintButton({ autoPrint = false }: { autoPrint?: boolean }) {
       className="flex items-center gap-2 rounded-full bg-brand-500 px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow-card)] hover:bg-brand-700 print:hidden"
     >
       <FileDown size={18} />
-      Baixar PDF
+      {lang === "en" ? "Download PDF" : "Baixar PDF"}
     </button>
   );
 }
