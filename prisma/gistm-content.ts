@@ -234,25 +234,25 @@ export const REQUIREMENTS: RequirementContent[] = [
     code: "3.2",
     themeNumber: 3,
     description:
-      "Para novas estruturas de disposição de rejeitos, o Operador deve usar a base de conhecimentos e realizar uma análise multicritério de alternativas locacionais, tecnologias e estratégias viáveis para a gestão de rejeitos. O objetivo dessa análise deve ser o de: (i) selecionar uma alternativa que minimize os riscos para as pessoas e o meio ambiente ao longo de todo o ciclo de vida das estruturas de disposição de rejeitos; e (ii) minimizar o volume de rejeitos e de água em estruturas de disposição de rejeitos externas. Essa análise deve ser revisada pelo Conselho Independente de Revisão de Rejeitos (CIRR) ou por um revisor técnico sênior independente.",
+      "Para novas estruturas de disposição de rejeitos, o Operador deve usar a base de conhecimentos e realizar uma análise multicritério de alternativas locacionais, tecnologias e estratégias viáveis para a gestão de rejeitos. O objetivo dessa análise deve ser o de: (i) selecionar uma alternativa que minimize os riscos para as pessoas e o meio ambiente ao longo de todo o ciclo de vida das estruturas de disposição de rejeitos; e (ii) minimizar o volume de rejeitos e de água em estruturas de disposição de rejeitos externas. Essa análise deve ser revisada pelo Conselho Independente de Revisão de Rejeitos (CIRR) ou por um revisor técnico sênior independente. Para estruturas de disposição de rejeitos existentes, o Operador revisará e aperfeiçoará periodicamente as tecnologias e o projeto das estruturas de disposição de rejeitos e as estratégias de gestão para minimizar riscos e melhorar os resultados ambientais. Cabe uma exceção no caso de instalações que se encontrem, comprovadamente, em uma condição de fechamento seguro.",
     descriptionEn:
-      "For new tailings facilities, the Operator shall use the knowledge base and undertake a multi-criteria alternatives analysis of all feasible sites, technologies and strategies for tailings management. The goal of this analysis shall be to: (i) select an alternative that minimises risks to people and the environment throughout the tailings facility lifecycle; and (ii) minimise the volume of tailings and water placed in external tailings facilities. This analysis shall be reviewed by the Independent Tailings Review Board (ITRB) or a senior independent technical reviewer.",
+      "For new tailings facilities, the Operator shall use the knowledge base and undertake a multi-criteria alternatives analysis of all feasible sites, technologies and strategies for tailings management. The goal of this analysis shall be to: (i) select an alternative that minimises risks to people and the environment throughout the tailings facility lifecycle; and (ii) minimise the volume of tailings and water placed in external tailings facilities. This analysis shall be reviewed by the Independent Tailings Review Board (ITRB) or a senior independent technical reviewer. For existing tailings facilities, the Operator shall periodically review and refine the tailings technologies and design, and management strategies to minimise risk and improve environmental outcomes. An exception applies to facilities that are demonstrated to be in a state of safe closure.",
   },
   {
     code: "3.3",
     themeNumber: 3,
     description:
-      "Para estruturas de disposição de rejeitos existentes, o Operador revisará e aperfeiçoará periodicamente as tecnologias e o projeto das estruturas de disposição de rejeitos e as estratégias de gestão para minimizar riscos e melhorar os resultados ambientais. Cabe uma exceção no caso de instalações que se encontrem, comprovadamente, em uma condição de fechamento seguro.",
+      "Para novas estruturas de disposição de rejeitos, usar a base de conhecimentos, incluindo incertezas relacionadas às mudanças climáticas, para avaliar os impactos sociais, ambientais e econômicos locais das estruturas de disposição de rejeitos e possíveis falhas ao longo de todo o seu ciclo de vida. Quando avaliações de impacto preverem impactos relevantes agudos ou crônicos, o Operador elaborará, documentará e implementará planos de mitigação e gestão de impactos com base na hierarquia de mitigação.",
     descriptionEn:
-      "For existing tailings facilities, the Operator shall periodically review and refine the tailings technologies and design, and management strategies to minimise risk and improve environmental outcomes. An exception applies to facilities that are demonstrated to be in a state of safe closure.",
+      "For new tailings facilities, use the knowledge base, including uncertainties due to climate change, to assess the social, environmental and local economic impacts of the tailings facility and its potential failure throughout its lifecycle. Where impact assessments predict material acute or chronic impacts, the Operator shall develop, document and implement impact mitigation and management plans using the mitigation hierarchy.",
   },
   {
     code: "3.4",
     themeNumber: 3,
     description:
-      "Para novas estruturas de disposição de rejeitos, usar a base de conhecimentos, incluindo incertezas relacionadas às mudanças climáticas, para avaliar os impactos sociais, ambientais e econômicos locais das estruturas de disposição de rejeitos e possíveis falhas ao longo de todo o seu ciclo de vida. Quando avaliações de impacto preverem impactos relevantes agudos ou crônicos, o Operador elaborará, documentará e implementará planos de mitigação e gestão de impactos com base na hierarquia de mitigação. Atualizar a avaliação dos impactos sociais, ambientais e econômicos locais no sentido de que ela reflita qualquer mudança relevante que ocorra na estrutura de disposição de rejeitos ou no contexto social, ambiental e econômico local. Se novos dados indicarem que os impactos das estruturas de disposição de rejeitos mudaram substancialmente, inclusive em decorrência de conhecimentos sobre mudanças climáticas ou sobre impactos de longo prazo, o Operador deverá atualizar a gestão das estruturas de disposição de rejeitos à luz dos novos dados adotando as melhores práticas de gestão adaptativa.",
+      "Atualizar a avaliação dos impactos sociais, ambientais e econômicos locais no sentido de que ela reflita qualquer mudança relevante que ocorra na estrutura de disposição de rejeitos ou no contexto social, ambiental e econômico local. Se novos dados indicarem que os impactos das estruturas de disposição de rejeitos mudaram substancialmente, inclusive em decorrência de conhecimentos sobre mudanças climáticas ou sobre impactos de longo prazo, o Operador deverá atualizar a gestão das estruturas de disposição de rejeitos à luz dos novos dados adotando as melhores práticas de gestão adaptativa.",
     descriptionEn:
-      "For new tailings facilities, use the knowledge base, including uncertainties due to climate change, to assess the social, environmental and local economic impacts of the tailings facility and its potential failure throughout its lifecycle. Where impact assessments predict material acute or chronic impacts, the Operator shall develop, document and implement impact mitigation and management plans using the mitigation hierarchy. Update the assessment of the social, environmental and local economic impacts to reflect a material change either to the tailings facility or to the social, environmental and local economic context. If new data indicates that the impacts from the tailings facility have changed materially, including as a result of climate change knowledge or long-term impacts, the Operator shall update tailings facility management to reflect the new data using Adaptive Management best practices.",
+      "Update the assessment of the social, environmental and local economic impacts to reflect a material change either to the tailings facility or to the social, environmental and local economic context. If new data indicates that the impacts from the tailings facility have changed materially, including as a result of climate change knowledge or long-term impacts, the Operator shall update tailings facility management to reflect the new data using Adaptive Management best practices.",
   },
 
   // Princípio 4 — Planos e critérios de projeto
@@ -326,20 +326,12 @@ export const REQUIREMENTS: RequirementContent[] = [
     code: "5.1",
     themeNumber: 5,
     description:
-      "Para novas estruturas de disposição de rejeitos, incorporar o resultado da análise multicritério de alternativas, incluindo o uso de tecnologias de disposição de rejeitos no projeto das estruturas de disposição de rejeitos.",
+      "Para novas estruturas de disposição de rejeitos, incorporar o resultado da análise multicritério de alternativas, incluindo o uso de tecnologias de disposição de rejeitos no projeto das estruturas de disposição de rejeitos. Para ampliações de estruturas de disposição de rejeitos existentes, investigar o potencial de refinamento de tecnologias de rejeitos e abordagens de projeto com vistas a minimizar riscos para as pessoas e o meio ambiente ao longo de todo o ciclo de vida das estruturas de disposição de rejeitos.",
     descriptionEn:
-      "For new tailings facilities, incorporate the outcome of the multi-criteria alternatives analysis including the use of tailings technologies in the design of the tailings facility.",
+      "For new tailings facilities, incorporate the outcome of the multi-criteria alternatives analysis including the use of tailings technologies in the design of the tailings facility. For expansions to existing tailings facilities, investigate the potential to refine the tailings technologies and design approaches with the goal of minimising risks to people and the environment throughout the tailings facility lifecycle.",
   },
   {
     code: "5.2",
-    themeNumber: 5,
-    description:
-      "Para ampliações de estruturas de disposição de rejeitos existentes, investigar o potencial de refinamento de tecnologias de rejeitos e abordagens de projeto com vistas a minimizar riscos para as pessoas e o meio ambiente ao longo de todo o ciclo de vida das estruturas de disposição de rejeitos.",
-    descriptionEn:
-      "For expansions to existing tailings facilities, investigate the potential to refine the tailings technologies and design approaches with the goal of minimising risks to people and the environment throughout the tailings facility lifecycle.",
-  },
-  {
-    code: "5.3",
     themeNumber: 5,
     description:
       "Desenvolver um projeto robusto que considere o contexto técnico, social, ambiental e econômico local, a classificação de consequências das estruturas de disposição de rejeitos, as condições do local, a gestão hídrica, as operações da mina e questões operacionais e de construção relacionadas aos rejeitos e que demonstre a viabilidade do fechamento seguro das estruturas de disposição de rejeitos. O projeto deve ser revisado e atualizado à medida que dados sobre desempenho e sobre o local forem disponibilizados e em resposta a mudanças relevantes na estrutura de disposição de rejeitos ou no seu desempenho.",
@@ -347,7 +339,7 @@ export const REQUIREMENTS: RequirementContent[] = [
       "Develop a robust design that considers the technical, social, environmental and local economic context, the tailings facility Consequence Classification, site conditions, water management, mine plant operations, tailings operational and construction issues, and that demonstrates the feasibility of safe closure of the tailings facility. The design should be reviewed and updated as performance and site data become available and in response to material changes to the tailings facility or its performance.",
   },
   {
-    code: "5.4",
+    code: "5.3",
     themeNumber: 5,
     description:
       "Desenvolver, implementar e manter o modelo de balanço hídrico e planos de gestão hídrica associados à estrutura de disposição de rejeitos, levando em consideração a base de conhecimentos, incluindo conhecimentos sobre mudanças climáticas, bacias hidrológicas e hidrogeológicas a montante e a jusante, o local da mina, o planejamento da mina e as operações gerais e a integridade das estrutura de disposição de rejeitos ao longo de todo o seu ciclo de vida. O programa de gestão hídrica deve ser elaborado de modo a oferecer proteção contra descargas não intencionais.",
@@ -355,7 +347,7 @@ export const REQUIREMENTS: RequirementContent[] = [
       "Develop, implement and maintain a water balance model and associated water management plans for the tailings facility, taking into account the knowledge base including climate change, upstream and downstream hydrological and hydrogeological basins, the mine site, mine planning and overall operations and the integrity of the tailings facility throughout its lifecycle. The water management programme must be designed to protect against unintentional releases.",
   },
   {
-    code: "5.5",
+    code: "5.4",
     themeNumber: 5,
     description:
       "Considerar todos os modos plausíveis de rupturas na estrutura, sua fundação, ombreiras, reservatório (depósito e lagoa de rejeitos), borda do reservatório e estruturas auxiliares para minimizar o risco a um nível tão baixo quanto razoavelmente possível (TBRP). Avaliações de riscos devem ser usadas para subsidiar o projeto.",
@@ -363,28 +355,36 @@ export const REQUIREMENTS: RequirementContent[] = [
       "Address all potential failure modes of the structure, its foundation, abutments, reservoir (tailings deposit and pond), reservoir rim and appurtenant structures to minimise risk to ALARP. Risk assessments must be used to inform the design.",
   },
   {
+    code: "5.5",
+    themeNumber: 5,
+    description:
+      "Desenvolver um projeto para cada estágio de construção da estrutura de disposição de rejeitos, incluindo, sem limitação, o dique de partida, alteamentos parciais e configurações provisórias, alteamento final e todos os estágios de fechamento.",
+    descriptionEn:
+      "Develop a design for each stage of construction of the tailings facility, including but not limited to start-up, partial raises and interim configurations, final raise, and all closure stages.",
+  },
+  {
     code: "5.6",
     themeNumber: 5,
     description:
-      "Desenvolver um projeto para cada estágio de construção da estrutura de disposição de rejeitos, incluindo, sem limitação, o dique de partida, alteamentos parciais e configurações provisórias, alteamento final e todos os estágios de fechamento. Projetar a fase de fechamento de uma maneira que cumpra todos os Requisitos do Padrão com detalhamento suficiente para demonstrar a viabilidade do cenário de fechamento e permitir a implementação de elementos do projeto durante a sua construção e operação, conforme o caso. O projeto deve incluir o fechamento progressivo e a reabilitação durante as operações.",
+      "Projetar a fase de fechamento de uma maneira que cumpra todos os Requisitos do Padrão com detalhamento suficiente para demonstrar a viabilidade do cenário de fechamento e permitir a implementação de elementos do projeto durante a sua construção e operação, conforme o caso. O projeto deve incluir o fechamento progressivo e a reabilitação durante as operações.",
     descriptionEn:
-      "Develop a design for each stage of construction of the tailings facility, including but not limited to start-up, partial raises and interim configurations, final raise, and all closure stages. Design the closure phase in a manner that meets all the Requirements of the Standard with sufficient detail to demonstrate the feasibility of the closure scenario and to allow implementation of elements of the design during construction and operation as appropriate. The design should include progressive closure and reclamation during operations.",
+      "Design the closure phase in a manner that meets all the Requirements of the Standard with sufficient detail to demonstrate the feasibility of the closure scenario and to allow implementation of elements of the design during construction and operation as appropriate. The design should include progressive closure and reclamation during operations.",
   },
   {
     code: "5.7",
     themeNumber: 5,
     description:
-      "Para uma proposta de nova estrutura de disposição de rejeitos classificada como de consequência \"Alta\", \"Muito Alta\" ou \"Extrema\", o Executivo Responsável deve confirmar que o projeto satisfaz o requisito de minimizar os riscos a um nível tão baixo quanto razoavelmente possível (TBRP) e aprovar medidas razoáveis adicionais que possam ser tomadas a jusante no sentido de reduzir ainda mais possíveis consequências para as pessoas e o meio ambiente. O Executivo Responsável deve explicar e documentar as decisões tomadas em relação à minimização dos riscos a um nível tão baixo quanto razoavelmente possível (TBRP) e a medidas adicionais a serem tomadas para reduzir as consequências.",
+      "Para uma proposta de nova estrutura de disposição de rejeitos classificada como de consequência \"Alta\", \"Muito Alta\" ou \"Extrema\", o Executivo Responsável deve confirmar que o projeto satisfaz o requisito de minimizar os riscos a um nível tão baixo quanto razoavelmente possível (TBRP) e aprovar medidas razoáveis adicionais que possam ser tomadas a jusante no sentido de reduzir ainda mais possíveis consequências para as pessoas e o meio ambiente. O Executivo Responsável deve explicar e documentar as decisões tomadas em relação à minimização dos riscos a um nível tão baixo quanto razoavelmente possível (TBRP) e a medidas adicionais a serem tomadas para reduzir as consequências. Para uma estrutura de disposição de rejeitos existente classificada como de consequência \"Alta\", \"Muito Alta\" ou \"Extrema\", o Executivo Responsável, ao realizar cada RPSB ou pelo menos a cada cinco anos, deve confirmar que o projeto cumpre o requisito de minimizar os riscos a um nível tão baixo quanto razoavelmente possível (TBRP) e procurará identificar e implementar medidas razoáveis adicionais que possam ser tomadas para reduzir possíveis consequências para as pessoas e o meio ambiente. O Executivo Responsável deve explicar e documentar suas decisões em relação a minimizar os riscos a um nível tão baixo quanto razoavelmente possível (TBRP) e a medidas adicionais de redução de consequências, em regime de consultas às partes externas quando pertinente.",
     descriptionEn:
-      "For a proposed new tailings facility classified as 'High', 'Very High' or 'Extreme', the Accountable Executive shall confirm that the design satisfies ALARP and shall approve additional reasonable steps that may be taken downstream, to further reduce potential consequences to people and the environment. The Accountable Executive shall explain and document the decisions with respect to ALARP and additional consequence reduction measures.",
+      "For a proposed new tailings facility classified as 'High', 'Very High' or 'Extreme', the Accountable Executive shall confirm that the design satisfies ALARP and shall approve additional reasonable steps that may be taken downstream, to further reduce potential consequences to people and the environment. The Accountable Executive shall explain and document the decisions with respect to ALARP and additional consequence reduction measures. For an existing tailings facility classified as 'High', 'Very High' or 'Extreme', the Accountable Executive, at the time of every DSR or at least every five years, shall confirm that the design satisfies ALARP and shall seek to identify and implement additional reasonable steps that may be taken to further reduce potential consequences to people and the environment. The Accountable Executive shall explain and document the decisions with respect to ALARP and additional consequence reduction measures, in consultation with external parties as appropriate.",
   },
   {
     code: "5.8",
     themeNumber: 5,
     description:
-      "Para uma estrutura de disposição de rejeitos existente classificada como de consequência \"Alta\", \"Muito Alta\" ou \"Extrema\", o Executivo Responsável, ao realizar cada RPSB ou pelo menos a cada cinco anos, deve confirmar que o projeto cumpre o requisito de minimizar os riscos a um nível tão baixo quanto razoavelmente possível (TBRP) e procurará identificar e implementar medidas razoáveis adicionais que possam ser tomadas para reduzir possíveis consequências para as pessoas e o meio ambiente. O Executivo Responsável deve explicar e documentar suas decisões em relação a minimizar os riscos a um nível tão baixo quanto razoavelmente possível (TBRP) e a medidas adicionais de redução de consequências, em regime de consultas às partes externas quando pertinente. Quando outras medidas para reduzir as consequências de um modo de falha plausível em uma estrutura de disposição de rejeitos tomadas com base na análise de formação de brechas de ruptura tiverem se esgotado e o reassentamento preventivo não puder ser evitado, o Operador deve demonstrar conformidade com as normas internacionais para o reassentamento involuntário.",
+      "Quando outras medidas para reduzir as consequências de um modo de falha plausível em uma estrutura de disposição de rejeitos tomadas com base na análise de formação de brechas de ruptura tiverem se esgotado e o reassentamento preventivo não puder ser evitado, o Operador deve demonstrar conformidade com as normas internacionais para o reassentamento involuntário.",
     descriptionEn:
-      "For an existing tailings facility classified as 'High', 'Very High' or 'Extreme', the Accountable Executive, at the time of every DSR or at least every five years, shall confirm that the design satisfies ALARP and shall seek to identify and implement additional reasonable steps that may be taken to further reduce potential consequences to people and the environment. The Accountable Executive shall explain and document the decisions with respect to ALARP and additional consequence reduction measures, in consultation with external parties as appropriate. Where other measures to reduce the consequences of a tailings facility credible failure mode as per the breach analysis have been exhausted, and pre-emptive resettlement cannot be avoided, the Operator shall demonstrate conformance with international standards for involuntary resettlement.",
+      "Where other measures to reduce the consequences of a tailings facility credible failure mode as per the breach analysis have been exhausted, and pre-emptive resettlement cannot be avoided, the Operator shall demonstrate conformance with international standards for involuntary resettlement.",
   },
 
   // Princípio 6 — Construir e operar gerenciando riscos
@@ -532,9 +532,9 @@ export const REQUIREMENTS: RequirementContent[] = [
     code: "8.7",
     themeNumber: 8,
     description:
-      "Contratar uma empresa de engenharia com expertise e experiência em projetos e na construção de estruturas de disposição de rejeitos de complexidade comparável para prestar serviços ao EdR na operação das estruturas de disposição de rejeitos e de instalações fechadas com classificação de consequências \"Alta\", \"Muito Alta\" e \"Extrema\" que estiverem na fase ativa de fechamento. Exigir que a empresa designe um engenheiro sênior, aprovado pelo Operador, para representar a empresa como EdR e verificar se o indivíduo possui a experiência e as habilidades necessárias e se dispõe do tempo necessário para desempenhar essa função. Como alternativa, o Operador poderá designar um engenheiro da própria empresa com a expertise e a experiência necessárias em instalações comparáveis para exercer a função de EdR. Nesse caso, o EdR poderá delegar o projeto a uma empresa (\"Projetista de Registro\" - PdR), mas ele deverá se manter plenamente a par do projeto no exercício das suas responsabilidades como EdR. Independentemente de serem designados a partir dos quadros da empresa ou externamente, o EdR ou o PdR devem ser competentes e ter experiência compatível com a classificação de consequências e a complexidade das estruturas de disposição de rejeitos em questão.",
+      "Para estruturas de disposição de rejeitos com classificação de consequências \"Muito Alta\" ou \"Extrema\", estabelecer um Conselho Independente de Revisão de Rejeitos (CIRR). Para todas as demais instalações, o Operador poderá designar um revisor técnico sênior independente. O CIRR ou o revisor deverão ser designados nos estágios iniciais do processo de desenvolvimento do projeto, ser subordinados ao Executivo Responsável e certificar por escrito que seguem as melhores práticas estabelecidas para engenheiros para evitar conflitos de interesse.",
     descriptionEn:
-      "Engage an engineering firm with expertise and experience in the design and construction of tailings facilities of comparable complexity to provide EOR services for operating the tailings facility and for closed facilities with 'High', 'Very High' and 'Extreme' Consequence Classification, that are in the active closure phase. Require that the firm nominate a senior engineer, approved by the Operator, to represent the firm as the EOR, and verify that the individual has the necessary experience, skills and time to fulfil this role. Alternatively, the Operator may appoint an in-house engineer with expertise and experience in comparable facilities as the EOR. In this instance, the EOR may delegate the design to a firm ('Designer of Record') but shall remain thoroughly familiar with the design in discharging their responsibilities as EOR. Whether the EOR or the DOR is in-house or external, they must be competent and have experience appropriate to the Consequence Classification and complexity of the tailings facility.",
+      "For tailings facilities with Consequence Classification of 'Very High' or 'Extreme', appoint an Independent Tailings Review Board (ITRB). For all other facilities, the Operator may appoint a senior independent technical reviewer. The ITRB or the reviewer shall be appointed early in the project development process, report to the Accountable Executive and certify in writing that they follow best practices for engineers in avoiding conflicts of interest.",
   },
 
   // Princípio 9 — Engenheiro de Registro
@@ -542,12 +542,20 @@ export const REQUIREMENTS: RequirementContent[] = [
     code: "9.1",
     themeNumber: 9,
     description:
+      "Contratar uma empresa de engenharia com expertise e experiência em projetos e na construção de estruturas de disposição de rejeitos de complexidade comparável para prestar serviços ao EdR na operação das estruturas de disposição de rejeitos e de instalações fechadas com classificação de consequências \"Alta\", \"Muito Alta\" e \"Extrema\" que estiverem na fase ativa de fechamento. Exigir que a empresa designe um engenheiro sênior, aprovado pelo Operador, para representar a empresa como EdR e verificar se o indivíduo possui a experiência e as habilidades necessárias e se dispõe do tempo necessário para desempenhar essa função. Como alternativa, o Operador poderá designar um engenheiro da própria empresa com a expertise e a experiência necessárias em instalações comparáveis para exercer a função de EdR. Nesse caso, o EdR poderá delegar o projeto a uma empresa (\"Projetista de Registro\" - PdR), mas ele deverá se manter plenamente a par do projeto no exercício das suas responsabilidades como EdR. Independentemente de serem designados a partir dos quadros da empresa ou externamente, o EdR ou o PdR devem ser competentes e ter experiência compatível com a classificação de consequências e a complexidade das estruturas de disposição de rejeitos em questão.",
+    descriptionEn:
+      "Engage an engineering firm with expertise and experience in the design and construction of tailings facilities of comparable complexity to provide EOR services for operating the tailings facility and for closed facilities with 'High', 'Very High' and 'Extreme' Consequence Classification, that are in the active closure phase. Require that the firm nominate a senior engineer, approved by the Operator, to represent the firm as the EOR, and verify that the individual has the necessary experience, skills and time to fulfil this role. Alternatively, the Operator may appoint an in-house engineer with expertise and experience in comparable facilities as the EOR. In this instance, the EOR may delegate the design to a firm ('Designer of Record') but shall remain thoroughly familiar with the design in discharging their responsibilities as EOR. Whether the EOR or the DOR is in-house or external, they must be competent and have experience appropriate to the Consequence Classification and complexity of the tailings facility.",
+  },
+  {
+    code: "9.2",
+    themeNumber: 9,
+    description:
       "Habilitar o EdR por meio de um contrato por escrito que descreva claramente sua autoridade, função e responsabilidades ao longo de todo o ciclo de vida das estruturas de disposição de rejeitos e durante processos de transferência de propriedade da mina. O contrato por escrito deve descrever claramente as obrigações do Operador perante o EdR para apoiar o desempenho eficaz do EdR.",
     descriptionEn:
       "Empower the EOR through a written agreement that clearly describes their authority, role and responsibilities throughout the tailings facility lifecycle, and during change of ownership of mining properties. The written agreement must clearly describe the obligations of the Operator to the EOR, to support the effective performance of the EOR.",
   },
   {
-    code: "9.2",
+    code: "9.3",
     themeNumber: 9,
     description:
       "Estabelecer e implementar um programa de gestão da qualidade para todas as obras de engenharia, as interações entre o EdR, o RTER e o Executivo Responsável e o seu envolvimento no ciclo de vida das estruturas de disposição de rejeitos conforme a necessidade para confirmar que a implementação e a intenção do projeto estão sendo observadas.",
@@ -555,7 +563,7 @@ export const REQUIREMENTS: RequirementContent[] = [
       "Establish and implement a programme to manage the quality of all engineering work, the interactions between the EOR, the RTFE and the Accountable Executive, and their involvement in the tailings facility lifecycle as necessary to confirm that both the implementation of the design and the design intent are met.",
   },
   {
-    code: "9.3",
+    code: "9.4",
     themeNumber: 9,
     description:
       "Considerando seu possível impacto nos riscos associados a uma estrutura de disposição de rejeitos, a seleção do EdR deverá ser decidida pelo Executivo Responsável e informada, mas não decidida, pelo pessoal da empresa responsável pela área de compras e contratações.",
@@ -563,20 +571,12 @@ export const REQUIREMENTS: RequirementContent[] = [
       "Given its potential impact on the risks associated with a tailings facility, the selection of the EOR shall be decided by the Accountable Executive and informed, but not decided, by procurement personnel.",
   },
   {
-    code: "9.4",
+    code: "9.5",
     themeNumber: 9,
     description:
       "Caso seja necessário substituir o EdR (quer ele seja externo ou do quadro da empresa), desenvolver um plano detalhado para uma transferência completa de dados, informações, conhecimentos e experiência com os procedimentos de construção e com os materiais usados nas obras.",
     descriptionEn:
       "Where it becomes necessary to change the EOR (whether a firm or an in-house employee), develop a detailed plan for the comprehensive transfer of data, information, knowledge and experience with the construction procedures and materials.",
-  },
-  {
-    code: "9.5",
-    themeNumber: 9,
-    description:
-      "Para estruturas de disposição de rejeitos com classificação de consequências \"Muito Alta\" ou \"Extrema\", estabelecer um Conselho Independente de Revisão de Rejeitos (CIRR). Para todas as demais instalações, o Operador poderá designar um revisor técnico sênior independente. O CIRR ou o revisor deverão ser designados nos estágios iniciais do processo de desenvolvimento do projeto, ser subordinados ao Executivo Responsável e certificar por escrito que seguem as melhores práticas estabelecidas para engenheiros para evitar conflitos de interesse.",
-    descriptionEn:
-      "For tailings facilities with Consequence Classification of 'Very High' or 'Extreme', appoint an Independent Tailings Review Board (ITRB). For all other facilities, the Operator may appoint a senior independent technical reviewer. The ITRB or the reviewer shall be appointed early in the project development process, report to the Accountable Executive and certify in writing that they follow best practices for engineers in avoiding conflicts of interest.",
   },
 
   // Princípio 10 — Níveis de revisão

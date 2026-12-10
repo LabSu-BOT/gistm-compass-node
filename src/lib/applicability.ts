@@ -5,13 +5,12 @@ import { POST_FAILURE_ONLY } from "@/lib/assessment-rubric";
 /**
  * "Não se aplica" automático (item 12).
  *
- * Requisitos cujo texto oficial vale só para estruturas EXISTENTES não se
- * aplicam a uma estrutura cadastrada como nova ou em construção. A lista foi
- * levantada a partir do texto de cada requisito (começam com "Para
- * instalações existentes…", "Para estruturas existentes…" etc.).
- * VALIDAR com a equipe técnica antes de publicar; para mudar, edite só esta lista.
+ * Requisitos que valem só para estruturas EXISTENTES não se aplicam a uma
+ * estrutura cadastrada como nova ou em construção. Na numeração oficial, só o
+ * 4.7 é inteiro assim; os demais casos (3.2b, 5.7d–f…) são critérios e ficam
+ * em `criterion-applicability.ts`.
  */
-export const ONLY_EXISTING_FACILITIES = ["1.1", "3.3", "4.7", "5.2", "5.8"];
+export const ONLY_EXISTING_FACILITIES = ["4.7"];
 
 export const NEW_PHASES: InstallationPhase[] = ["NOVA", "EM_CONSTRUCAO"];
 
