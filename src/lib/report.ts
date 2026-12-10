@@ -91,10 +91,10 @@ export async function computeInstallationReport(
   const overallCompliance = applicable > 0 ? Math.round((totalmente / applicable) * 100) : null;
 
   const distributionSegments: DistributionSegment[] = [
-    { key: "total", label: "Atende totalmente", value: totalmente, color: STATUS_COLORS.good },
-    { key: "parcial", label: "Atende parcialmente", value: parcialmente, color: STATUS_COLORS.warning },
-    { key: "nao", label: "Não atende", value: naoAtende, color: STATUS_COLORS.critical },
-    { key: "na", label: "Não se aplica", value: naoSeAplica, color: STATUS_COLORS.muted },
+    { key: "total", label: lang === "en" ? "Meets" : "Atende totalmente", value: totalmente, color: STATUS_COLORS.good },
+    { key: "parcial", label: lang === "en" ? "Partially meets" : "Atende parcialmente", value: parcialmente, color: STATUS_COLORS.warning },
+    { key: "nao", label: lang === "en" ? "Does not meet" : "Não atende", value: naoAtende, color: STATUS_COLORS.critical },
+    { key: "na", label: lang === "en" ? "Not applicable" : "Não se aplica", value: naoSeAplica, color: STATUS_COLORS.muted },
   ];
 
   const principleBars: RankedBarItem[] = principles.map((p) => {

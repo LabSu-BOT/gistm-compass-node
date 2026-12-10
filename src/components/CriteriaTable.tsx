@@ -77,7 +77,7 @@ export function CriteriaTable({
                       <p className="min-w-0 text-sm text-mineral-800">{text}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <ClassificationBadge value={eff.cls} />
+                      <ClassificationBadge value={eff.cls} lang={lang} />
                       <span
                         className={clsx(
                           "rounded-full px-2 py-0.5 text-[10px] font-semibold",

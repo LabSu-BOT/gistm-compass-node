@@ -17,19 +17,20 @@ import type { FinalClassification, GapCriticality } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
-const CLASSIFICATION_OPTIONS: { value: string; label: string; dot: string }[] = [
-  { value: "ATENDE_TOTALMENTE", label: "Meets", dot: "bg-state-ok" },
-  { value: "ATENDE_PARCIALMENTE", label: "Partial", dot: "bg-status-warn" },
-  { value: "NAO_ATENDE", label: "Does not meet", dot: "bg-state-bad" },
-  { value: "NAO_SE_APLICA", label: "Not applicable", dot: "bg-mineral-300" },
-  { value: "NAO_AVALIADO", label: "Not analyzed", dot: "bg-mineral-200" },
+// Rótulos dos filtros no idioma escolhido (antes ficavam sempre em inglês).
+const CLASSIFICATION_OPTIONS = (lang: "pt" | "en"): { value: string; label: string; dot: string }[] => [
+  { value: "ATENDE_TOTALMENTE", label: lang === "en" ? "Meets" : "Atende", dot: "bg-state-ok" },
+  { value: "ATENDE_PARCIALMENTE", label: lang === "en" ? "Partial" : "Parcial", dot: "bg-status-warn" },
+  { value: "NAO_ATENDE", label: lang === "en" ? "Does not meet" : "Não atende", dot: "bg-state-bad" },
+  { value: "NAO_SE_APLICA", label: lang === "en" ? "Not applicable" : "Não se aplica", dot: "bg-mineral-300" },
+  { value: "NAO_AVALIADO", label: lang === "en" ? "Not analyzed" : "Sem análise", dot: "bg-mineral-200" },
 ];
 
-const CRITICALITY_OPTIONS: { value: string; label: string; dot: string }[] = [
-  { value: "ALTA", label: "High", dot: "bg-state-bad" },
-  { value: "MEDIA", label: "Medium", dot: "bg-status-warn" },
-  { value: "BAIXA", label: "Low", dot: "bg-state-ok" },
-  { value: "NAO_SE_APLICA", label: "No gap", dot: "bg-mineral-300" },
+const CRITICALITY_OPTIONS = (lang: "pt" | "en"): { value: string; label: string; dot: string }[] => [
+  { value: "ALTA", label: lang === "en" ? "High" : "Alta", dot: "bg-state-bad" },
+  { value: "MEDIA", label: lang === "en" ? "Medium" : "Média", dot: "bg-status-warn" },
+  { value: "BAIXA", label: lang === "en" ? "Low" : "Baixa", dot: "bg-state-ok" },
+  { value: "NAO_SE_APLICA", label: lang === "en" ? "No gap" : "Sem gap", dot: "bg-mineral-300" },
 ];
 
 const FILTER_KEYS = ["p", "cls", "crit", "st", "q", "theme"];
@@ -396,7 +397,7 @@ export default async function RequisitosPage({
               paramKey="cls"
               params={sp}
               info={<ClassificationInfo />}
-              options={CLASSIFICATION_OPTIONS.map((o) => ({
+              options={CLASSIFICATION_OPTIONS(lang).map((o) => ({
                 ...o,
                 count: countWhere("cls", (id) => (effective(id).cls ?? "NAO_AVALIADO") === o.value),
               }))}
@@ -406,7 +407,7 @@ export default async function RequisitosPage({
               paramKey="crit"
               params={sp}
               info={<CriticalityInfo />}
-              options={CRITICALITY_OPTIONS.map((o) => ({
+              options={CRITICALITY_OPTIONS(lang).map((o) => ({
                 ...o,
                 count: countWhere("crit", (id) => effective(id).crit === o.value),
               }))}
@@ -419,7 +420,7 @@ export default async function RequisitosPage({
           <p className="text-xs font-medium text-mineral-600">
             {visibleCount}/{totalRequirements}
           </p>
-          <StatusLegend />
+          <StatusLegend lang={lang} />
         </div>
 
         {visibleThemes.length === 0 ? (
@@ -448,7 +449,7 @@ export default async function RequisitosPage({
                           className="flex items-center gap-3 px-5 py-2.5 hover:bg-mineral-50"
                           title={pick(req.title, req.titleEn)}
                         >
-                          <ClassificationIcon value={e.cls} validated={e.validated} />
+                          <ClassificationIcon value={e.cls} validated={e.validated} lang={lang} />
                           <span className="w-10 shrink-0 font-mono text-xs tabular-nums text-mineral-500">{req.code}</span>
                           <span className="min-w-0 flex-1 truncate text-sm font-medium text-mineral-800">
                             {shortTitle(req.code, pick(req.title, req.titleEn), lang)}
@@ -462,7 +463,7 @@ export default async function RequisitosPage({
                               Rever
                             </span>
                           )}
-                          <CriticalityBars value={e.crit} muted />
+                          <CriticalityBars value={e.crit} muted lang={lang} />
                         </Link>
                       </li>
                     );
