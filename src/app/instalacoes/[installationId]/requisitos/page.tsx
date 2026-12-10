@@ -81,23 +81,22 @@ export default async function RequisitosPage({
   const selSt = paramValues(sp, "st");
   const query = q.trim().toLowerCase();
 
-  // Busca também no conteúdo das evidências vinculadas.
+  // Busca também no conteúdo das evidências vinculadas, filtrada no banco
+  // (antes o texto inteiro do documento vinha uma vez para cada evidência).
   let requirementIdsMatchingContent = new Set<string>();
   if (query) {
     const evidences = await prisma.evidence.findMany({
-      where: { document: { installationId: installation.id } },
-      select: { requirementId: true, excerpt: true, document: { select: { extractedText: true, title: true } } },
+      where: {
+        document: { installationId: installation.id },
+        OR: [
+          { excerpt: { contains: query, mode: "insensitive" } },
+          { document: { title: { contains: query, mode: "insensitive" } } },
+          { document: { extractedText: { contains: query, mode: "insensitive" } } },
+        ],
+      },
+      select: { requirementId: true },
     });
-    requirementIdsMatchingContent = new Set(
-      evidences
-        .filter(
-          (e) =>
-            e.excerpt.toLowerCase().includes(query) ||
-            e.document.title.toLowerCase().includes(query) ||
-            (e.document.extractedText ?? "").toLowerCase().includes(query)
-        )
-        .map((e) => e.requirementId)
-    );
+    requirementIdsMatchingContent = new Set(evidences.map((e) => e.requirementId));
   }
 
   const themes = principles.flatMap((p) => p.themes);
@@ -122,7 +121,12 @@ export default async function RequisitosPage({
 
   const validatedCount = assessments.filter((a) => a.status === "VALIDADO").length;
   const aiCount = assessments.filter((a) => a.aiClassification !== null).length;
-  const pendingValidation = assessments.filter((a) => a.status === "EM_REVISAO").length;
+  // "Para validar" = tem sugestão e ainda não foi validado; a mesma regra do
+  // filtro abaixo (antes o topo e o filtro davam números diferentes).
+  const pendingValidation = allRequirements.filter((r) => {
+    const e = effective(r.id);
+    return !e.validated && e.cls !== null;
+  }).length;
   const reviewCount = assessments.filter((a) => a.reviewFlag).length;
 
   const matches = (reqId: string, code: string, title: string, titleEn: string | null, themeId: string, themeNumber: number, opts: { skip?: string } = {}) => {
@@ -140,7 +144,8 @@ export default async function RequisitosPage({
     const matchesSt =
       opts.skip === "st" ||
       selSt.length === 0 ||
-      selSt.includes(e.validated ? "validado" : "pendente") ||
+      (e.validated && selSt.includes("validado")) ||
+      (!e.validated && e.cls !== null && selSt.includes("pendente")) ||
       (e.review && selSt.includes("rever"));
     return matchesQuery && matchesTheme && matchesP && matchesCls && matchesCrit && matchesSt;
   };
@@ -373,7 +378,7 @@ export default async function RequisitosPage({
             paramKey="st"
             params={sp}
             options={[
-              { value: "pendente", label: lang === "en" ? "To validate" : "Para validar", count: countWhere("st", (id) => !effective(id).validated) },
+              { value: "pendente", label: lang === "en" ? "To validate" : "Para validar", count: countWhere("st", (id) => !effective(id).validated && effective(id).cls !== null) },
               { value: "validado", label: lang === "en" ? "Validated" : "Validados", count: countWhere("st", (id) => effective(id).validated) },
               ...(reviewCount > 0
                 ? [{ value: "rever", label: lang === "en" ? "Review" : "Rever", dot: "bg-status-warn", count: countWhere("st", (id) => effective(id).review) }]

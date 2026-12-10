@@ -170,6 +170,13 @@ export default async function RelatorioPage({
         </Section>
 
         <Section index={next()} title={lang === "en" ? "Compliance percentages" : "Percentuais de atendimento"}>
+          {report.analyzedCount > report.validatedCount && (
+            <p className="mb-2 rounded-lg border border-state-warn-line bg-state-warn-soft px-3 py-2 text-xs text-mineral-900">
+              {lang === "en"
+                ? `Includes ${report.analyzedCount - report.validatedCount} AI suggestion(s) not yet validated by a reviewer. The structure list and the comparison count only validated requirements.`
+                : `Inclui ${report.analyzedCount - report.validatedCount} sugestão(ões) da IA ainda não validada(s) por um revisor. A lista de estruturas e a comparação contam só os requisitos validados.`}
+            </p>
+          )}
           <table className="w-full text-sm">
             <tbody className="divide-y divide-mineral-100 print:divide-mineral-300">
               <Row label="Atendimento geral" value={report.overallCompliance !== null ? `${report.overallCompliance}%` : "—"} />
