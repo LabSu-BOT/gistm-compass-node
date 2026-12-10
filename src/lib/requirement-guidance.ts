@@ -1,4 +1,6 @@
 /**
+ * CRITÉRIO DA EQUIPE (não é texto do GISTM).
+ *
  * Guia de julgamento por requisito do GISTM: onde procurar a evidência e o
  * que costuma separar "Atende", "Parcial" e "Não atende". É genérico (vale
  * para qualquer estrutura): foi escrito a partir do texto do GISTM, dos

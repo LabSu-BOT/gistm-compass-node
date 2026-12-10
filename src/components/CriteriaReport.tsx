@@ -38,6 +38,10 @@ export function CriteriaStatusNote({
           `The assessment is based only on information received up to ${cutoffText}. `
         )}
       {t(
+        `Critérios dos protocolos de conformidade do GISTM (ICMM). Esta é uma Gap Analysis, não uma verificação independente de conformidade. `,
+        `Criteria from the GISTM conformance protocols (ICMM). This is a gap analysis, not an independent conformance verification. `
+      )}
+      {t(
         `${validated} de ${total} critérios validados por uma pessoa; os demais são sugestões da IA ainda não validadas`,
         `${validated} of ${total} criteria validated by a reviewer; the others are AI suggestions not yet validated`
       )}

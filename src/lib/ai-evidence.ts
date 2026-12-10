@@ -344,7 +344,10 @@ function buildUserPrompt(
     (opts.profile ? `PERFIL DA ESTRUTURA (informado no cadastro):\n${opts.profile}\n\n` : "") +
     `Critérios a classificar (um resultado para cada):\n` +
     criteria.map((c) => `${c.label}) ${c.text}`).join("\n") +
-    (guidance ? `\n\nGUIA DE JULGAMENTO DESTE REQUISITO:\n${guidance}` : "") +
+    (guidance
+      ? `\n\nGUIA DE JULGAMENTO DA EQUIPE PARA ESTE REQUISITO (orientação de quem avalia; o que vale é o ` +
+        `texto do requisito e dos critérios):\n${guidance}`
+      : "") +
     (examples.length > 0
       ? `\n\nDECISÕES JÁ VALIDADAS PELA EQUIPE EM OUTRAS ESTRUTURAS (use só como referência de régua e de ` +
         `redação; os fatos delas NÃO valem para esta estrutura):\n` +

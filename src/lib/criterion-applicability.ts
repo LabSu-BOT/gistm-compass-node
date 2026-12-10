@@ -3,10 +3,11 @@ import type { Installation, InstallationPhase } from "@prisma/client";
 /**
  * Aplicabilidade de cada critério (a, b, c…) a partir do perfil da estrutura.
  *
- * As regras vêm do próprio texto do GISTM e dos protocolos de conformidade
- * ("para estruturas novas", "para estruturas existentes", "Muito Alta ou
- * Extrema", "em caso de ruptura catastrófica"…), então valem para qualquer
- * estrutura. Quando o perfil não informa o dado (null), a regra não decide e a
+ * As regras são uma INTERPRETAÇÃO DA EQUIPE do texto do GISTM e dos
+ * protocolos de conformidade ("para estruturas novas", "para estruturas
+ * existentes", "Muito Alta ou Extrema", "em caso de ruptura catastrófica"…),
+ * e valem para qualquer estrutura. Entram como sugestão, identificadas como
+ * "Regra da equipe", e a pessoa confirma ao validar. Quando o perfil não informa o dado (null), a regra não decide e a
  * IA avalia a aplicabilidade pela documentação.
  *
  * Calibração: com o perfil de uma estrutura existente, de consequência Muito
@@ -229,7 +230,12 @@ export function profilePrompt(p: FacilityProfile): string {
   ].join("\n");
 }
 
-const PROFILE_PREFIX = { pt: "Perfil da estrutura: ", en: "Facility profile: " } as const;
+// O prefixo deixa claro que é regra de aplicabilidade da equipe (leitura do
+// texto do GISTM pelo perfil), não texto do Standard; a pessoa confirma.
+const PROFILE_PREFIX = {
+  pt: "Regra da equipe (perfil da estrutura): ",
+  en: "Team rule (facility profile): ",
+} as const;
 
 /** Texto gravado na evidência de um "Não se aplica" vindo do perfil. */
 export function profileReason(na: NotApplicable, language: "pt" | "en"): string {

@@ -2,6 +2,8 @@ import type { FinalClassification } from "@prisma/client";
 
 // Régua de avaliação usada pela IA, pela heurística e pelo ícone "i".
 // Calibrada contra uma Gap Analysis real feita por especialistas (218 itens).
+// As definições dos níveis seguem o protocolo; os padrões de decisão
+// (EVIDENCE_RULES) são critério da equipe, não texto do GISTM.
 
 // As definições abrem com o texto usado no relatório de Gap Analysis
 // ("Meets", "Partially meets", "Does not meet", "Not applicable"); o

@@ -56,6 +56,12 @@ export function CriteriaTable({
         }
       />
       <div className="px-5 py-4">
+        <p className="mb-3 text-[11px] leading-relaxed text-mineral-500">
+          {t(
+            "Critérios do protocolo de conformidade do GISTM (ICMM). O \"Não se aplica\" automático pelo perfil e o guia de julgamento usado pela IA são critérios da equipe, não texto do Standard: confirme ao validar.",
+            "Criteria from the GISTM conformance protocol (ICMM). The automatic \"Not applicable\" from the facility profile and the judgment guide used by the AI are team criteria, not text of the Standard: confirm when validating."
+          )}
+        </p>
         {rows.length === 0 ? (
           <EmptyState>{t("Este requisito não tem critérios no catálogo.", "This requirement has no criteria in the catalog.")}</EmptyState>
         ) : (

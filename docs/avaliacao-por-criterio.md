@@ -6,6 +6,17 @@ cada um dos 77 requisitos é dividido nos seus critérios auditáveis (a, b, c�
 critério há um nível de conformidade, a evidência com a fonte, a lacuna e a
 ação requerida. O requisito é a consolidação dos critérios.
 
+O que é texto oficial e o que é critério da equipe:
+
+- **Texto oficial:** os 77 requisitos (GISTM) e os 219 critérios (protocolos
+  de conformidade do ICMM), na numeração oficial.
+- **Critério da equipe:** as regras de "Não se aplica" pelo perfil, o guia de
+  julgamento por requisito e os padrões de decisão da régua. Eles reproduzem
+  o julgamento de especialistas e aparecem identificados como "Regra da
+  equipe"; a pessoa confirma ao validar.
+- O resultado é uma Gap Analysis, não uma verificação independente de
+  conformidade.
+
 O método vale para qualquer estrutura. Ele não depende de uma estrutura de
 referência: uma Gap Analysis real foi usada só para conferir as regras e
 calibrar a régua.
