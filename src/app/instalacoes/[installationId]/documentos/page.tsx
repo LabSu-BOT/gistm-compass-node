@@ -113,8 +113,8 @@ export default async function DocumentosPage({
         info={
           <InfoTip label={lang === "en" ? "About Documents" : "Sobre a Documentação"}>
             {lang === "en"
-              ? "Documents are the base the AI reads to suggest the classification of each requirement. PDF, Word (.docx), Excel (.xlsx), .txt and .md files have their text read; images and other formats are matched by name only. Limit of 50 MB per file."
-              : "A Documentação é a base que a IA lê para sugerir a classificação de cada requisito. PDF, Word (.docx), Excel (.xlsx), .txt e .md têm o texto lido; imagens e outros formatos entram só pelo nome. Limite de 50 MB por arquivo."}
+              ? "Documents are the base the AI reads to suggest the classification of each requirement. PDF, Word (.docx), Excel (.xlsx), .txt and .md files have their text read; images and other formats are matched by name only. No size limit per file; files over 200 MB are stored without text reading."
+              : "A Documentação é a base que a IA lê para sugerir a classificação de cada requisito. PDF, Word (.docx), Excel (.xlsx), .txt e .md têm o texto lido; imagens e outros formatos entram só pelo nome. Sem limite de tamanho por arquivo; acima de 200 MB o arquivo é guardado, sem leitura de texto."}
           </InfoTip>
         }
         action={<ImportButton

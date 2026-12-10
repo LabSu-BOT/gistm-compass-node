@@ -143,7 +143,7 @@ export async function finishImport(installationId: string, imported: number, ski
   if (imported === 0) {
     await flash(`Nenhum arquivo importado. Formato ou tamanho não aceito: ${skipped.slice(0, 3).join(", ")}${skipped.length > 3 ? "…" : ""}`, "warn");
   } else if (skipped.length > 0) {
-    await flash(`${imported} arquivo(s) importado(s). ${skipped.length} ignorado(s) (formato ou mais de 50 MB): ${skipped.slice(0, 3).join(", ")}${skipped.length > 3 ? "…" : ""}`, "warn");
+    await flash(`${imported} arquivo(s) importado(s). ${skipped.length} ignorado(s) (formato não aceito):${skipped.slice(0, 3).join(", ")}${skipped.length > 3 ? "…" : ""}`, "warn");
   } else {
     await flash(imported === 1 ? "Documento importado." : `${imported} documentos importados.`);
   }

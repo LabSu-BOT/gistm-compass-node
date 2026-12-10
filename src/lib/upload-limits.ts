@@ -24,14 +24,15 @@ const ALLOWED_EXTENSIONS = new Set([
   ".dwg",
 ]);
 
-const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB (envio pelo servidor)
-
 /**
- * Envio direto ao bucket (S3): o arquivo não passa pelo servidor, então o
- * limite é bem maior. Acima de MAX_TEXT_EXTRACTION_BYTES o documento entra,
- * mas sem leitura de texto, para não estourar a memória do servidor.
+ * Sem limite de tamanho por arquivo na plataforma. O teto de 5GB é o máximo
+ * de um único upload no S3 (acima disso o S3 exige envio em partes).
  */
-export const MAX_DIRECT_FILE_SIZE_BYTES = 1024 * 1024 * 1024; // 1GB
+export const MAX_DIRECT_FILE_SIZE_BYTES = 5 * 1024 * 1024 * 1024; // 5GB (teto do S3)
+/**
+ * Acima disso o documento entra, mas sem leitura de texto pela IA, para não
+ * estourar a memória do servidor. Não é limite de upload.
+ */
 export const MAX_TEXT_EXTRACTION_BYTES = 200 * 1024 * 1024; // 200MB
 
 export function isAllowedExtension(ext: string) {
@@ -42,11 +43,6 @@ export function assertUploadAllowed(file: File, ext: string) {
   if (!ALLOWED_EXTENSIONS.has(ext)) {
     throw new Error(
       `Tipo de arquivo "${ext || "sem extensão"}" não é aceito. Formatos aceitos: ${Array.from(ALLOWED_EXTENSIONS).join(", ")}.`
-    );
-  }
-  if (file.size > MAX_FILE_SIZE_BYTES) {
-    throw new Error(
-      `"${file.name}" tem ${(file.size / (1024 * 1024)).toFixed(1)}MB, acima do limite de ${MAX_FILE_SIZE_BYTES / (1024 * 1024)}MB por arquivo.`
     );
   }
 }

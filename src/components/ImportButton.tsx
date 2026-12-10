@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { UploadCloud, FileText, FolderInput, ChevronDown, Loader2 } from "lucide-react";
+import { UploadCloud, FileText, FolderInput, ChevronDown, Loader2, X } from "lucide-react";
 
 /** Tamanho máximo de cada envio. O servidor recusa requisições grandes. */
 const BATCH_BYTES = 8 * 1024 * 1024;
-/** Limite por arquivo da plataforma (ver upload-limits.ts). */
-const MAX_FILE_BYTES = 50 * 1024 * 1024;
+/** Teto por arquivo (teto do S3 para upload direto, ver upload-limits.ts). */
+const MAX_FILE_BYTES = 5 * 1024 * 1024 * 1024;
 
 /**
  * Botão único "Importar" (item 22). Ao clicar, o usuário escolhe entre
@@ -34,6 +34,14 @@ export function ImportButton({
   const filesRef = useRef<HTMLInputElement>(null);
   const folderRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  // Cancelamento: impede novos envios e aborta os uploads em andamento.
+  const cancelRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  function cancelImport() {
+    cancelRef.current = true;
+    abortRef.current?.abort();
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -48,6 +56,9 @@ export function ImportButton({
     if (!input || !input.files || input.files.length === 0 || progress) return;
     const all = Array.from(input.files);
     input.value = "";
+    cancelRef.current = false;
+    abortRef.current = new AbortController();
+    const signal = abortRef.current.signal;
 
     // 1) Envio direto ao bucket (S3), sem passar pelo servidor: aceita
     //    arquivos grandes. Cada arquivo sobe e depois é registrado.
@@ -66,13 +77,15 @@ export function ImportButton({
       // Até 3 envios ao mesmo tempo.
       const queue = [...plan.uploads];
       const worker = async () => {
-        for (let u = queue.shift(); u; u = queue.shift()) {
+        for (let u = queue.shift(); u && !cancelRef.current; u = queue.shift()) {
           const f = all[u.index];
           try {
             let put: Response;
             try {
-              put = await fetch(u.url, { method: "PUT", body: f });
+              put = await fetch(u.url, { method: "PUT", body: f, signal });
             } catch (e) {
+              // Cancelado pelo usuário: não é erro do bucket nem arquivo ignorado.
+              if (cancelRef.current) break;
               // Erro de rede sem resposta: em geral o bucket sem CORS liberado.
               networkErrors++;
               throw e;
@@ -89,6 +102,13 @@ export function ImportButton({
         }
       };
       await Promise.all([worker(), worker(), worker()]);
+      if (cancelRef.current) {
+        // Mantém o que já foi enviado e registrado; o resto não é processado.
+        await finishAction(importedDirect, skippedDirect);
+        setProgress(null);
+        router.refresh();
+        return;
+      }
       const directBlocked = importedDirect === 0 && networkErrors > 0 && networkErrors === plan.uploads.length;
       if (!directBlocked) {
         await finishAction(importedDirect, skippedDirect);
@@ -118,7 +138,7 @@ export function ImportButton({
 
     let imported = 0;
     setProgress({ done: 0, total: batches.length });
-    for (let i = 0; i < batches.length; i++) {
+    for (let i = 0; i < batches.length && !cancelRef.current; i++) {
       const fd = new FormData();
       for (const f of batches[i]) fd.append("files", f);
       try {
@@ -156,6 +176,16 @@ export function ImportButton({
           {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
         />
         <TriggerButton progress={progress} onClick={() => setOpen((v) => !v)} />
+        {progress && (
+          <button
+            type="button"
+            onClick={cancelImport}
+            className="ml-2 inline-flex items-center gap-1 rounded-full border border-mineral-300 bg-white px-4 py-2.5 text-sm font-semibold text-mineral-700 hover:bg-mineral-50"
+          >
+            <X size={14} />
+            Cancelar
+          </button>
+        )}
       </div>
 
       {open && (
