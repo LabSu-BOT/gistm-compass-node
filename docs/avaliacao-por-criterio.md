@@ -65,8 +65,11 @@ Regressão do catálogo e das regras: `npx tsx scripts/check-criteria.ts`.
 
 - `ANTHROPIC_API_KEY`: obrigatória para a análise por IA.
 - `ANTHROPIC_MODEL`: modelo (opcional).
-- `AI_AGENT_MAX_TURNS`: teto de consultas por requisito (padrão 30).
+- `AI_AGENT_MAX_TURNS`: teto de consultas por requisito (padrão 15).
+- `AI_READ_PAGE_CHARS`: tamanho de cada página que a IA lê de um documento (padrão 12000 caracteres).
 - `AI_BATCH_REAL_AI=true`: usa a IA também na análise em lote.
+
+Custo: as instruções, as ferramentas e o que a IA já leu ficam no cache de prompt da API, que cobra bem menos pela parte repetida a cada consulta. Cada análise registra no log do servidor uma linha `[ia]` com os tokens gastos (entrada, cache e saída).
 
 ## Limites conhecidos
 

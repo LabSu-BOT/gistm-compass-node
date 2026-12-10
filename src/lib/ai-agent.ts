@@ -27,10 +27,13 @@ import { tokenize } from "@/lib/ai-simulator";
 
 // Configurável para trocar de modelo sem nova versão do código.
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5";
-// Teto de segurança do laço agêntico. 16 não bastava para bases grandes
-// (centenas de documentos): a IA parava antes de ler o que precisava.
-const MAX_TURNS = Number(process.env.AI_AGENT_MAX_TURNS) || 30;
-const READ_PAGE_CHARS = 20000; // tamanho de cada página ao ler um documento
+// Teto de consultas por análise. Cada consulta reenvia a conversa inteira à
+// API, então o custo cresce rápido com o número de consultas. 15 dá folga para
+// localizar e ler os documentos de um requisito; ajustável no ambiente.
+const MAX_TURNS = Number(process.env.AI_AGENT_MAX_TURNS) || 15;
+// Tamanho de cada página ao ler um documento. Páginas menores deixam a IA ler
+// só o trecho que interessa, em vez de 20 mil caracteres de uma vez.
+const READ_PAGE_CHARS = Number(process.env.AI_READ_PAGE_CHARS) || 12000;
 const SEARCH_SNIPPET_CHARS = 500;
 const MAX_SEARCH_HITS = 12;
 
@@ -62,6 +65,15 @@ export interface AgentRunResult {
   // Quando um `finalTool` é fornecido e a IA o chama, o input (JSON já validado
   // pela API — sem parsing frágil) vem aqui e o laço encerra.
   finalToolInput?: Record<string, unknown>;
+  usage: AgentUsage; // tokens gastos na análise, somando todas as chamadas
+}
+
+export interface AgentUsage {
+  calls: number;
+  inputTokens: number; // entrada cobrada a preço cheio
+  cacheWriteTokens: number; // entrada gravada no cache
+  cacheReadTokens: number; // entrada lida do cache (bem mais barata)
+  outputTokens: number;
 }
 
 /**
@@ -132,12 +144,15 @@ const TOOLS: Anthropic.Tool[] = [
 function runListar(docs: DocRow[]): string {
   if (docs.length === 0) return "Não há documentos enviados para esta instalação.";
   const linhas = docs.map((d) => {
-    const chars = d.chars;
-    const paginas = chars > 0 ? Math.ceil(chars / READ_PAGE_CHARS) : 0;
-    const nota = chars === 0 ? " [sem texto extraído — indexado só por título/metadados]" : ` (${chars} caract., ${paginas} pág.)`;
-    return `- id=${d.id} | tipo: ${d.type} | "${d.title}"${nota}`;
+    // Linha curta: com centenas de documentos, a lista é reenviada a cada
+    // consulta, então cada caractere aqui se multiplica no custo.
+    const paginas = d.chars > 0 ? `${Math.ceil(d.chars / READ_PAGE_CHARS)}p` : "sem texto";
+    return `${d.id}|${d.type}|${d.title}|${paginas}`;
   });
-  return `${docs.length} documento(s) na instalação:\n${linhas.join("\n")}`;
+  return (
+    `${docs.length} documento(s). Formato: id|tipo|título|páginas ("sem texto" = só título, ` +
+    `sem texto extraído).\n${linhas.join("\n")}`
+  );
 }
 
 async function runBuscar(installationId: string, docs: DocRow[], consulta: string): Promise<string> {
@@ -224,6 +239,46 @@ function withUserNote(messages: Anthropic.MessageParam[], note: string): Anthrop
 }
 
 // ---------------------------------------------------------------------------
+// Cache de prompt e contagem de tokens
+// ---------------------------------------------------------------------------
+
+/**
+ * Marca o fim da conversa como ponto de cache. A cada consulta a IA recebe de
+ * novo tudo o que já leu; com o cache, essa parte repetida é cobrada a uma
+ * fração do preço. Só a última mensagem leva a marca (a API aceita até 4), e
+ * a cópia não altera o histórico guardado no laço.
+ */
+function withCacheMark(messages: Anthropic.MessageParam[]): Anthropic.MessageParam[] {
+  if (messages.length === 0) return messages;
+  const last = messages[messages.length - 1];
+  const blocks =
+    typeof last.content === "string"
+      ? [{ type: "text" as const, text: last.content }]
+      : [...last.content];
+  if (blocks.length === 0) return messages;
+  const ultimo = blocks[blocks.length - 1];
+  blocks[blocks.length - 1] = { ...ultimo, cache_control: { type: "ephemeral" } } as typeof ultimo;
+  return [...messages.slice(0, -1), { ...last, content: blocks } as Anthropic.MessageParam];
+}
+
+function addUsage(total: AgentUsage, u: Anthropic.Usage | undefined): void {
+  total.calls++;
+  if (!u) return;
+  total.inputTokens += u.input_tokens ?? 0;
+  total.cacheWriteTokens += u.cache_creation_input_tokens ?? 0;
+  total.cacheReadTokens += u.cache_read_input_tokens ?? 0;
+  total.outputTokens += u.output_tokens ?? 0;
+}
+
+function logUsage(installationId: string, turns: number, u: AgentUsage): void {
+  console.info(
+    `[ia] instalação ${installationId}: ${u.calls} chamada(s), ${turns} consulta(s); tokens ` +
+      `entrada=${u.inputTokens} cache_gravado=${u.cacheWriteTokens} cache_lido=${u.cacheReadTokens} ` +
+      `saída=${u.outputTokens} (modelo ${MODEL})`
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Laço agêntico
 // ---------------------------------------------------------------------------
 
@@ -259,6 +314,15 @@ export async function runDocumentAgent(
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: userPrompt }];
   const consultados = new Map<string, AgentSource>();
   let turns = 0;
+  const usage: AgentUsage = { calls: 0, inputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0, outputTokens: 0 };
+  // Instruções e ferramentas iguais em todas as consultas: ficam em cache.
+  const systemCached: Anthropic.TextBlockParam[] = [
+    { type: "text", text: system, cache_control: { type: "ephemeral" } },
+  ];
+  const fim = (r: Omit<AgentRunResult, "usage">): AgentRunResult => {
+    logUsage(installationId, turns, usage);
+    return { ...r, usage };
+  };
 
   while (turns < MAX_TURNS) {
     turns++;
@@ -272,11 +336,12 @@ export async function runDocumentAgent(
     const response = await client.messages.create({
       model: MODEL,
       max_tokens: opts?.maxTokens ?? 2048,
-      system,
+      system: systemCached,
       tools,
       ...(toolChoice ? { tool_choice: toolChoice } : {}),
-      messages,
+      messages: withCacheMark(messages),
     });
+    addUsage(usage, response.usage);
 
     // A IA chamou a ferramenta terminal → devolve o input validado e encerra.
     if (opts?.finalTool) {
@@ -284,12 +349,12 @@ export async function runDocumentAgent(
         (b): b is Anthropic.ToolUseBlock => b.type === "tool_use" && b.name === opts.finalTool!.name
       );
       if (finalCall) {
-        return {
+        return fim({
           answer: "",
           sources: [...consultados.values()],
           turns,
           finalToolInput: (finalCall.input ?? {}) as Record<string, unknown>,
-        };
+        });
       }
     }
 
@@ -299,7 +364,7 @@ export async function runDocumentAgent(
         .map((b) => b.text)
         .join("\n")
         .trim();
-      return { answer, sources: [...consultados.values()], turns };
+      return fim({ answer, sources: [...consultados.values()], turns });
     }
 
     // Executa cada ferramenta pedida e devolve todos os resultados num único turno
@@ -337,33 +402,34 @@ export async function runDocumentAgent(
     const forced = await client.messages.create({
       model: MODEL,
       max_tokens: opts?.maxTokens ?? 2048,
-      system,
+      system: systemCached,
       tools,
       tool_choice: { type: "tool", name: opts.finalTool.name },
       messages: withUserNote(
-        messages,
+        withCacheMark(messages),
         "Você atingiu o limite de consultas. Registre agora a avaliação com base no que já leu; " +
           "nos critérios que ficaram sem verificar, diga isso na lacuna."
       ),
     });
+    addUsage(usage, forced.usage);
     const finalCall = forced.content.find(
       (b): b is Anthropic.ToolUseBlock => b.type === "tool_use" && b.name === opts.finalTool!.name
     );
-    return {
+    return fim({
       answer: "",
       sources: [...consultados.values()],
       turns,
       finalToolInput: finalCall ? ((finalCall.input ?? {}) as Record<string, unknown>) : undefined,
-    };
+    });
   }
 
   // Atingiu o teto — pede uma resposta final sem mais ferramentas
   const fecho = await client.messages.create({
     model: MODEL,
     max_tokens: opts?.maxTokens ?? 2048,
-    system,
+    system: systemCached,
     messages: [
-      ...messages,
+      ...withCacheMark(messages),
       {
         role: "user",
         content:
@@ -377,5 +443,5 @@ export async function runDocumentAgent(
     .map((b) => b.text)
     .join("\n")
     .trim();
-  return { answer, sources: [...consultados.values()], turns };
+  return fim({ answer, sources: [...consultados.values()], turns });
 }
